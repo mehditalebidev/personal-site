@@ -86,8 +86,10 @@ select,button {font:inherit;color:inherit;cursor:pointer;background:transparent}
 .hero .wrap {position:relative;z-index:1}
 .hero .wrap {padding-block:calc(var(--bar-h) + clamp(1rem,2.5vw,3rem)) 2rem;min-height:max(36vw,370px)}
 
-h1,h2 {font:800 clamp(2.75rem,6.1vw,5.25rem)/1.07 Fraunces,serif;letter-spacing:-.04em;margin:0;text-wrap:balance}
-h2 {font-size:clamp(1.9rem,3.6vw,2.75rem)}
+/* Headings use Fraunces at a medium-bold weight (--display), so they lead without shouting. */
+:root {--display:650}
+h1,h2 {font:var(--display) clamp(2.25rem,4.2vw,3.6rem)/1.1 Fraunces,serif;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h2 {font-size:clamp(1.6rem,2.6vw,2.1rem)}
 .hero p {max-width:min(44vw,22em);font-size:clamp(1.125rem,2vw,1.4rem);margin:1rem 0 0;text-wrap:pretty}
 #projects {padding-block:clamp(2rem,4vw,3.5rem) 1.5rem;outline:none}
 .line {justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.5rem 2rem}
@@ -136,7 +138,7 @@ footer p {margin:0}
   transition:transform .5s var(--ease);
 }
 .cards h3 {
-  font:800 clamp(1.35rem,1.9vw,1.6rem)/1.12 Fraunces,serif;
+  font:var(--display) clamp(1.25rem,1.6vw,1.45rem)/1.15 Fraunces,serif;
   letter-spacing:-.03em;
   margin:1rem 0 .4rem;
   text-wrap:balance;
@@ -180,7 +182,7 @@ footer p {margin:0}
 }
 .hero.page::before {content:"";position:absolute;inset:auto 0 0;z-index:1;height:var(--ground-h);pointer-events:none;background:var(--ground) 0 0 / 100% 100% no-repeat}
 .hero.page .wrap {min-height:calc(var(--bar-h) + 15vw);padding-block:calc(var(--bar-h) + clamp(1rem,2.5vw,2.25rem)) calc(var(--ground-h) + 1.5rem)}
-.hero.page h1 {font-size:clamp(2.4rem,4.6vw,3.75rem)}
+.hero.page h1 {font-size:clamp(2rem,3.4vw,2.85rem)}
 .hero.page p {max-width:min(52vw,32em)}
 .hero .links {display:flex;flex-wrap:wrap;gap:.5rem 2rem;font-size:1.0625rem}
 
@@ -198,9 +200,9 @@ footer p {margin:0}
 .facts dd .icon {width:1rem;height:1rem;margin-right:.35rem;vertical-align:-.15em;color:var(--accent)}
 .prose {font-size:1.125rem;line-height:1.7}
 .prose section+section {margin-top:clamp(2.75rem,5vw,3.75rem)}
-.prose h2 {font-size:clamp(1.65rem,2.6vw,2.1rem);margin-bottom:.9rem}
+.prose h2 {font-size:clamp(1.45rem,2vw,1.7rem);margin-bottom:.8rem}
 .prose p {margin:0 0 1rem;text-wrap:pretty}
-.prose h3 {font:800 1.35rem/1.2 Fraunces,serif;letter-spacing:-.02em;margin:0}
+.prose h3 {font:var(--display) 1.25rem/1.2 Fraunces,serif;letter-spacing:-.02em;margin:0}
 .prose .when {margin:.3rem 0 .9rem;color:var(--muted);font-size:.9375rem}
 .role {border-top:2px solid var(--ink);padding-top:1rem}
 .role li {position:relative;padding-left:1.4rem;margin-top:.6rem}
@@ -264,7 +266,7 @@ footer p {margin:0}
   .hero.page .wrap {min-height:0;padding:calc(var(--bar-h) + .75rem) 0 calc(24vw + 1rem)}
   .hero.page {--ground-h:5.5vw}
   .hero.page p {max-width:23em}
-  h1 {font-size:clamp(2.3rem,10vw,3.5rem)}
+  h1 {font-size:clamp(2rem,8.5vw,2.6rem)}
   .hero p {max-width:23em;margin-top:.7rem;font-size:1.05rem}
   #projects {padding-block:1.65rem 1rem}
   .filters {font-size:.875rem;gap:.25rem}
