@@ -9,6 +9,7 @@ try {
     const path=new URL(route.request().url()).pathname
     return route.fulfill({path:'public'+path+(path.endsWith('/')?'index.html':'')})
   })
+  await page.clock.install({time:new Date('2026-06-15T12:00:00')})
   await page.addInitScript(()=>localStorage.setItem('theme','day'))
   await page.goto('http://site.test/')
   await page.evaluate(()=>document.fonts.ready)

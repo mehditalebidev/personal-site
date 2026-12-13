@@ -1,72 +1,54 @@
 (() => {
+  // "auto" follows the local time: day from 07:00 to 19:00. A click on the theme button always shows the
+  // other theme. When that theme is the one the clock would show anyway, the mode goes back to "auto".
   let mode = 'auto'
   try {
     const saved = localStorage.getItem('theme')
     if (['day', 'night'].includes(saved)) mode = saved
   } catch { /* Storage may be disabled. */ }
 
+  const root = document.documentElement
+  const clockTheme = now => now.getHours() >= 7 && now.getHours() < 19 ? 'day' : 'night'
+
+  // The sun (by day) and the moon (by night) rise at the start of their 12 hours, are highest in the
+  // middle and set at the end. --orb is 0 at the horizon and 1 at the highest point.
+  function orbHeight(now, theme) {
+    if (theme !== clockTheme(now)) return .75
+    const hours = (now.getHours() + now.getMinutes() / 60 - (theme === 'day' ? 7 : 19) + 24) % 24
+    return Math.sin(Math.PI * hours / 12).toFixed(3)
+  }
+
   let timer
   function updateTheme() {
     clearTimeout(timer)
     const now = new Date()
-    const day = now.getHours() >= 7 && now.getHours() < 19
-    document.documentElement.dataset.theme = mode === 'auto' ? (day ? 'day' : 'night') : mode
-    if (mode === 'auto') {
-      timer = setTimeout(updateTheme, 60000 - now.getSeconds() * 1000 - now.getMilliseconds())
-    }
+    const theme = mode === 'auto' ? clockTheme(now) : mode
+    root.dataset.theme = theme
+    root.style.setProperty('--orb', orbHeight(now, theme))
+    timer = setTimeout(updateTheme, 60000 - now.getSeconds() * 1000 - now.getMilliseconds())
+    document.dispatchEvent(new Event('themechange'))
   }
   updateTheme()
   document.addEventListener('visibilitychange', updateTheme)
   window.addEventListener('pageshow', updateTheme)
 
   document.addEventListener('DOMContentLoaded', () => {
-    const theme = document.querySelector('.theme')
-    if (!theme) return
-    const toggle = theme.querySelector('.theme-toggle')
-    const menu = theme.querySelector('.theme-menu')
-    const choices = [...menu.querySelectorAll('[data-mode]')]
-    const labels = {auto: 'Auto, follows your local time', day: 'Day', night: 'Night'}
-
-    function showMode() {
-      toggle.dataset.mode = mode
-      toggle.setAttribute('aria-label', 'Theme: ' + labels[mode])
-      toggle.title = 'Theme: ' + labels[mode]
-      for (const choice of choices) choice.setAttribute('aria-pressed', choice.dataset.mode === mode)
+    const toggle = document.querySelector('.theme-toggle')
+    if (!toggle) return
+    function showTheme() {
+      const next = root.dataset.theme === 'day' ? 'night' : 'day'
+      toggle.dataset.theme = root.dataset.theme
+      toggle.setAttribute('aria-label', 'Switch to ' + next + ' theme')
+      toggle.title = 'Switch to ' + next + ' theme' + (mode === 'auto' ? '. Now automatic, by your local time.' : '')
     }
-    function setOpen(open, focusToggle) {
-      menu.hidden = !open
-      toggle.setAttribute('aria-expanded', open)
-      if (open) (choices.find(c => c.dataset.mode === mode) ?? choices[0]).focus()
-      else if (focusToggle) toggle.focus()
-    }
-
-    showMode()
-    theme.hidden = false
-    toggle.addEventListener('click', () => setOpen(menu.hidden))
-    for (const choice of choices) {
-      choice.addEventListener('click', () => {
-        mode = choice.dataset.mode
-        updateTheme()
-        showMode()
-        setOpen(false, true)
-        try { localStorage.setItem('theme', mode) } catch { /* Use session state. */ }
-      })
-    }
-    menu.addEventListener('keydown', event => {
-      const step = {ArrowDown: 1, ArrowUp: -1}[event.key]
-      if (!step) return
-      event.preventDefault()
-      const next = (choices.indexOf(document.activeElement) + step + choices.length) % choices.length
-      choices[next].focus()
-    })
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && !menu.hidden) setOpen(false, true)
-    })
-    document.addEventListener('click', event => {
-      if (!menu.hidden && !theme.contains(event.target)) setOpen(false)
-    })
-    theme.addEventListener('focusout', event => {
-      if (!menu.hidden && !theme.contains(event.relatedTarget)) setOpen(false)
+    document.addEventListener('themechange', showTheme)
+    showTheme()
+    toggle.hidden = false
+    toggle.addEventListener('click', () => {
+      const next = root.dataset.theme === 'day' ? 'night' : 'day'
+      mode = next === clockTheme(new Date()) ? 'auto' : next
+      updateTheme()
+      try { localStorage.setItem('theme', mode) } catch { /* Use session state. */ }
     })
 
     const filters = document.querySelector('.filters')

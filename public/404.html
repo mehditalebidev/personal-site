@@ -13,33 +13,30 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="slim">
+  <header>
     <div class="wrap bar">
       <a class="brand" href="/"><svg aria-hidden="true" viewBox="0 0 32 32"><circle class="sun" cx="21" cy="12" r="6"/><path d="M1 28 11 14l5 6 4-4 11 12Z"/></svg>Mehdi Talebi</a>
       <nav aria-label="Main">
-        <a href="/projects/">Projects</a>
-        <a href="/#about">About</a>
-        <a href="https://github.com/mehditalebidev" rel="me">GitHub</a>
+        <a href="/projects/"><svg class="icon" data-icon="projects" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Projects</span></a>
+        <a href="/about/"><svg class="icon" data-icon="about" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4.5"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>About</span></a>
+        <span class="divider" aria-hidden="true"></span>
+        <a href="https://github.com/mehditalebidev" class="ext" rel="me"><svg class="icon" data-icon="github" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span></a>
+        <a href="https://www.linkedin.com/in/mahdi-talebi/" class="ext" rel="me"><svg class="icon" data-icon="linkedin" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6Z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg><span>LinkedIn</span></a>
       </nav>
-      <div class="theme" hidden>
-        <button class="theme-toggle" type="button" aria-expanded="false" aria-controls="theme-menu" aria-label="Theme"><svg class="icon" data-icon="auto" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"/></svg><svg class="icon" data-icon="day" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="icon" data-icon="night" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/></svg></button>
-        <div class="theme-menu" id="theme-menu" hidden>
-          <button type="button" data-mode="auto" aria-pressed="false"><svg class="icon" data-icon="auto" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"/></svg><span>Auto <small>Follows your local time</small></span></button>
-          <button type="button" data-mode="day" aria-pressed="false"><svg class="icon" data-icon="day" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><span>Day</span></button>
-          <button type="button" data-mode="night" aria-pressed="false"><svg class="icon" data-icon="night" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/></svg><span>Night</span></button>
-        </div>
-      </div>
+      <button class="theme-toggle" type="button" hidden><svg class="icon" data-icon="day" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="icon" data-icon="night" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/></svg></button>
     </div>
   </header>
   <main id="main">
-    <section class="lost" aria-labelledby="title">
+    <section class="hero page" aria-labelledby="title">
+      <div class="orb" aria-hidden="true"></div>
       <div class="wrap">
         <h1 id="title">Page not found</h1>
         <p>There is no page at this address. It may have moved, or the link may have a typo.</p>
         <p class="links"><a href="/projects/">See all projects</a> <a href="/">Go to the home page</a></p>
       </div>
     </section>
+
   </main>
-  <footer class="wrap"><p>The code for each project is on <a href="https://github.com/mehditalebidev" rel="me">GitHub</a>.</p></footer>
+  <footer class="wrap"><p>The code for each project is on <a href="https://github.com/mehditalebidev" rel="me">GitHub</a>. You can also find me on <a href="https://www.linkedin.com/in/mahdi-talebi/" rel="me">LinkedIn</a> or write to <a href="mailto:mahdi.tlby@gmail.com">mahdi.tlby@gmail.com</a>.</p></footer>
 </body>
 </html>

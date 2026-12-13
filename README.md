@@ -66,3 +66,11 @@ For a large change, open an issue first so that we can discuss it.
 ## License
 
 MIT. See [LICENSE](LICENSE). The fonts in `public/fonts` keep their own licenses (SIL Open Font License).
+
+## Theme, sun and moon
+
+The theme follows the visitor's local time: day from 07:00 to 19:00. The theme button always switches to the other theme. When that theme is the one the clock would show, the site goes back to automatic mode. The sun and the moon are not part of day.svg and night.svg. They are one `.orb` element in each hero, under the landscape layer. site.js sets its height from the local time, and CSS keeps it below the header links. Run node review/orb.mjs <folder> <width> to render the hero at eight times of day.
+
+## About page and page banners
+
+`npm run build` also writes `public/about/index.html`. Its text is in `build.mjs`. Keep it to verified facts. The portrait is `public/mehdi.jpg` (480 × 480, no metadata). The home page has the full landscape. The About, Projects and 404 pages have a short banner: a small copy of the landscape on the right, and the front ridge of the art (`ground-day.svg`, `ground-night.svg`) along the bottom.

@@ -37,11 +37,11 @@ a:hover {color:var(--ink)}
 .skip {position:absolute;left:1rem;top:-4rem;z-index:3;background:var(--paper);color:var(--ink);padding:.5rem 1rem;border-radius:6px}
 .skip:focus {top:1rem}
 
-/* On the home page the header floats over the hero, so the sky and the landscape fill one banner.
-   Other pages have a plain header on the paper color: the landscape belongs to the home page only. */
+/* On every page the header floats over the hero, so the sky and the landscape fill one banner.
+   The home page has the full landscape. Other pages have a short banner (.hero.page) with a small
+   landscape at the right. */
 :root {--bar-h:76px}
-header {color:var(--ink);position:relative;z-index:2;border-bottom:1px solid var(--rule)}
-header.home {position:absolute;inset:0 0 auto;border:0}
+header {color:var(--ink);position:absolute;inset:0 0 auto;z-index:2}
 .bar,nav,.line,.filters,.toolkit {display:flex;align-items:center;gap:clamp(1rem,3vw,2.25rem)}
 .bar {height:var(--bar-h);gap:clamp(1rem,2.5vw,2rem)}
 header a {color:inherit;text-decoration:none;font-weight:500}
@@ -50,26 +50,40 @@ header a {color:inherit;text-decoration:none;font-weight:500}
 .brand .sun {fill:var(--sun)}
 header a {transition:color .3s var(--ease)}
 nav a {padding:.35rem 0}
+/* Nav icons sit before the labels, in the text color, a little lighter so the labels lead. */
+nav a {display:inline-flex;align-items:center;gap:.45rem}
+nav .icon {width:1.1rem;height:1.1rem;flex:none;opacity:.75;transition:opacity .3s var(--ease)}
+nav a:hover .icon,nav [aria-current=page] .icon {opacity:1}
+nav .divider {width:1px;height:1.2rem;background:currentColor;opacity:.25}
 nav a:hover,.brand:hover {color:var(--accent)}
-nav [aria-current=page] {font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.45em}
+nav [aria-current=page] {font-weight:700}
+nav [aria-current=page] span {text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.45em}
 nav [aria-current=page]:hover {color:inherit}
 select,button {font:inherit;color:inherit;cursor:pointer;background:transparent}
 
-.theme {position:relative}
 .theme-toggle {display:grid;place-items:center;width:2.5rem;height:2.5rem;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
 .theme-toggle:hover {border-color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .theme-toggle .icon {grid-area:1/1;width:1.3rem;height:1.3rem;display:none}
-.theme-toggle[data-mode=auto] [data-icon=auto],
-.theme-toggle[data-mode=day] [data-icon=day],
-.theme-toggle[data-mode=night] [data-icon=night] {display:block}
-.theme-menu {position:absolute;right:0;top:calc(100% + .5rem);min-width:15rem;padding:.4rem;display:grid;gap:.15rem;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:10px;box-shadow:0 12px 28px -12px #0006}
-.theme-menu button {display:flex;align-items:flex-start;gap:.7rem;text-align:left;padding:.55rem .7rem;border:0;border-radius:6px}
-.theme-menu button:hover {background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.theme-menu button[aria-pressed=true] {font-weight:700;background:color-mix(in srgb,var(--ink) 12%,transparent)}
-.theme-menu .icon {width:1.25rem;height:1.25rem;flex:none;margin-top:.1rem}
-.theme-menu small {display:block;font-weight:400;color:var(--muted)}
-.theme-menu button:focus-visible {outline-offset:0}
-.hero {background:var(--sky) var(--art) center bottom / 100% auto no-repeat}
+/* The icon shows the theme on screen now. */
+.theme-toggle[data-theme=day] [data-icon=day],
+.theme-toggle[data-theme=night] [data-icon=night] {display:block}
+/* The hero has three layers: the sky color, the sun or moon (.orb), and the landscape art on top.
+   The art is 1000 units wide, so one unit (--u) is 1/1000 of the art width. The orb uses the same units,
+   so it stays in place against the mountains at every width. site.js sets --orb (0 = horizon, 1 = highest)
+   from the local time. The orb never rises higher than just below the header links. */
+.hero {
+  position:relative;background:var(--sky);container-type:inline-size;
+  --aw:100;--ax:0;--u:calc(var(--aw) * .001cqw);
+  --cx:782;--r:80;--H:285;--lo:205;--hi:93;--orb-color:#f65c39;
+}
+[data-theme=night] .hero {--cx:779;--r:77;--H:386;--lo:275;--hi:126;--orb-color:#ffe4a0}
+.hero::after {content:"";position:absolute;inset:0;pointer-events:none;background:var(--art) 50% bottom / 100% auto no-repeat}
+.orb {
+  position:absolute;width:calc(2 * var(--r) * var(--u));aspect-ratio:1;border-radius:50%;background:var(--orb-color);
+  left:calc(var(--ax) * 1cqw + (var(--cx) - var(--r)) * var(--u));
+  top:max(calc(var(--bar-h) + 1.25rem), calc(100% - var(--H) * var(--u) + (var(--lo) - var(--orb, .75) * (var(--lo) - var(--hi)) - var(--r)) * var(--u)));
+}
+.hero .wrap {position:relative;z-index:1}
 .hero .wrap {padding-block:calc(var(--bar-h) + clamp(1rem,2.5vw,3rem)) 2rem;min-height:max(36vw,370px)}
 
 h1,h2 {font:800 clamp(2.75rem,6.1vw,5.25rem)/1.07 Fraunces,serif;letter-spacing:-.04em;margin:0;text-wrap:balance}
@@ -149,11 +163,72 @@ footer p {margin:0}
 .search input::placeholder {color:var(--muted);opacity:1}
 .search:focus-within {outline:3px solid var(--ink);outline-offset:3px}
 
-.intro h1 {font-size:clamp(2.4rem,5vw,3.75rem)}
-.intro p {margin:.5rem 0 0;color:var(--muted);font-size:1.125rem}
-.lost .wrap {padding-block:clamp(2.5rem,6vw,5rem)}
-.lost p {max-width:32em;font-size:1.125rem}
-.lost .links {display:flex;flex-wrap:wrap;gap:.5rem 2rem;font-size:1.0625rem}
+/* The short banner of the other pages. The same art and orb, but only --aw% wide at the right edge, so the
+   orb math still works. The left edge of the art fades into the sky. Under it, the front ridge of the same
+   art (ground-day.svg, ground-night.svg) runs across the full width, so the banner ends in dark ground
+   like the home hero. The banner is tall enough that the night art (the taller one) stays below the
+   header links. */
+.hero.page {--aw:36;--ax:64;--ground-h:clamp(26px,3.4vw,58px)}
+:root {--ground:url(/ground-day.svg)}
+:root[data-theme=night] {--ground:url(/ground-night.svg)}
+.hero.page::after {
+  /* Skip the trees at the left edge of the art (its first 15%), then fade in the low hills. */
+  --fade-x:linear-gradient(to right,transparent calc(var(--ax) * 1% + var(--aw) * .15%),#000 calc(var(--ax) * 1% + var(--aw) * .15% + 3%));
+  background-size:calc(var(--aw) * 1%) auto;background-position:right bottom;
+  -webkit-mask-image:var(--fade-x);
+  mask-image:var(--fade-x);
+}
+.hero.page::before {content:"";position:absolute;inset:auto 0 0;z-index:1;height:var(--ground-h);pointer-events:none;background:var(--ground) 0 0 / 100% 100% no-repeat}
+.hero.page .wrap {min-height:calc(var(--bar-h) + 15vw);padding-block:calc(var(--bar-h) + clamp(1rem,2.5vw,2.25rem)) calc(var(--ground-h) + 1.5rem)}
+.hero.page h1 {font-size:clamp(2.4rem,4.6vw,3.75rem)}
+.hero.page p {max-width:min(52vw,32em)}
+.hero .links {display:flex;flex-wrap:wrap;gap:.5rem 2rem;font-size:1.0625rem}
+
+/* About page. A lead under a rule, then a short "at a glance" column next to the main text. */
+.about {padding-block:clamp(2rem,5vw,4rem) 1rem}
+.about-grid {display:grid;grid-template-columns:minmax(0,16rem) minmax(0,40rem);gap:clamp(2rem,6vw,6rem);align-items:start}
+.facts {position:sticky;top:1.5rem}
+.portrait {display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:8px;margin-bottom:1.5rem;
+  outline:1px solid color-mix(in srgb,var(--ink) 18%,transparent);outline-offset:-1px}
+.facts dl {margin:0}
+.facts dl div {padding:.8rem 0;border-bottom:1px solid var(--rule)}
+.facts dl div:first-child {padding-top:0}
+.facts dt,.groups dt {font-size:.8125rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.facts dd {margin:.2rem 0 0;font-weight:500;line-height:1.4}
+.facts dd .icon {width:1rem;height:1rem;margin-right:.35rem;vertical-align:-.15em;color:var(--accent)}
+.prose {font-size:1.125rem;line-height:1.7}
+.prose section+section {margin-top:clamp(2.75rem,5vw,3.75rem)}
+.prose h2 {font-size:clamp(1.65rem,2.6vw,2.1rem);margin-bottom:.9rem}
+.prose p {margin:0 0 1rem;text-wrap:pretty}
+.prose h3 {font:800 1.35rem/1.2 Fraunces,serif;letter-spacing:-.02em;margin:0}
+.prose .when {margin:.3rem 0 .9rem;color:var(--muted);font-size:.9375rem}
+.role {border-top:2px solid var(--ink);padding-top:1rem}
+.role li {position:relative;padding-left:1.4rem;margin-top:.6rem}
+.role li::before {content:"";position:absolute;left:.15rem;top:.8em;width:.5rem;height:2px;background:var(--accent)}
+.groups {margin:1.5rem 0}
+.groups div {display:grid;grid-template-columns:10.5rem 1fr;gap:.25rem 1.25rem;padding:.8rem 0;border-top:1px solid var(--rule)}
+.groups div:last-child {border-bottom:1px solid var(--rule)}
+.groups dt {padding-top:.3em}
+.groups dd {margin:0;line-height:1.55}
+.groups a {font-weight:500}
+.more {display:inline-flex;align-items:center;gap:.35rem}
+.more .icon {width:1rem;height:1rem}
+.timeline {margin:0;padding:0;list-style:none}
+.timeline li {display:grid;grid-template-columns:7.5rem 1fr;column-gap:1.25rem;padding:1rem 0;border-top:1px solid var(--rule)}
+.timeline li:last-child {border-bottom:1px solid var(--rule)}
+.timeline .when {grid-row:1/3;margin:0;padding-top:.2rem;font-variant-numeric:tabular-nums}
+.timeline p:last-child {grid-column:2;margin:.35rem 0 0}
+.contacts {display:grid;gap:.75rem;margin-top:1.25rem}
+.contacts a {display:flex;align-items:center;gap:1rem;padding:.85rem 1.1rem;border:1px solid var(--rule);border-radius:8px;color:var(--ink);font-weight:500;text-decoration:none;transition:border-color .3s var(--ease),background-color .3s var(--ease)}
+.contacts a:hover {border-color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.contacts .icon {width:1.35rem;height:1.35rem;flex:none;color:var(--accent)}
+.contacts span {display:flex;flex-direction:column;min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.contacts small {color:var(--muted);font-size:.8125rem}
+.contacts.compact {gap:0;margin-top:1.25rem;font-size:.9375rem}
+.contacts.compact a {gap:.65rem;padding:.4rem 0;border:0;background:none}
+.contacts.compact a:hover {color:var(--accent)}
+.contacts.compact small {display:none}
+.contacts.compact .icon {width:1.1rem;height:1.1rem}
 
 @media (min-width:1600px) {
   .hero .wrap {padding-top:calc(var(--bar-h) + 6vw)}
@@ -171,11 +246,24 @@ footer p {margin:0}
   :root {--bar-h:112px}
   .bar {display:grid;grid-template:"brand theme" 60px "nav nav" 44px / 1fr auto;padding-bottom:8px;gap:0}
   .brand {grid-area:brand}
-  .theme {grid-area:theme}
-  nav {grid-area:nav;gap:1.65rem}
+  .theme-toggle {grid-area:theme}
+  nav {grid-area:nav;gap:1.35rem}
   nav a {padding:.6rem 0}
-  .hero {background-size:120% auto;background-position:85% bottom}
+  /* GitHub and LinkedIn show only their icons here, at the right edge under the theme button. */
+  nav .divider {display:none}
+  nav .divider + .ext {margin-left:auto}
+  nav .ext {padding-inline:.3rem}
+  nav .ext:last-child {margin-right:-.3rem}
+  nav .ext .icon {width:1.3rem;height:1.3rem}
+  nav .ext span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .hero {--aw:120;--ax:-17}
+  .hero::after {background-size:120% auto;background-position:85% bottom}
   .hero .wrap {min-height:0;padding:calc(var(--bar-h) + 1rem) 0 42vw}
+  /* The small landscape sits under the text here: about 24vw is the height of the night art at 62%. */
+  .hero.page {--aw:62;--ax:38}
+  .hero.page .wrap {min-height:0;padding:calc(var(--bar-h) + .75rem) 0 calc(24vw + 1rem)}
+  .hero.page {--ground-h:5.5vw}
+  .hero.page p {max-width:23em}
   h1 {font-size:clamp(2.3rem,10vw,3.5rem)}
   .hero p {max-width:23em;margin-top:.7rem;font-size:1.05rem}
   #projects {padding-block:1.65rem 1rem}
@@ -184,7 +272,22 @@ footer p {margin:0}
   button {padding:.55rem .75rem}
   .toolkit {gap:.6rem 1.3rem;padding:1.2rem 0;font-size:.9375rem}
 }
+@media (max-width:400px) {nav {gap:1rem}}
 @media (max-width:640px) {.cards {grid-template-columns:1fr;margin-top:1.25rem}}
+@media (max-width:860px) {
+  .about-grid {grid-template-columns:minmax(0,1fr)}
+  .facts {position:static}
+  .portrait {width:min(11rem,45%);margin-bottom:1rem}
+  .facts dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));column-gap:2rem}
+  .facts dl div:first-child {padding-top:.8rem}
+  .facts dl div {border-top:1px solid var(--rule);border-bottom:0}
+}
+@media (max-width:560px) {
+  .prose {font-size:1.0625rem}
+  .groups div,.timeline li {grid-template-columns:minmax(0,1fr)}
+  .timeline .when {grid-row:auto}
+  .timeline h3,.timeline p:last-child {grid-column:1}
+}
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after {transition:none!important}
   .cards .name:hover img {transform:none}

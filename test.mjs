@@ -18,14 +18,13 @@ try {
   await page.goto('http://site.test/')
   const toggle = page.locator('.theme-toggle')
   const theme = {
+    // One click always shows the other theme, so click until the wanted theme shows.
     async selectOption(mode) {
-      await toggle.click()
-      await page.locator('.theme-menu [data-mode='+mode+']').click()
-      assert.equal(await page.locator('.theme-menu').isVisible(),false)
-      assert.equal(await toggle.getAttribute('data-mode'),mode)
+      if (await page.locator('html').getAttribute('data-theme') !== mode) await toggle.click()
     }
   }
   const check = async expected => assert.equal(await page.locator('html').getAttribute('data-theme'),expected)
+  const saved = () => page.evaluate(()=>localStorage.getItem('theme'))
   await check('night')
   await page.clock.fastForward(11000)
   await check('day')
@@ -33,18 +32,16 @@ try {
   await check('night')
   await toggle.focus()
   await page.keyboard.press('Enter')
-  assert(await page.locator('.theme-menu [data-mode=auto]').evaluate(el=>el===document.activeElement))
-  await page.keyboard.press('Escape')
-  assert.equal(await page.locator('.theme-menu').isVisible(),false)
-  await page.keyboard.press('Enter')
-  await page.keyboard.press('ArrowDown')
-  await page.keyboard.press('Enter')
-  assert(await toggle.evaluate(el=>el===document.activeElement))
   await check('day')
+  assert.equal(await saved(),'day')
+  assert.equal(await toggle.getAttribute('aria-label'),'Switch to night theme')
   await page.reload()
   await check('day')
-  await theme.selectOption('auto')
+  await toggle.click()
   await check('night')
+  assert.equal(await saved(),'auto')
+  await page.clock.fastForward('12:00:00')
+  await check('day')
   for (const width of [320,390,721,1000,1440,1920]) {
     await page.setViewportSize({width,height:900})
     const positions = {}
@@ -53,6 +50,9 @@ try {
       await theme.selectOption(mode)
       await check(mode)
       assert.equal(await page.locator('.filters').count(),0)
+      const navBottom = await page.locator('nav').evaluate(el=>el.getBoundingClientRect().bottom)
+      const orbTop = await page.locator('.orb').evaluate(el=>el.getBoundingClientRect().top)
+      assert(orbTop >= navBottom, `The ${mode} orb overlaps the nav at ${width}px`)
       for (const count of [projects.filter(p=>p.featured).length,projects.length]) {
         if(count===projects.length) await page.getByText('See all '+projects.length+' projects',{exact:true}).click()
         await check(mode)
@@ -98,8 +98,16 @@ try {
           assert.equal(await visible.count(),n)
         }
       }
-      await page.getByText('About',{exact:true}).click()
-      assert.equal(page.url(),'http://site.test/#about')
+      await page.getByRole('link',{name:'About',exact:true}).click()
+      assert.equal(page.url(),'http://site.test/about/')
+      await check(mode)
+      await page.evaluate(()=>document.fonts.ready)
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), `The About page scrolls sideways at ${width}px`)
+      assert.equal(await page.locator('nav [aria-current=page]').textContent(),'About')
+      assert.equal(await page.locator('.contacts:not(.compact) a').first().getAttribute('href'),'mailto:mahdi.tlby@gmail.com')
+      for (const name of ['GitHub','LinkedIn']) assert(await page.getByRole('navigation').getByRole('link',{name,exact:true}).isVisible())
+      if(process.env.ABOUT_SHOTS && [390,1440].includes(width))
+        await page.screenshot({path:'review/about-'+mode+width+'.jpg',fullPage:true})
       await page.locator('nav a').first().click()
       assert.equal(page.url(),'http://site.test/projects/')
     }
