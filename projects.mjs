@@ -85,7 +85,8 @@ export default [
   },
   {
     name: 'Föhn', repo: 'munich-weather', tech: 'JavaScript',
-    description: 'See the Munich weather under a live, animated sky.'
+    description: 'See the Munich weather under a live, animated sky.',
+    demo: 'https://munich-weather.mehditalebi.dev/'
   },
   {
     name: 'Circuit Breaker', repo: 'circuit-breaker', tech: 'JavaScript',

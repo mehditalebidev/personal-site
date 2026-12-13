@@ -34,6 +34,8 @@ The independent Workers in apps each have a wrangler.json. The main portfolio bu
 
 Run node smoke.mjs dustline findthecrime character-compass hue-knew last-train-home for local browser checks. Run bash check.sh to click the published links using normal system DNS. Set MOBILE=1 for a phone viewport. Deploy each changed Worker separately with npx wrangler deploy -c apps/<name>/wrangler.json.
 
+The Föhn page in apps/munich-weather is a copy of public/index.html from the clean munich-weather repository. It uses the Marienplatz location. Copy it only from the clean repository.
+
 The reports Worker serves deals and travel. It reads the published Wasmer reports and renders selected fields, with a ten-minute cache. It depends on the existing collectors and their HTML structure. Keep private scoring notes, user preferences and bot credentials out of the web assets.
 
 ## Additional subdomains
