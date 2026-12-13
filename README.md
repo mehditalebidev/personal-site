@@ -44,7 +44,7 @@ The reports Worker serves deals and travel. It reads the published Wasmer report
 
 ## Project cards
 
-The full index uses public/thumbs/<repo>.jpg or .svg. The homepage shows the same cards for the featured projects only, without filters or search. Keep six featured projects so the grid has full rows. Run node capture.mjs to refresh screenshots of the first twelve visual apps, or pass their repository names to update a subset. Run node covers.mjs to regenerate the other project illustrations. Use an 8:5 aspect ratio and review the images before deploying. Run npm run build followed by npm test. Run node og.mjs to refresh public/og.jpg, the link preview image.
+The full index uses public/thumbs/<repo>.jpg or .svg. The homepage shows the same cards for the featured projects only, without filters or search. Keep six featured projects so the grid has full rows. Run node capture.mjs to refresh screenshots of the first twelve visual apps, or pass their repository names to update a subset. Run node covers.mjs to regenerate the other project illustrations. The Million Squares and Föhn screenshots come from their clean local copies, not from the live Workers, so that they show no visitor content or private settings. Use an 8:5 aspect ratio and review the images before deploying. Run npm run build followed by npm test. Run node og.mjs to refresh public/og.jpg, the link preview image.
 
 ## Latest five apps
 

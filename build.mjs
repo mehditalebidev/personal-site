@@ -91,7 +91,7 @@ function shell({path, title, description = 'Web apps, games and .NET experiments
   <main id="main">
 ${body}
   </main>
-  <footer class="wrap"><p>The code for each project is on <a href="${github}" rel="me">GitHub</a>. You can also find me on <a href="${linkedin}" rel="me">LinkedIn</a> or write to <a href="mailto:${email}">${email}</a>.</p></footer>
+  <footer class="wrap"><p>The code for each project, and for <a href="${github}/personal-site">this site</a>, is on <a href="${github}" rel="me">GitHub</a>. You can also find me on <a href="${linkedin}" rel="me">LinkedIn</a> or write to <a href="mailto:${email}">${email}</a>.</p></footer>
 </body>
 </html>
 `
