@@ -1,0 +1,133 @@
+# 10 · End Grain
+*Configure a solid-wood shelf; price and cut list update live.*
+
+**Track:** P · Pitch site · **Place:** Lüneburg, Lower Saxony (fictional "Tischlerei Fennhorst") · **Style:** L10 Wood marquetry · **Hero technique:** SVG · **Layout:** site · **Theme:** Dark
+
+Build a complete, polished, single-file web product called **End Grain**. Aim for 1,000 to 3,000
+lines. It must feel like a finished product that real people use, not a demo.
+
+## The product
+A website for a small carpenter's workshop in Lüneburg. The hero is a solid-wood bookcase configurator: the visitor sets size, compartments, wood and finish, and an SVG front view redraws in inlaid veneer textures. Price, a cut list and the delivery lead time update at once and feed a quote request (mailto + printable quote). Main task: get a realistic price for a custom shelf in under a minute.
+
+## Who uses it
+Homeowners who want a made-to-measure shelf, and the workshop owner, who today answers "what would that cost?" by phone and sketches cut lists by hand. Typical Tischlerei sites show photos and a phone number. This page gives an honest price range, shows the craft, and sends a complete, measurable request.
+
+## Features (build all of them)
+1. **Configurator (hero).** Width 600–2400 mm (step 50), height 600–2400 mm (step 50), depth 200–450 mm (step 10), columns 1–6, fixed shelves per column 0–9, board thickness 20/26/32 mm, species (Eiche, Esche, Nussbaum, Kirsche, Buche), finish (Öl, Wachs, Lack), back panel, plinth (80 mm), wall mounting (French cleat), delivery (Abholung 0 €, Lieferung 90 €, Lieferung + Montage 190 €). Parts: 2 sides (carcass height = H − plinth), top and bottom between the sides, columns − 1 dividers, shelves with span = (W − (columns + 1) × t) / columns and width D − 10, back panel 8 mm, plinth 2 rails + 2 ends, cleat 60 mm.
+2. **Live price.** Material = solid-wood area (m²) × species price per m² at 20 mm × (t / 20) × waste factor 1,35. Back panel per m². Labour = (6 h base + 0,4 h per joint + 0,25 h per part + finish hours per m² of surface) × 68 €/h. Joints: 2 per top, bottom, divider, shelf and cleat; 4 for the plinth; 1 for the back. Finish €/m² on both faces. Show net, 19 % MwSt and gross, rounded to 10 €, as a breakdown. All prices illustrative.
+3. **Cut list.** Table: part, count, length × width × thickness (mm), species. CSV export with `;` and decimal comma.
+4. **Structural rule.** Max unsupported span per thickness: 20 mm → 700 mm, 26 → 900, 32 → 1100, × species factor (Buche 1,0, Eiche 1,0, Esche 1,0, Nussbaum 0,95, Kirsche 0,9), illustrative. Over the limit: the shelf sags visibly in the SVG, a text warning appears, and a button "Trennwand ergänzen" adds a column. Also warn: height > 1600 and depth < 300 without wall mounting → tip-over risk.
+5. **Lead time.** 5 weeks base + workshop queue 2 + species extra (Nussbaum 2, Kirsche 1) + lacquer 1 + floor(hours / 40). Show weeks and the calendar week range ("ca. KW 7–8/2027").
+6. **Quote request.** Name, email, phone (optional), postcode, notes; checked in text. Opens a pre-filled `mailto:` with the configuration, price and cut list. "Drucken" prints an A4 quote. Say: "Unverbindliche Anfrage – kein Auftrag. Wir prüfen Maße vor Ort."
+7. **Opening hours with live status** (Europe/Berlin): Mo–Do 7:30–16:30, Fr 7:30–14:00, Sa 10:00–13:00 only Oct–Apr (showroom). **Lower Saxony** public holidays, computed: Neujahr, Karfreitag, Ostermontag, 1. Mai, Christi Himmelfahrt, Pfingstmontag, 3. Oktober, Reformationstag (31.10.), 25. and 26.12. (The generic pitch rule says Bavarian holidays; this business is in Lower Saxony, so use these.) Company holidays 24.12.–01.01. Show "Jetzt geöffnet · schließt in 2 h 10 min" or the next opening, and the next 3 holidays.
+8. **DE/EN switch; print view** (quote or price list per species and finish); JSON-LD `HomeAndConstructionBusiness` from CONFIG; Impressum and Datenschutz marked "Beispiel – vor Veröffentlichung ersetzen" (no cookies, no tracking).
+9. **Persistence.** Configuration and language in `localStorage`; configuration in the URL hash ("Link teilen").
+
+## Content and data
+- CONFIG keys: `shell`, `lang`, `business` (Tischlerei Fennhorst, Meisterbetrieb, Am Werkhof 7, 21337 Lüneburg, +49 4131 000 0000, info@example.com, geo 53.247/10.412), `hours`, `seasonal`, `companyHolidays`, `holidays`, `species` (price €/m² at 20 mm: Eiche 95, Esche 80, Nussbaum 165, Kirsche 120, Buche 65; colours; span factor), `finishes` (Öl 9 €/m² 0,15 h; Wachs 7 €/m² 0,20 h; Lack 14 €/m² 0,30 h), `rates` (68 €/h, waste 1,35, VAT 0,19, back panel 42 €/m², cleat hardware 25 €), `sag`, `lead`, `delivery`, `limits`, `defaults` (1200 × 2000 × 320, 2 columns, 4 shelves, Eiche 26 mm, Öl, all extras on), `services`, `i18n` (de, en).
+- German default; every string in DE and EN. Embedded data only.
+
+## Screens and states
+First load: the default oak bookcase is drawn and priced. Sections: hero configurator, cut list, craft (woods and finishes), hours, request, visit, Impressum, Datenschutz. Help overlay. Warning state. Form error state. Print state. Mobile (390×844): drawing on top, sticky price bar, controls as stacked fieldsets, cut list scrolls inside its box.
+
+## Controls
+| Action | Mouse | Touch | Keyboard |
+|---|---|---|---|
+| Change size | slider / number | drag | arrows |
+| Choose wood, finish | click swatch | tap | arrows in radio group |
+| Export CSV | button | tap | `C` |
+| Share link | button | tap | `S` |
+| Print quote | button | tap | `P` |
+| Reset | button | tap | `R` |
+| Language | DE/EN | tap | `L` |
+| Help | `?` | tap | `?`, `Esc` |
+
+## Design guide
+- **Art direction:** The page is an inlaid cabinet door. Panels are veneer fields framed by stringing (a pale holly line beside a dark ebony line) and herringbone bandings, on a dark walnut ground. Grain runs in the right direction: vertical on sides, horizontal on shelves. A marquetry compass star is the logo.
+- **Palette:** `--nussbaum #2b1d14` ground; `--furnier #3a2719` panels; `--ahorn #f3e6cf` text; `--span #c9a57a` secondary text; `--messing #d8a54a` accents; `--kirschrot #b5583a` warnings; `--esche #e2cfa6`; `--ebenholz #120c08` lines.
+- **Typography:** display "Hoefler Text", Baskerville, "Baskerville Old Face", Garamond, serif, 40–72px, small caps for kickers; body Georgia, serif 17px; numbers system-ui with tabular figures.
+- **Shapes:** radius 4px; inset 1px lines; soft dark shadows; 8px grid.
+- **Texture:** SVG grain patterns per species from seeded wavy paths; `feTurbulence` stretched grain on the ground; bandings as SVG patterns.
+- **Iconography:** thin inlaid line icons in brass.
+- **Motion:** parts slide into place (300 ms ease-out); a sagging shelf eases down; reduced motion = instant.
+- **Sound:** silent.
+- **Voice:** calm, exact, craftsman-like. "Angebot anfragen"; "Spannweite 1.161 mm – über 900 mm, der Boden biegt sich durch"; "Bitte eine gültige E-Mail-Adresse angeben."
+- **Shell skin:** a thin ebony strip with a holly stringing line.
+- **Signature moment:** the shelf visibly sags when the span is too long, then straightens when a divider slides in.
+- **Avoid:** photo wood, glossy 3D, generic cards, bright colours.
+
+## Page shell (required: identical structure on every page of this collection)
+This page belongs to a series. Build this shell exactly. Restyle it in this project's design
+language (the "Shell skin" in the design guide), but keep the structure, order, text and sizes.
+The shell is removable: `CONFIG.shell = false` hides the header and footer shell, so the page
+can be handed to a client without them.
+
+- `<body data-project="10" data-slug="end-grain" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="site">`
+- First element: a skip link "Skip to content" to `#app`, visible only on focus.
+- **Layout `site`:** the document scrolls normally. The shell header is the first thing on the
+  page, above the site's own navigation. The shell footer is the last thing, below the site's
+  own footer. The site's own content lives in `<main id="app">`.
+- **Shell header** `<header class="shell-header">`, one thin row, 32 to 44px tall:
+  - Left: `<a class="shell-home" href="https://mehditalebi.dev">` with "←", a small logo mark and the
+    text "mehditalebi.dev".
+  - After it: `<a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>` and
+    `<span class="shell-index">10 / 10</span>`. Under 600px wide, hide the collection name.
+  - Right: `<span class="shell-title">End Grain</span>`, a DE/EN switch if the page is bilingual,
+    and a `?` button (`<button class="shell-help" aria-label="Help">`) that opens the help overlay.
+- **Shell footer** `<footer class="shell-footer">`, 32 to 56px tall (it may wrap to 2 lines
+  under 600px), small text, items in this order, separated by "·":
+  1. "Nº 10 · End Grain"
+  2. "Built by Claude Opus 5.5 from one prompt"
+  3. "Style: Wood marquetry"
+  4. "Concept demo · fictional business"
+  5. `<a href="10-end-grain.txt">Prompt</a>`
+  6. `<a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a>`
+  7. "© 2026 Mehdi Talebi"
+- Help overlay: a modal dialog with what the page does, the controls table, and a close button.
+  `Esc` and the `?` key toggle it. Focus moves into it and returns to the `?` button on close.
+- Also set: `<html lang>` to the active language, `<title>End Grain · Opus 5.5 · Ten Worlds</title>`,
+  a `<meta name="description">`, `<meta name="theme-color">` with the page background, a
+  viewport meta with `viewport-fit=cover`, and an inline SVG favicon as a data URI that matches
+  the logo mark.
+
+## Technical rules
+- Deliver one file, `10-end-grain.html`. All HTML, CSS and JavaScript are inline.
+- `const CONFIG = { … }` is the first thing in the script. It holds all content, all DE/EN
+  strings, all rule constants and all sample data. No content is hard-coded elsewhere.
+- Network: the page must work fully with no network. Load no CDNs, libraries, web fonts,
+  images, audio files or analytics. Draw everything with SVG, Canvas, CSS or raw WebGL.
+  Synthesize sound with the Web Audio API. Only if this brief names it, the page may fetch live
+  data from one of these keyless public APIs: Open-Meteo (api.open-meteo.com), Bright Sky / DWD
+  (api.brightsky.dev), Energy-Charts (api.energy-charts.info), Nager.Date (date.nager.at).
+  Use a 6-second timeout. On any failure (offline, CORS, `file://`, bad data), use the embedded
+  sample data and show the chip "Sample data". With live data, show the source and fetch time.
+- Use system font stacks only, as given in the design guide.
+- Use `Intl` with locale `de-DE` (or `en-GB` in English mode) and time zone `Europe/Berlin` for
+  all numbers, money, dates and times.
+- No cookies and no tracking. Wrap every `localStorage` and `history` call in try/catch.
+- Audio (only if the page has sound): start the AudioContext on the first pointer or key event,
+  and give a visible mute toggle.
+- Use `requestAnimationFrame` for animation. Pause loops when `document.hidden` is true.
+- Honour `prefers-reduced-motion: reduce` in CSS and JavaScript.
+- Accessibility: semantic HTML, real `<button>` and `<label>` elements, `aria-label` on icon
+  buttons, a visible `:focus-visible` style, `aria-live` on changing results, text contrast of
+  at least 4.5:1, form errors in text (not only in color).
+- Responsive: design for 1440×900 and 390×844. Re-arrange the layout for mobile; do not only
+  shrink it. Touch targets are at least 40px.
+- Add a print stylesheet when the page has content worth printing.
+- Original work only: do not copy an existing game, app, website, brand, character or artwork.
+- No "lorem ipsum", no "coming soon", no buttons that do nothing. Sample data must look real.
+
+## Done when
+- Width 2400 with 2 columns at 26 mm shows a span over 900 mm, a sagging shelf and a warning; "Trennwand ergänzen" clears it.
+- Changing species from Eiche to Nussbaum raises the price and adds 2 weeks of lead time.
+- The cut list part counts match the drawing; the CSV opens in a German spreadsheet.
+- On 31.10. the status says closed (Reformationstag); Easter Monday is closed.
+- The form refuses an invalid email in text, then opens mailto with the configuration.
+- Print preview shows one clean A4 quote with cut list and price.
+- The shell matches the "Page shell" section exactly, and `CONFIG.shell = false` removes it.
+- Changing a value in CONFIG (a price, a time, a name) changes it everywhere on the page.
+- No console errors. Works from `file://` with the network turned off.
+- No horizontal overflow at 390×844 and at 1440×900.
+
+Return only the complete HTML file.

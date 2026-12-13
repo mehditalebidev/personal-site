@@ -1,0 +1,189 @@
+# 09 · Coupling
+*Scrub through a day of European prices and cross-border flows.*
+
+**Track:** E (European map) · **Place:** Europe (SDAC bidding zones) · **Style:** E10 Satellite / GIS ops · **Hero technique:** WebGL · **Layout:** app · **Theme:** Dark
+
+Build a complete, polished, single-file web product called **Coupling**. Aim for 1,000 to 3,000
+lines. It must feel like a finished product that real people use, not a demo.
+
+## The product
+Coupling is a GIS-style operations map of the European day-ahead market. It shows the bidding
+zones of the single day-ahead coupling (SDAC) on a dark basemap, coloured by price, with
+particles that flow along the interconnectors. In the first 10 seconds the user drags the time
+scrubber over one simulated delivery day of 96 quarter-hour MTUs and sees prices change, flows
+turn around and coupled regions split apart. Main task: see where prices converge, where
+congestion splits the market, and why.
+
+## Who uses it
+Energy analysts, journalists and students who must explain market coupling. Real transparency
+platforms show tables and one country at a time. Coupling shows the whole continent, one
+quarter-hour at a time, with the price, the net position and the flows on one map.
+
+## Features (build all of them)
+1. **Zone map (raw WebGL, no libraries).** About 35 simplified, hand-made zone polygons in
+   lon/lat, projected with a Lambert azimuthal equal-area projection centred on 10° E, 52° N.
+   Zones: PT, ES, FR, BE, NL, DE-LU, CH, AT, CZ, PL, SK, HU, SI, HR, RO, BG, GR, IT-North,
+   IT-South (grouped: CNOR, CSUD, SUD, CALA, SICI, SARD), DK1, DK2, NO1–NO5, SE1–SE4, FI, EE,
+   LV, LT. Context land (GB, island of Ireland, Western Balkans) is grey and "not modelled".
+   Ear-clipping triangulation, a graticule every 5°, pan, zoom and pinch. If WebGL is not
+   available, a Canvas 2D renderer draws the same map and shows a small notice.
+2. **Price model (simulated).** Each zone has demand, wind, solar, nuclear, flexible hydro
+   (with a water value), must-run and thermal capacity (CONFIG, illustrative). Per MTU:
+   residual load = demand − wind − solar − nuclear − must-run. A monotone supply curve per zone
+   gives the price: oversupply gives a negative price (to the floor −500 €/MWh), then hydro at
+   its water value, then thermal on a convex ramp, then a scarcity ramp (to +4,000 €/MWh).
+3. **Market coupling.** About 60 interconnectors with an ATC in MW each (illustrative). Solve
+   each MTU with a Gauss-Seidel flow iteration: move flow from the cheap to the expensive side
+   until prices are equal or the line is at its ATC. Zones linked by uncongested lines form a
+   coupled region with one price. CH is not part of SDAC: its border flows are fixed first
+   (explicit allocation), and it is never part of a coupled region. Say so in the zone panel.
+4. **Layers panel.** Fill: price heat (diverging scale, negative prices blue) / net position /
+   none. Toggles: flow particles, coupled-region borders (amber lines where prices split),
+   heat glow, generation-mix bars, labels, graticule. A legend for the active fill.
+5. **Flows.** Particles move from the exporting hub to the importing hub along a curved path;
+   their count and size scale with MW; congested lines draw amber particles.
+6. **Zone detail panel.** Click a zone: price now, net position, region size, a 96-MTU price
+   curve with the current MTU marker, net-position bars, a generation-mix bar, the flows on its
+   borders. CSV export of the selected zone (start, end, price, net position).
+7. **Time scrubber.** 96 MTUs, play/pause, speed 1×/2×/4×, a heat strip of the selected zone's
+   price. KPIs: European average price, max spread, number of coupled regions, congestion rent
+   of the MTU (Σ |flow| × |Δprice| × 0.25 h).
+8. **Presets.** Sunny spring Sunday (17 May 2026, negative prices in DE-LU and NL at noon);
+   windy winter weekday (13 Jan 2026, cheap north-west, split to the south-east); cold still
+   evening (21 Jan 2026, Dunkelflaute, price spike at 17:00–19:00).
+9. **Glossary drawer** (G): SDAC, market coupling, bidding zone, flow-based, ATC, net position,
+   congestion rent, MTU, day-ahead, gate closure, price convergence, Dunkelflaute.
+10. **Persistence and sharing.** `localStorage` for preset, MTU, zone, layers and view; hash
+    `#p=sunny&t=52&z=DE&f=price`; "Copy link".
+
+## Content and data
+- CONFIG keys: `shell`, `locale` ('de-DE'), `meta`, `facts`, `limits` (−500 / +4,000),
+  `projection`, `zones` (code, name, ring list, hub, parameters), `context`, `lines` (pair,
+  ATC), `presets`, `scale`, `layers`, `glossary`, `strings`.
+- Facts: day-ahead gate closure 12:00 CET on D-1; 15-minute MTUs since October 2025; DE-LU is one
+  bidding zone; Germany has four TSOs (50Hertz, Amprion, TenneT, TransnetBW); Switzerland is not
+  part of SDAC; Italy and the Nordic countries have several bidding zones.
+- Everything else is "Simulated data" and "illustrative". English UI; German terms where common.
+- One line: "Education only · no investment advice".
+
+## Screens and states
+First load: the sunny Sunday at 13:00, DE-LU selected, deep blue in DE-LU and NL, flows outward.
+Desktop: map fills `main`; floating cards: presets and KPIs top left, layers and legend left,
+zone panel right (340px), scrubber bottom, coordinates and scale bar bottom left. Mobile
+(390×844): KPIs, map (48vh), scrubber, then tabs Zone / Layers / Scenario. Help overlay;
+glossary drawer; print sheet (zone table of 96 prices).
+
+## Controls
+| Action | Mouse | Touch | Keyboard |
+|---|---|---|---|
+| Change MTU | Drag scrubber | Drag scrubber | ← / →, Shift = 1 h, Home / End |
+| Play / pause | Button | Button | Space |
+| Select zone | Click zone | Tap zone | [ / ] |
+| Pan / zoom | Drag, wheel | Drag, pinch | Arrows with Alt, + / −, 0 reset |
+| Preset | Buttons | Buttons | 1 / 2 / 3 |
+| Glossary, CSV, copy link | Buttons | Buttons | G, E, C |
+| Help | ? button | ? button | ? / Esc |
+
+## Design guide
+- **Art direction:** a satellite ground station or GIS operations console at night: a dark
+  teal basemap, glowing heat fills, thin cyan coastlines, a graticule with degree labels, a
+  live cursor coordinate readout, a scale bar, and floating translucent instrument cards.
+- **Palette:** `--abyss #081c22` page and sea, `--shelf #0d2a32` cards, `--contour #1f4a55`
+  borders, `--chart #e2f1ef` text, `--sounding #93b8ba` secondary text, `--sonar #46d6c8`
+  accent, `--flare #ffb347` congestion, `--coldsnap #5fb2f0` negative, `--ember #e8613a` high.
+- **Typography:** display Verdana, Tahoma, "DejaVu Sans", sans-serif, uppercase labels with
+  0.12em tracking; body the same at 13px; numbers `tabular-nums`; coordinates in
+  ui-monospace, Menlo, Consolas, monospace.
+- **Shapes and surfaces:** radius 4px, 1px `--contour` borders, translucent cards with
+  `backdrop-filter: blur(6px)`, 8px grid, corner tick marks on cards.
+- **Texture and rendering:** zone fills in a fragment shader with fine scan lines; borders as
+  extruded triangle strips; flows as additive point sprites; heat glow as additive splats.
+- **Iconography:** thin 1.5px stroke inline SVG (layers, play, crosshair, download).
+- **Motion:** colours tween 250ms between MTUs; particles move continuously; signature: an amber
+  "split" line lights up when a coupled region breaks. Reduced motion: no particles, static
+  arrows instead.
+- **Sound:** silent.
+- **Voice:** exact and calm. "Export CSV", "DE-LU coupled with 9 zones", "WebGL unavailable ·
+  Canvas fallback".
+- **Shell skin:** dark teal bars, 1px contour rule, a cyan crosshair logo mark.
+- **Signature moment:** at noon on the Sunday the north-west turns blue and the particles race
+  out of DE-LU toward the Alps and the Nordics.
+- **Avoid:** real map tiles or traced borders, fake precision, rainbow scales, glossy 3D globes.
+
+## Page shell (required: identical structure on every page of this collection)
+This page belongs to a series. Build this shell exactly. Restyle it in this project's design
+language (the "Shell skin" in the design guide), but keep the structure, order, text and sizes.
+The shell is removable: `CONFIG.shell = false` hides the header and footer shell, so the page
+can be handed to a client without them.
+
+- `<body data-project="09" data-slug="coupling" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="app">`
+- First element: a skip link "Skip to content" to `#app`, visible only on focus.
+- **Layout `app`:** `body` is a CSS grid with rows `auto 1fr auto` and `height: 100dvh`. The
+  product lives in `<main id="app">` and fills the middle row. The document does not scroll on
+  desktop; the product may scroll inside `main`.
+- **Shell header** `<header class="shell-header">`, one thin row, 32 to 44px tall:
+  - Left: `<a class="shell-home" href="https://mehditalebi.dev">` with "←", a small logo mark and the
+    text "mehditalebi.dev".
+  - After it: `<a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>` and
+    `<span class="shell-index">09 / 10</span>`. Under 600px wide, hide the collection name.
+  - Right: `<span class="shell-title">Coupling</span>`, a DE/EN switch if the page is bilingual,
+    and a `?` button (`<button class="shell-help" aria-label="Help">`) that opens the help overlay.
+- **Shell footer** `<footer class="shell-footer">`, 32 to 56px tall (it may wrap to 2 lines
+  under 600px), small text, items in this order, separated by "·":
+  1. "Nº 09 · Coupling"
+  2. "Built by Claude Opus 5.5 from one prompt"
+  3. "Style: Satellite / GIS ops"
+  4. "Ohne Gewähr · Simulated data"
+  5. `<a href="09-coupling.txt">Prompt</a>`
+  6. `<a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a>`
+  7. "© 2026 Mehdi Talebi"
+- Help overlay: a modal dialog with what the page does, the controls table, and a close button.
+  `Esc` and the `?` key toggle it. Focus moves into it and returns to the `?` button on close.
+- Also set: `<html lang>` to the active language, `<title>Coupling · Opus 5.5 · Ten Worlds</title>`,
+  a `<meta name="description">`, `<meta name="theme-color">` with the page background, a
+  viewport meta with `viewport-fit=cover`, and an inline SVG favicon as a data URI that matches
+  the logo mark.
+
+## Technical rules
+- Deliver one file, `09-coupling.html`. All HTML, CSS and JavaScript are inline.
+- `const CONFIG = { … }` is the first thing in the script. It holds all content, all DE/EN
+  strings, all rule constants and all sample data. No content is hard-coded elsewhere.
+- Network: the page must work fully with no network. Load no CDNs, libraries, web fonts,
+  images, audio files or analytics. Draw everything with SVG, Canvas, CSS or raw WebGL.
+  Synthesize sound with the Web Audio API. Only if this brief names it, the page may fetch live
+  data from one of these keyless public APIs: Open-Meteo (api.open-meteo.com), Bright Sky / DWD
+  (api.brightsky.dev), Energy-Charts (api.energy-charts.info), Nager.Date (date.nager.at).
+  Use a 6-second timeout. On any failure (offline, CORS, `file://`, bad data), use the embedded
+  sample data and show the chip "Sample data". With live data, show the source and fetch time.
+- Use system font stacks only, as given in the design guide.
+- Use `Intl` with locale `de-DE` (or `en-GB` in English mode) and time zone `Europe/Berlin` for
+  all numbers, money, dates and times.
+- No cookies and no tracking. Wrap every `localStorage` and `history` call in try/catch.
+- Audio (only if the page has sound): start the AudioContext on the first pointer or key event,
+  and give a visible mute toggle.
+- Use `requestAnimationFrame` for animation. Pause loops when `document.hidden` is true.
+- Honour `prefers-reduced-motion: reduce` in CSS and JavaScript.
+- Accessibility: semantic HTML, real `<button>` and `<label>` elements, `aria-label` on icon
+  buttons, a visible `:focus-visible` style, `aria-live` on changing results, text contrast of
+  at least 4.5:1, form errors in text (not only in color).
+- Responsive: design for 1440×900 and 390×844. Re-arrange the layout for mobile; do not only
+  shrink it. Touch targets are at least 40px.
+- Add a print stylesheet when the page has content worth printing.
+- Original work only: do not copy an existing game, app, website, brand, character or artwork.
+- No "lorem ipsum", no "coming soon", no buttons that do nothing. Sample data must look real.
+
+## Done when
+- The sunny Sunday shows negative prices in DE-LU and NL around 13:00 and positive prices in
+  the evening; DE-LU exports at its ATC limits at noon.
+- The Dunkelflaute preset shows its highest prices between 17:00 and 19:00.
+- Two zones with the same price on an uncongested line show as one coupled region; an amber
+  line marks every border where prices differ.
+- CH shows "not part of SDAC" and is never in a coupled region.
+- The CSV for the selected zone has 96 rows with correct local times.
+- The map renders with WebGL, and with the Canvas fallback when WebGL is off.
+- The shell matches the "Page shell" section exactly, and `CONFIG.shell = false` removes it.
+- Changing a value in CONFIG (a price, a time, a name) changes it everywhere on the page.
+- No console errors. Works from `file://` with the network turned off.
+- No horizontal overflow at 390×844 and at 1440×900.
+
+Return only the complete HTML file.

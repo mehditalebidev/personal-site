@@ -1,0 +1,133 @@
+# 06 · Picture Palace
+*Tonight's programme as a 1920s poster, with seat requests and calendar files.*
+
+**Track:** P · Pitch site · **Place:** München · Obergiesing (fictional "Lichtspiele Bergl") · **Style:** J13 Weimar cabaret and New Objectivity · **Hero technique:** DOM/CSS · **Layout:** site · **Theme:** Dark
+
+Build a complete, polished, single-file web product called **Picture Palace**. Aim for 1,000 to 3,000
+lines. It must feel like a finished product that real people use, not a demo.
+
+## The product
+A website for a one-screen art-house cinema at the Giesinger Berg. The hero is the programme of the current cinema week (Thursday to Wednesday) as a wall of 1920s posters, one per film, with showtimes and a live marker "Heute · nächste Vorstellung in 42 Min.". The visitor taps a showtime, picks seats on a map of the 64-seat hall, chooses ticket categories, sees the total, and sends a reservation request by email with an `.ics` file and a printable confirmation. Main task: reserve seats for tonight in under a minute.
+
+## Who uses it
+Film fans in Giesing and the owners of small art-house cinemas. Today such cinemas post a PDF programme and a phone number, and the box office answers "are there still seats?" all evening. This page shows the week, the free seats, the prices and the box-office status at once, with no ticketing provider and no fees.
+
+## Features (build all of them)
+1. **Poster wall (hero).** One CSS poster per film: title, year, country, runtime, FSK, version (OV, OmU, DF) and the week's showtimes as chips. Day tabs Do–Mi; "Heute" is preselected. Past shows are struck through. Shows that start in 0–30 min say "Einlass läuft"; started shows say "läuft". The next show gets a pasted diagonal sash "in 42 Min.", updated each 30 s.
+2. **Seat map.** Hall rows A–H, 8 seats each, centre aisle; rows G–H are "Loge" (+1,50 €); H1 and H8 are wheelchair places. Taken seats come from a seeded simulation (mulberry32, seed = show id): base fill 25 %, +30 % Fri/Sat evening, +15 % for 20:00–21:00 starts, +10 % on Kinotag; centre seats fill first. Maximum 8 seats per request. Requests close 30 min before start ("nur Abendkasse").
+3. **Prices and total.** Regulär 11,50 €; Ermäßigt 9,00 € (Schüler, Studierende, Senioren, Schwerbehinderte); Kind bis 12 J. 7,00 €; Kinotag (Tuesday, not on holidays) all categories 8,00 €; silent film with live music +3,00 €. Category counts must sum to the seat count. Show a line-by-line total.
+4. **Request flow.** Name, email, optional phone, note; check in text. Then a pre-filled `mailto:`, an `.ics` (start, end = start + runtime + 15 min Vorprogramm, location), and a printable ticket-stub confirmation. Text: "Reservierungsanfrage – keine Buchung. Karten bis 20 Min. vor Beginn an der Kasse abholen."
+5. **Box office with live status** in Europe/Berlin: "Kasse geöffnet · schließt in 2 h 10 min" or the next opening. Box-office hours follow the day's programme. Bavarian holidays (computed, Easter included) use the Sunday programme; 24.12 closed; 31.12 two afternoon shows only. Summer season (June–August) has no 15:00 shows on weekdays.
+6. **Print view.** An A4 programme sheet: the week, all films and times, prices, address.
+7. **DE/EN switch**, JSON-LD `MovieTheater` with `ScreeningEvent` entries for the week generated from CONFIG, Impressum and Datenschutz marked "Beispiel – vor Veröffentlichung ersetzen" (no cookies, no tracking).
+8. **Persistence and sharing.** Language and the last selection in `localStorage`; the selected show and seats in the URL hash ("Link teilen").
+
+## Content and data
+- CONFIG keys: `shell`, `lang`, `cinema` (Lichtspiele Bergl, Gietlstraße 9, 81541 München, +49 89 0000 0000, info@example.com, 1 hall, 64 seats, geo 48.113/11.583, all illustrative), `hall`, `prices`, `kinotag`, `boxOffice` (opens 30 min before the first show of the day, closes 15 min after the last show starts), `specialDays`, `season`, `films`, `schedule` (weekday → [time, film id]), `sim`, `i18n` (de, en).
+- Films: two public-domain silent classics, "Nosferatu – Eine Symphonie des Grauens" (DE 1922, F. W. Murnau, approx. 94 min, live piano) and "Das Cabinet des Dr. Caligari" (DE 1920, Robert Wiene, approx. 77 min); four invented films: "Die Fährfrau" (DE 2026, 104 min, FSK 6, DF), "Sale nella laguna" (IT 2025, 118 min, FSK 12, OmU), "The Quiet Engineer" (GB 2025, 97 min, FSK 12, OV), "Der Fuchs und die Laterne" (DE 2025, animation, 72 min, FSK 0, DF). Runtimes, FSK ratings and prices are illustrative.
+- Default German; every string in DE and EN. Embedded data only. Disclaimer: simulated seat occupancy.
+
+## Screens and states
+First load shows today's posters, the live marker and the next show open on the seat map. Sections: marquee, poster wall, seat map and request, prices, box office, visit, Impressum, Datenschutz. Help overlay. States: sold out, request closed, no shows today (24.12), invalid form, print. Mobile (390×844): posters as a horizontal snap carousel, day tabs scroll, seat map full width, sticky total bar.
+
+## Controls
+| Action | Mouse | Touch | Keyboard |
+|---|---|---|---|
+| Choose day | tab | tap | `←` `→` in tabs |
+| Choose show | chip | tap | `Enter` |
+| Toggle seat | click | tap | arrows + `Space` |
+| Next show | button | tap | `N` |
+| Share link | button | tap | `S` |
+| Print programme | button | tap | `P` |
+| Language | DE/EN | tap | `L` |
+| Help | `?` | tap | `?`, `Esc` |
+
+## Design guide
+- **Art direction:** A Weimar-era picture palace at night. Each poster is original, built from flat colour planes, hard diagonals, circles, rays and stepped bands in the spirit of 1920s cabaret and New Objectivity posters, never a copy. Posters hang on an oxblood wall under a marquee of chasing bulbs.
+- **Palette:** `--ochsenblut #2a0c10` ground; `--samt #4a1219` panels; `--plakatweiss #f3e9d2` poster paper and text; `--zinnober #e0482c` accent; `--messing #c9a24a` lines and numbers; `--russ #121012` ink; `--absinth #8fb08a` free seats; `--kreide #b9ab92` secondary text.
+- **Typography:** display Didot, "Bodoni 72", "Bodoni MT", serif, 44–96px, high contrast, caps for titles; body "Gill Sans", "Gill Sans MT", "Trebuchet MS", sans-serif 17px; numbers same stack with tabular figures; labels in caps, letter-spacing 0.16em.
+- **Shapes:** radius 0; 1px brass rules; hard offset shadows 6px russ; 8px grid.
+- **Texture:** SVG `feTurbulence` paper grain on posters, halftone dots via radial gradients, slight poster rotation (±1.5°).
+- **Iconography:** geometric inline SVG strokes: ticket, clock, seat, wheelchair.
+- **Motion:** posters paste on with a 420 ms ease-out drop; bulbs chase at 1.2 s. Reduced motion: static.
+- **Sound:** silent.
+- **Voice:** dry, urbane. "Plätze anfragen"; "Kasse geöffnet · schließt in 1 h 05 min"; "Diese Vorstellung ist ausverkauft – nächste: Do 20:15".
+- **Shell skin:** a thin black strip with a brass hairline and caps text.
+- **Signature moment:** the diagonal "in 42 Min." sash across the next show's poster.
+- **Avoid:** photos, film-strip clichés, neon gradients, rounded cards, copied poster art.
+
+## Page shell (required: identical structure on every page of this collection)
+This page belongs to a series. Build this shell exactly. Restyle it in this project's design
+language (the "Shell skin" in the design guide), but keep the structure, order, text and sizes.
+The shell is removable: `CONFIG.shell = false` hides the header and footer shell, so the page
+can be handed to a client without them.
+
+- `<body data-project="06" data-slug="picture-palace" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="site">`
+- First element: a skip link "Skip to content" to `#app`, visible only on focus.
+- **Layout `site`:** the document scrolls normally. The shell header is the first thing on the
+  page, above the site's own navigation. The shell footer is the last thing, below the site's
+  own footer. The site's own content lives in `<main id="app">`.
+- **Shell header** `<header class="shell-header">`, one thin row, 32 to 44px tall:
+  - Left: `<a class="shell-home" href="https://mehditalebi.dev">` with "←", a small logo mark and the
+    text "mehditalebi.dev".
+  - After it: `<a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>` and
+    `<span class="shell-index">06 / 10</span>`. Under 600px wide, hide the collection name.
+  - Right: `<span class="shell-title">Picture Palace</span>`, a DE/EN switch if the page is bilingual,
+    and a `?` button (`<button class="shell-help" aria-label="Help">`) that opens the help overlay.
+- **Shell footer** `<footer class="shell-footer">`, 32 to 56px tall (it may wrap to 2 lines
+  under 600px), small text, items in this order, separated by "·":
+  1. "Nº 06 · Picture Palace"
+  2. "Built by Claude Opus 5.5 from one prompt"
+  3. "Style: Weimar cabaret and New Objectivity"
+  4. "Concept demo · fictional business"
+  5. `<a href="06-picture-palace.txt">Prompt</a>`
+  6. `<a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a>`
+  7. "© 2026 Mehdi Talebi"
+- Help overlay: a modal dialog with what the page does, the controls table, and a close button.
+  `Esc` and the `?` key toggle it. Focus moves into it and returns to the `?` button on close.
+- Also set: `<html lang>` to the active language, `<title>Picture Palace · Opus 5.5 · Ten Worlds</title>`,
+  a `<meta name="description">`, `<meta name="theme-color">` with the page background, a
+  viewport meta with `viewport-fit=cover`, and an inline SVG favicon as a data URI that matches
+  the logo mark.
+
+## Technical rules
+- Deliver one file, `06-picture-palace.html`. All HTML, CSS and JavaScript are inline.
+- `const CONFIG = { … }` is the first thing in the script. It holds all content, all DE/EN
+  strings, all rule constants and all sample data. No content is hard-coded elsewhere.
+- Network: the page must work fully with no network. Load no CDNs, libraries, web fonts,
+  images, audio files or analytics. Draw everything with SVG, Canvas, CSS or raw WebGL.
+  Synthesize sound with the Web Audio API. Only if this brief names it, the page may fetch live
+  data from one of these keyless public APIs: Open-Meteo (api.open-meteo.com), Bright Sky / DWD
+  (api.brightsky.dev), Energy-Charts (api.energy-charts.info), Nager.Date (date.nager.at).
+  Use a 6-second timeout. On any failure (offline, CORS, `file://`, bad data), use the embedded
+  sample data and show the chip "Sample data". With live data, show the source and fetch time.
+- Use system font stacks only, as given in the design guide.
+- Use `Intl` with locale `de-DE` (or `en-GB` in English mode) and time zone `Europe/Berlin` for
+  all numbers, money, dates and times.
+- No cookies and no tracking. Wrap every `localStorage` and `history` call in try/catch.
+- Audio (only if the page has sound): start the AudioContext on the first pointer or key event,
+  and give a visible mute toggle.
+- Use `requestAnimationFrame` for animation. Pause loops when `document.hidden` is true.
+- Honour `prefers-reduced-motion: reduce` in CSS and JavaScript.
+- Accessibility: semantic HTML, real `<button>` and `<label>` elements, `aria-label` on icon
+  buttons, a visible `:focus-visible` style, `aria-live` on changing results, text contrast of
+  at least 4.5:1, form errors in text (not only in color).
+- Responsive: design for 1440×900 and 390×844. Re-arrange the layout for mobile; do not only
+  shrink it. Touch targets are at least 40px.
+- Add a print stylesheet when the page has content worth printing.
+- Original work only: do not copy an existing game, app, website, brand, character or artwork.
+- No "lorem ipsum", no "coming soon", no buttons that do nothing. Sample data must look real.
+
+## Done when
+- The poster wall opens on today with the live "next show" sash; a past show is struck through.
+- Picking 3 seats on Tuesday gives 3 × 8,00 € (Kinotag); on Friday 2 Regulär + 1 Kind = 30,00 €.
+- A taken seat cannot be chosen; a ninth seat is refused in text.
+- The form refuses an invalid email in text, then opens mailto and downloads an .ics.
+- Box office status is right on a Sunday, on 06.01. and on 24.12.
+- Print preview shows one clean A4 programme sheet.
+- The shell matches the "Page shell" section exactly, and `CONFIG.shell = false` removes it.
+- Changing a value in CONFIG (a price, a time, a name) changes it everywhere on the page.
+- No console errors. Works from `file://` with the network turned off.
+- No horizontal overflow at 390×844 and at 1440×900.
+
+Return only the complete HTML file.

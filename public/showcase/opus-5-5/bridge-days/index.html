@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bridge Days · Opus 5.5 · Ten Worlds</title>
+<meta name="description" content="Brückentage in Bayern finden, den Urlaub für das ganze Jahr planen und als .ics-Datei in den Kalender übernehmen.">
+<meta name="theme-color" content="#eef6b0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23eef6b0'/%3E%3Crect x='3' y='19' width='26' height='4' fill='%2315170b'/%3E%3Crect x='5' y='8' width='5' height='15' fill='%23c8241a'/%3E%3Crect x='22' y='8' width='5' height='15' fill='%23c8241a'/%3E%3Crect x='12' y='13' width='8' height='6' fill='%232a2ad0'/%3E%3C/svg%3E">
+<style>
+:root{
+  --limette:#eef6b0;
+  --blatt:#f8fbdc;
+  --tinte:#15170b;
+  --moos:#4f5620;
+  --feiertag:#c8241a;
+  --urlaub:#2a2ad0;
+  --brücke:#15170b;
+  --ferien:#b9c46a;
+  --weich:#dfe9a0;
+  --display:"Avenir Next Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --u:8px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{background:var(--limette);color:var(--tinte);-webkit-text-size-adjust:100%}
+body{
+  font:15px/1.45 var(--body);
+  background:var(--limette);
+  color:var(--tinte);
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  height:100vh;height:100dvh;
+  overflow:hidden;
+  font-variant-numeric:tabular-nums;
+}
+body.no-shell{grid-template-rows:1fr}
+body.no-shell .shell-header,body.no-shell .shell-footer{display:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--urlaub);outline-offset:2px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:100;background:var(--tinte);color:var(--limette);padding:10px 14px;font-weight:700;text-decoration:none}
+.skip:focus{top:8px}
+
+/* ---------- Shell ---------- */
+.shell-header{
+  height:40px;display:flex;align-items:center;gap:14px;padding:0 16px;
+  border-bottom:1px solid var(--brücke);
+  font:700 12px/1 var(--display);text-transform:uppercase;letter-spacing:.12em;
+}
+.shell-home{display:flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+.shell-home svg{width:18px;height:18px;display:block}
+.shell-collection{text-decoration:none;color:var(--moos);white-space:nowrap}
+.shell-collection:hover,.shell-home:hover{text-decoration:underline}
+.shell-index{border:1px solid var(--tinte);padding:3px 6px;white-space:nowrap}
+.shell-spacer{flex:1}
+.shell-title{font-size:15px;letter-spacing:.06em;white-space:nowrap}
+.langswitch{display:flex;border:1px solid var(--tinte)}
+.langswitch button{border:0;background:transparent;font:700 12px/1 var(--display);letter-spacing:.1em;padding:0 9px;height:28px;min-width:36px}
+.langswitch button[aria-pressed="true"]{background:var(--tinte);color:var(--limette)}
+.shell-help{width:30px;height:30px;border:1px solid var(--tinte);background:transparent;font:800 15px/1 var(--display);border-radius:50%}
+.shell-help:hover{background:var(--tinte);color:var(--limette)}
+.shell-footer{
+  min-height:36px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;
+  padding:6px 16px;border-top:1px solid var(--brücke);
+  font:600 11.5px/1.3 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--moos);
+}
+.shell-footer .dot{opacity:.7}
+.shell-footer a{color:var(--tinte)}
+
+/* ---------- App ---------- */
+#app{
+  min-height:0;overflow:hidden;
+  display:grid;grid-template-rows:auto minmax(0,1fr);
+}
+.hero{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:24px;
+  padding:14px 24px 12px;border-bottom:3px solid var(--brücke);
+}
+.yearbox{display:flex;flex-direction:column;gap:2px}
+.label{font:700 11px/1.2 var(--display);text-transform:uppercase;letter-spacing:.12em;color:var(--moos)}
+.yearrow{display:flex;align-items:center;gap:4px}
+.yearrow button{
+  width:40px;height:56px;border:0;background:transparent;font:700 40px/1 var(--display);padding:0;
+}
+.yearrow button:disabled{opacity:.25;cursor:default}
+.yearrow button:not(:disabled):hover{color:var(--urlaub)}
+.year{font:800 clamp(48px,6.2vw,92px)/.85 var(--display);letter-spacing:-.03em}
+.equation{display:flex;align-items:flex-end;gap:clamp(10px,2vw,28px);flex-wrap:nowrap;min-width:0}
+.term{display:flex;flex-direction:column;min-width:0}
+.num{font:800 clamp(64px,9.4vw,150px)/.82 var(--display);letter-spacing:-.035em;display:block}
+.num.leave{color:var(--urlaub)}
+.num.over{color:var(--feiertag)}
+.arrow{font:300 clamp(40px,6vw,96px)/.9 var(--display);padding-bottom:4px}
+.term .label{margin-top:6px;white-space:nowrap}
+.ratio{font:800 clamp(30px,3.4vw,54px)/.9 var(--display);letter-spacing:-.02em;border-left:3px solid var(--tinte);padding-left:clamp(10px,1.5vw,20px)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:250px}
+.btn{
+  min-height:40px;padding:8px 12px;border:1px solid var(--tinte);background:transparent;
+  font:700 13px/1.1 var(--display);text-transform:uppercase;letter-spacing:.1em;text-align:left;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:2px;
+  transition:background .18s var(--ease),color .18s var(--ease);
+}
+.btn:hover{background:var(--tinte);color:var(--limette)}
+.btn.primary{background:var(--tinte);color:var(--limette);grid-column:1/-1;min-height:48px;font-size:16px}
+.btn.primary:hover{background:var(--urlaub);border-color:var(--urlaub)}
+.btn kbd,.kbd{font:600 11px/1 var(--body);border:1px solid currentColor;border-radius:2px;padding:2px 5px;opacity:.75}
+
+.cols{
+  min-height:0;display:grid;grid-template-columns:290px minmax(0,1fr) 380px;
+}
+.col{min-height:0;overflow:auto;padding:16px 20px 24px;overscroll-behavior:contain}
+.col + .col{border-left:1px solid var(--brücke)}
+.col h2{font:800 22px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.col h2 small{font:700 11px/1 var(--display);letter-spacing:.12em;color:var(--moos)}
+.col h3{font:800 15px/1.1 var(--display);text-transform:uppercase;letter-spacing:.08em;margin:22px 0 8px;padding-top:10px;border-top:1px solid var(--tinte)}
+
+/* settings */
+.field{margin:0 0 14px}
+.field > label:not(.toggle),.field > .label{display:block;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:4px}
+.seg .chip{font-size:13px;letter-spacing:.04em;height:44px;line-height:1.05;padding:2px 4px}
+.stepper{display:flex;align-items:stretch;border:1px solid var(--tinte);background:var(--blatt);width:100%}
+.stepper button{width:44px;border:0;background:transparent;font:700 22px/1 var(--display)}
+.stepper button:hover{background:var(--tinte);color:var(--limette)}
+.stepper input{
+  flex:1;min-width:0;border:0;border-left:1px solid var(--tinte);border-right:1px solid var(--tinte);
+  background:transparent;text-align:center;font:800 30px/1 var(--display);padding:6px 0;height:48px;
+  -moz-appearance:textfield;appearance:textfield;
+}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.err{color:var(--feiertag);font-weight:600;font-size:13px;margin-top:4px;min-height:0}
+.chips{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.chip{
+  height:40px;border:1px solid var(--tinte);background:transparent;font:700 14px/1 var(--display);
+  text-transform:uppercase;letter-spacing:.06em;border-radius:2px;
+}
+.chip[aria-pressed="true"]{background:var(--tinte);color:var(--limette)}
+.hint{font-size:13px;color:var(--moos);margin:6px 0 0}
+.toggle{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;padding:8px 0;border-top:1px solid rgba(21,23,11,.25)}
+.toggle input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--tinte)}
+.toggle b{font:700 14px/1.2 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.toggle span{grid-column:2;font-size:12.5px;color:var(--moos);line-height:1.35}
+.holist{list-style:none;margin:0;padding:0;font-size:13.5px}
+.holist li{display:grid;grid-template-columns:72px 28px 1fr;gap:6px;padding:4px 0;border-bottom:1px dotted rgba(21,23,11,.35)}
+.holist .d{font:700 15px/1.2 var(--display)}
+.holist .w{color:var(--moos);font:700 13px/1.3 var(--display);text-transform:uppercase}
+.holist li.off .n{color:var(--moos)}
+.holist li.off .n::after{content:attr(data-note);display:block;font-size:11.5px}
+.holist li.work .d{color:var(--feiertag)}
+.disclaimer{font-size:12px;color:var(--moos);margin-top:18px;padding-top:10px;border-top:3px solid var(--tinte)}
+.disclaimer strong{color:var(--tinte);font:800 14px/1.2 var(--display);text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:4px}
+
+/* calendar */
+.calhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--moos);margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{width:16px;height:14px;display:inline-block;border:1px solid var(--tinte)}
+.sw.h{background:var(--blatt);border-color:var(--feiertag);box-shadow:inset 0 -3px 0 var(--feiertag)}
+.sw.l{background:var(--urlaub);border-color:var(--urlaub)}
+.sw.s{background:repeating-linear-gradient(135deg,var(--ferien) 0 1.5px,transparent 1.5px 4px)}
+.sw.f{border:0;border-bottom:3px solid var(--tinte);height:10px}
+.months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 18px}
+.month{min-width:0}
+.month h4{
+  margin:0 0 4px;font:800 21px/1 var(--display);text-transform:uppercase;letter-spacing:.01em;
+  display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--tinte);padding-bottom:3px;
+}
+.month h4 span{font:700 11px/1 var(--display);letter-spacing:.1em;color:var(--moos)}
+.month h4 span.pos{color:var(--urlaub);font-size:14px;display:flex;align-items:center;gap:4px}
+.month h4 span.pos::before{content:"";width:9px;height:9px;background:var(--urlaub)}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
+.wd{font:700 10.5px/1 var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--moos);text-align:center;padding:3px 0}
+.day{
+  position:relative;height:26px;border:0;padding:0;background:transparent;
+  font:700 15px/26px var(--display);text-align:center;border-radius:1px;
+  transition:background .18s var(--ease),color .18s var(--ease);
+}
+.day.pad{visibility:hidden}
+.day.off{color:var(--moos);font-weight:500}
+.day.school{background:repeating-linear-gradient(135deg,var(--ferien) 0 1.5px,transparent 1.5px 4px)}
+.day.hol{color:var(--feiertag);font-weight:800}
+.day.hol::before{content:"";position:absolute;left:3px;right:3px;top:1px;height:2px;background:var(--feiertag)}
+.day.stretch::after{content:"";position:absolute;left:-1px;right:-1px;bottom:0;height:3px;background:var(--tinte)}
+.day.leave{background:var(--urlaub);color:#fff;font-weight:800}
+.day.leave.ink{animation:ink .42s var(--ease) both;animation-delay:var(--d,0ms)}
+@keyframes ink{from{background:transparent;color:var(--tinte);transform:scaleY(.3)}to{background:var(--urlaub);color:#fff;transform:none}}
+.day.peek{outline:2px dashed var(--urlaub);outline-offset:-2px}
+.day.work:hover{background:var(--weich)}
+.day.leave:hover{background:#1c1ca0}
+.day:focus-visible{outline:3px solid var(--tinte);outline-offset:0;z-index:2}
+.tip{
+  position:fixed;z-index:50;pointer-events:none;background:var(--tinte);color:var(--limette);
+  font:600 12.5px/1.3 var(--body);padding:6px 9px;max-width:260px;border-radius:2px;opacity:0;transition:opacity .12s;
+}
+.tip.on{opacity:1}
+
+/* ranking + plan */
+.summary{border:3px solid var(--tinte);background:var(--blatt);padding:12px 14px;margin-bottom:6px}
+.sumgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sumgrid div{display:flex;flex-direction:column}
+.sumgrid b{font:800 34px/.9 var(--display);letter-spacing:-.02em}
+.warn{color:var(--feiertag);font-weight:700;font-size:13.5px;margin:8px 0 0}
+.stretches{list-style:none;margin:10px 0 0;padding:0}
+.stretches li{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px solid rgba(21,23,11,.3)}
+.stretches .rng{font:700 15px/1.15 var(--display);letter-spacing:.02em}
+.stretches .meta{grid-column:1;font-size:12px;color:var(--moos)}
+.stretches .eq{font:800 20px/1 var(--display);grid-row:1/3;grid-column:2;white-space:nowrap}
+.stretches .eq em{font-style:normal;color:var(--urlaub)}
+.x{width:40px;height:40px;border:1px solid transparent;background:transparent;font:700 20px/1 var(--display);grid-row:1/3;grid-column:3}
+.x:hover{border-color:var(--tinte)}
+.empty{padding:14px 0;color:var(--moos);font-size:14px}
+.empty b{display:block;font:800 20px/1.1 var(--display);text-transform:uppercase;color:var(--tinte);margin-bottom:4px}
+.rank{list-style:none;margin:0;padding:0;counter-reset:r}
+.rank li{
+  display:grid;grid-template-columns:28px 1fr auto;gap:2px 10px;align-items:center;
+  padding:10px 0;border-top:1px solid var(--tinte);counter-increment:r;
+}
+.rank li::before{content:counter(r,decimal-leading-zero);font:800 14px/1 var(--display);color:var(--moos);grid-row:1/4;align-self:start;padding-top:6px}
+.rank .big{font:800 30px/.95 var(--display);letter-spacing:-.02em;white-space:nowrap}
+.rank .big em{font-style:normal;color:var(--urlaub)}
+.rank .big small{font:700 15px/1 var(--display);color:var(--moos);letter-spacing:.02em;margin-left:6px}
+.rank .when{grid-column:2;font:700 14px/1.2 var(--display);letter-spacing:.02em}
+.rank .why{grid-column:2;font-size:12px;color:var(--feiertag);font-weight:600}
+.rank .add{grid-column:3;grid-row:1/4;min-width:104px;justify-content:center}
+.rank .add[aria-pressed="true"]{background:var(--urlaub);border-color:var(--urlaub);color:#fff}
+.rank li.peeking{background:linear-gradient(90deg,var(--weich),transparent)}
+
+.toast{position:fixed;left:50%;bottom:64px;transform:translate(-50%,20px);background:var(--tinte);color:var(--limette);
+  font:700 13px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;padding:12px 16px;opacity:0;pointer-events:none;
+  transition:opacity .18s var(--ease),transform .18s var(--ease);z-index:60;border-radius:2px}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.tabs{display:none}
+
+/* help dialog */
+dialog{border:3px solid var(--tinte);background:var(--limette);color:var(--tinte);padding:0;max-width:640px;width:calc(100% - 32px);max-height:calc(100dvh - 40px);border-radius:2px}
+dialog::backdrop{background:rgba(21,23,11,.55)}
+.dlg{padding:22px 24px;overflow:auto;max-height:calc(100dvh - 46px)}
+.dlg h2{font:800 40px/.9 var(--display);text-transform:uppercase;margin:0 0 10px;letter-spacing:-.01em}
+.dlg p{margin:0 0 10px}
+.dlg table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0 14px}
+.dlg th,.dlg td{text-align:left;padding:6px 6px;border-bottom:1px solid rgba(21,23,11,.35);vertical-align:top}
+.dlg th{font:700 11px/1.2 var(--display);text-transform:uppercase;letter-spacing:.1em;color:var(--moos)}
+.dlg .close{float:right;width:40px;height:40px;border:1px solid var(--tinte);background:transparent;font:700 22px/1 var(--display)}
+.dlg .close:hover{background:var(--tinte);color:var(--limette)}
+
+/* print-only */
+.printhead{display:none}
+
+/* ---------- Medium widths ---------- */
+@media (max-width:1240px){
+  .cols{grid-template-columns:260px minmax(0,1fr) 340px}
+  .months{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .actions{min-width:220px}
+}
+@media (max-width:1000px) and (min-width:761px){
+  .cols{grid-template-columns:240px minmax(0,1fr)}
+  .col.c3{grid-column:1/-1;border-left:0;border-top:1px solid var(--tinte)}
+  #app{overflow:auto}
+  .cols{min-height:auto}
+  .col{overflow:visible}
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width:760px){
+  .shell-header{gap:8px;padding:0 10px}
+  .shell-home span{display:none}
+  .shell-title{font-size:13px}
+  .shell-footer{font-size:10px;gap:0 6px;padding:4px 10px;min-height:32px}
+  #app{grid-template-rows:auto minmax(0,1fr) auto}
+  .hero{grid-template-columns:1fr auto;gap:6px 10px;padding:8px 12px 8px;align-items:center}
+  .yearbox .label{display:none}
+  .yearrow button{width:40px;height:40px;font-size:30px}
+  .year{font-size:44px}
+  .equation{grid-column:1/-1;grid-row:2;gap:10px;align-items:flex-end}
+  .num{font-size:60px}
+  .arrow{font-size:38px}
+  .ratio{font-size:28px;padding-left:10px;margin-left:auto}
+  .term .label{font-size:10px}
+  .actions{grid-column:2;grid-row:1;min-width:0;display:flex;gap:6px}
+  .actions .btn:not(.primary){display:none}
+  .actions .btn.primary{min-height:40px;font-size:13px;padding:6px 10px}
+  .actions .btn kbd{display:none}
+  .cols{display:block;overflow:auto;min-height:0}
+  .col{display:none;overflow:visible;padding:14px 14px 20px}
+  .col + .col{border-left:0}
+  #app[data-tab="cal"] .c2,#app[data-tab="plan"] .c3,#app[data-tab="set"] .c1{display:block}
+  .months{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
+  .day{height:32px;line-height:32px;font-size:15px}
+  .mobile-actions{display:grid!important;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 12px}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid var(--tinte);background:var(--limette)}
+  .tabs button{height:48px;border:0;background:transparent;font:800 14px/1 var(--display);text-transform:uppercase;letter-spacing:.1em}
+  .tabs button + button{border-left:1px solid var(--tinte)}
+  .tabs button[aria-selected="true"]{background:var(--tinte);color:var(--limette)}
+  .rank .add{min-width:92px}
+  .toast{bottom:110px}
+}
+@media (max-width:600px){
+  .shell-collection{display:none}
+}
+@media (max-width:380px){
+  .months{grid-template-columns:1fr}
+}
+.mobile-actions{display:none}
+.mobile-actions .btn{justify-content:center;text-align:center;font-size:12px;padding:6px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ---------- Print ---------- */
+@media print{
+  @page{size:A4 portrait;margin:11mm}
+  html,body{background:#fff!important;height:auto;overflow:visible;display:block;font-size:10.5px}
+  .shell-header,.shell-footer,.skip,.actions,.yearrow button,.c1,.rank-wrap,.tabs,.mobile-actions,.x,.toast,.tip,dialog,#planBtns{display:none!important}
+  #app,.cols{display:block!important;overflow:visible!important;height:auto}
+  .col:not(.c1){display:block!important;overflow:visible!important;padding:0!important;border:0!important}
+  .printhead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:6px;font:800 18px/1 var(--display);text-transform:uppercase}
+  .printhead span{font:600 10px/1.2 var(--body);text-transform:none}
+  .hero{padding:0 0 6px;border-bottom:2px solid #000;grid-template-columns:auto 1fr;gap:18px}
+  .num{font-size:64px}.year{font-size:56px}.arrow{font-size:40px}.ratio{font-size:30px}
+  .months{grid-template-columns:repeat(4,1fr);gap:8px 12px}
+  .month h4{font-size:14px}
+  .day{height:17px;line-height:17px;font-size:11px}
+  .day.leave{background:#2a2ad0!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .day.school,.sw{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .day.leave.ink{animation:none}
+  .c2{margin:6px 0 10px}
+  .c3 h2{font-size:16px;margin-top:6px}
+  .summary{border-width:2px;padding:6px 8px;break-inside:avoid}
+  .sumgrid b{font-size:22px}
+  .stretches li{padding:3px 0;break-inside:avoid}
+  .print-disclaimer{display:block!important;font-size:9.5px;margin-top:8px;border-top:1px solid #000;padding-top:4px}
+}
+.print-disclaimer{display:none}
+</style>
+</head>
+<body data-project="03" data-slug="bridge-days" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="app">
+<a class="skip" href="#app">Skip to content</a>
+<header class="shell-header">
+  <a class="shell-home" href="https://mehditalebi.dev">← <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="26" height="4" fill="#15170b"/><rect x="5" y="8" width="5" height="15" fill="#c8241a"/><rect x="22" y="8" width="5" height="15" fill="#c8241a"/><rect x="12" y="13" width="8" height="6" fill="#2a2ad0"/></svg><span>mehditalebi.dev</span></a>
+  <a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>
+  <span class="shell-index">03 / 10</span>
+  <span class="shell-spacer"></span>
+  <span class="shell-title">Bridge Days</span>
+  <div class="langswitch" role="group" aria-label="Sprache / Language">
+    <button type="button" data-lang="de" aria-pressed="true">DE</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+  <button type="button" class="shell-help" aria-label="Help">?</button>
+</header>
+
+<main id="app" data-tab="cal" tabindex="-1">
+  <section class="hero" aria-labelledby="heroTitle">
+    <h1 id="heroTitle" class="sr"></h1>
+    <div class="yearbox">
+      <span class="label" data-t="year"></span>
+      <div class="yearrow">
+        <button type="button" id="yPrev" data-ta="prevYear">‹</button>
+        <span class="year" id="yearNum" aria-live="polite">2027</span>
+        <button type="button" id="yNext" data-ta="nextYear">›</button>
+      </div>
+    </div>
+    <div class="equation" aria-live="polite" id="equation">
+      <div class="term"><span class="num leave" id="hLeave">0</span><span class="label" id="hLeaveL"></span></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="term"><span class="num" id="hFree">0</span><span class="label" id="hFreeL"></span></div>
+      <div class="term ratio-wrap"><span class="ratio" id="hRatio">×0</span><span class="label" data-t="ratioL" style="padding-left:clamp(10px,1.5vw,20px)"></span></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="optBtn"><span data-t="optimize"></span><kbd>O</kbd></button>
+      <button type="button" class="btn" id="icsBtn"><span>.ics</span><kbd>E</kbd></button>
+      <button type="button" class="btn" id="printBtn"><span data-t="print"></span><kbd>P</kbd></button>
+      <button type="button" class="btn" id="linkBtn"><span data-t="copyLink"></span></button>
+      <button type="button" class="btn" id="clearBtn"><span data-t="clear"></span><kbd>C</kbd></button>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section class="col c1" aria-labelledby="setH">
+      <h2 id="setH"><span data-t="settings"></span></h2>
+      <div class="field">
+        <label for="inLeave" class="label" data-t="leaveDays"></label>
+        <div class="stepper">
+          <button type="button" data-step="leave" data-d="-1" data-ta="minus">−</button>
+          <input id="inLeave" type="number" inputmode="numeric" min="1" max="60" step="1" value="30" aria-describedby="errLeave">
+          <button type="button" data-step="leave" data-d="1" data-ta="plus">+</button>
+        </div>
+        <div class="err" id="errLeave" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="inReserve" class="label" data-t="reserve"></label>
+        <div class="stepper">
+          <button type="button" data-step="reserve" data-d="-1" data-ta="minus">−</button>
+          <input id="inReserve" type="number" inputmode="numeric" min="0" max="60" step="1" value="0" aria-describedby="errReserve hintReserve">
+          <button type="button" data-step="reserve" data-d="1" data-ta="plus">+</button>
+        </div>
+        <p class="hint" id="hintReserve" data-t="reserveHint"></p>
+        <div class="err" id="errReserve" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <span class="label" id="wdLabel" data-t="workdays"></span>
+        <div class="chips" id="chips" role="group" aria-labelledby="wdLabel"></div>
+        <p class="hint" id="wdHint" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <span class="label" id="stLabel" data-t="strategy"></span>
+        <div class="seg" id="seg" role="group" aria-labelledby="stLabel"></div>
+        <p class="hint" id="stHint" aria-live="polite"></p>
+      </div>
+      <div class="field" id="toggles"></div>
+      <h3 data-t="holidaysH"></h3>
+      <ul class="holist" id="holist"></ul>
+      <div class="disclaimer"><strong>Ohne Gewähr</strong><span id="disc"></span></div>
+    </section>
+
+    <section class="col c2" aria-labelledby="calH">
+      <div class="printhead"><b id="printTitle"></b><span id="printMeta"></span></div>
+      <div class="mobile-actions">
+        <button type="button" class="btn" id="icsBtnM"><span>.ics</span></button>
+        <button type="button" class="btn" id="linkBtnM"><span data-t="copyLinkShort"></span></button>
+        <button type="button" class="btn" id="printBtnM"><span data-t="print"></span></button>
+      </div>
+      <div class="calhead">
+        <h2 id="calH" style="margin:0"><span data-t="calendar"></span></h2>
+        <ul class="legend" id="legend"></ul>
+      </div>
+      <div class="months" id="months" role="application" aria-roledescription="calendar"></div>
+      <p class="hint" id="schoolNote"></p>
+    </section>
+
+    <section class="col c3" aria-labelledby="planH">
+      <h2 id="planH"><span data-t="plan"></span><small id="planSmall"></small></h2>
+      <div class="summary" aria-live="polite">
+        <div class="sumgrid">
+          <div><span class="label" data-t="sumUsed"></span><b id="sUsed">0</b></div>
+          <div><span class="label" data-t="sumLeft"></span><b id="sLeft">0</b></div>
+          <div><span class="label" data-t="sumFree"></span><b id="sFree">0</b></div>
+        </div>
+        <p class="warn" id="warn" hidden></p>
+      </div>
+      <ul class="stretches" id="stretches"></ul>
+      <div class="rank-wrap">
+        <h3 style="display:flex;justify-content:space-between;align-items:baseline"><span data-t="rankH"></span><small class="label" id="rankSmall"></small></h3>
+        <p class="hint" data-t="rankHint" style="margin:0 0 6px"></p>
+        <ol class="rank" id="rank"></ol>
+      </div>
+      <p class="print-disclaimer" id="printDisc"></p>
+    </section>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Ansicht">
+    <button type="button" role="tab" data-tab="cal" aria-selected="true"><span data-t="tabCal"></span></button>
+    <button type="button" role="tab" data-tab="plan" aria-selected="false"><span data-t="tabPlan"></span></button>
+    <button type="button" role="tab" data-tab="set" aria-selected="false"><span data-t="tabSet"></span></button>
+  </nav>
+</main>
+
+<footer class="shell-footer">
+  <span>Nº 03 · Bridge Days</span><span class="dot">·</span>
+  <span>Built by Claude Opus 5.5 from one prompt</span><span class="dot">·</span>
+  <span>Style: Typography first</span><span class="dot">·</span>
+  <span>Ohne Gewähr</span><span class="dot">·</span>
+  <a href="03-bridge-days.txt">Prompt</a><span class="dot">·</span>
+  <a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a><span class="dot">·</span>
+  <span>© 2026 Mehdi Talebi</span>
+</footer>
+
+<dialog id="help" aria-labelledby="helpH">
+  <div class="dlg">
+    <button type="button" class="close" id="helpClose" data-ta="close">×</button>
+    <h2 id="helpH">Bridge Days</h2>
+    <div id="helpBody"></div>
+  </div>
+</dialog>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+// Edit this block to adapt the page
+const CONFIG = {
+  shell: true,
+  brand: {
+    title: 'Bridge Days',
+    tagline: { de: 'Brückentage in Bayern finden, das Jahr planen, als Datei mitnehmen.', en: 'Find the bridge days in Bavaria, plan the year, take it home in one file.' }
+  },
+  locale: { de: 'de-DE', en: 'en-GB', timeZone: 'Europe/Berlin' },
+  storageKey: 'bridge-days:v1',
+  years: { min: 2026, max: 2030, default: 2027 },
+  defaults: {
+    lang: 'de',
+    leave: 30,          // annual leave days (Urlaubstage)
+    reserve: 0,         // days kept back, not planned
+    workdays: [1, 2, 3, 4, 5],  // ISO weekdays: 1 = Monday … 6 = Saturday
+    toggles: { assumption: true, peace: false, eves: false, school: true },
+    strategy: 'balanced'
+  },
+  // Optimiser strategies: every free stretch in the plan must be at least minLen days long.
+  strategies: [
+    { key: 'short', minLen: 3, de: ['Kurz', 'Ab 3 Tagen am Stück: viele lange Wochenenden.'], en: ['Short', 'From 3 days in a row: many long weekends.'] },
+    { key: 'balanced', minLen: 5, de: ['Ausgewogen', 'Ab 5 Tagen am Stück: Brücken und ganze Urlaubswochen.'], en: ['Balanced', 'From 5 days in a row: bridges and full weeks off.'] },
+    { key: 'long', minLen: 9, de: ['Lang', 'Ab 9 Tagen am Stück: wenige, lange Reisen.'], en: ['Long', 'From 9 days in a row: few, long journeys.'] }
+  ],
+  limits: { leaveMin: 1, leaveMax: 60 },
+  // Rules: Bayerisches Feiertagsgesetz (FTG), valid for 2026–2030.
+  holidays: {
+    fixed: [
+      { md: '01-01', de: 'Neujahr', en: "New Year's Day" },
+      { md: '01-06', de: 'Heilige Drei Könige', en: 'Epiphany' },
+      { md: '05-01', de: 'Tag der Arbeit', en: 'Labour Day' },
+      { md: '08-08', de: 'Augsburger Friedensfest', en: 'Augsburg Peace Festival', toggle: 'peace' },
+      { md: '08-15', de: 'Mariä Himmelfahrt', en: 'Assumption Day', toggle: 'assumption' },
+      { md: '10-03', de: 'Tag der Deutschen Einheit', en: 'German Unity Day' },
+      { md: '11-01', de: 'Allerheiligen', en: "All Saints' Day" },
+      { md: '12-24', de: 'Heiligabend (Betrieb)', en: 'Christmas Eve (company)', toggle: 'eves', company: true },
+      { md: '12-25', de: '1. Weihnachtstag', en: 'Christmas Day' },
+      { md: '12-26', de: '2. Weihnachtstag', en: 'Boxing Day' },
+      { md: '12-31', de: 'Silvester (Betrieb)', en: "New Year's Eve (company)", toggle: 'eves', company: true }
+    ],
+    // Offsets in days from Easter Sunday (Gauss/Meeus, Gregorian calendar)
+    easter: [
+      { off: -2, de: 'Karfreitag', en: 'Good Friday' },
+      { off: 1, de: 'Ostermontag', en: 'Easter Monday' },
+      { off: 39, de: 'Christi Himmelfahrt', en: 'Ascension Day' },
+      { off: 50, de: 'Pfingstmontag', en: 'Whit Monday' },
+      { off: 60, de: 'Fronleichnam', en: 'Corpus Christi' }
+    ]
+  },
+  toggles: [
+    { key: 'assumption', de: ['Mariä Himmelfahrt (15.08.)', 'Gilt nur in Gemeinden mit überwiegend katholischer Bevölkerung – in den meisten Gemeinden Bayerns, auch in München.'],
+      en: ['Assumption Day (15 Aug)', 'Applies only in communities with a mostly Catholic population – most of Bavaria, including Munich.'] },
+    { key: 'peace', de: ['Augsburger Friedensfest (08.08.)', 'Gesetzlicher Feiertag nur im Stadtgebiet Augsburg.'],
+      en: ['Augsburg Peace Festival (8 Aug)', 'Public holiday only within the city of Augsburg.'] },
+    { key: 'eves', de: ['24.12. und 31.12. frei', 'Keine Feiertage. Nur wählen, wenn Ihr Betrieb an diesen Tagen schließt.'],
+      en: ['24 Dec and 31 Dec off', 'Not public holidays. Choose only if your employer closes on these days.'] },
+    { key: 'school', de: ['Schulferien anzeigen', 'Beispieldaten (illustrativ) für Bayern 2027 – vor der Buchung prüfen.'],
+      en: ['Show school holidays', 'Sample data (illustrative) for Bavaria 2027 – check before you book.'] }
+  ],
+  rules: {
+    rankMaxCost: 9,       // longest leave block in the bridge-day ranking
+    optMaxCost: 15,       // longest single leave block the optimiser may use
+    rankLimit: 12,        // rows in the ranking
+    perCluster: 2,        // max rows per holiday group in the ranking
+    pad: 16               // days of the neighbour years used to extend stretches
+  },
+  // ILLUSTRATIVE sample data. Check the official dates (Bayerisches Kultusministerium) before you book.
+  schoolHolidays: {
+    2027: [
+      { from: '2027-01-01', to: '2027-01-08', de: 'Weihnachtsferien', en: 'Christmas holidays' },
+      { from: '2027-02-08', to: '2027-02-12', de: 'Frühjahrsferien', en: 'Winter break' },
+      { from: '2027-03-22', to: '2027-04-02', de: 'Osterferien', en: 'Easter holidays' },
+      { from: '2027-05-18', to: '2027-05-28', de: 'Pfingstferien', en: 'Whitsun holidays' },
+      { from: '2027-08-02', to: '2027-09-13', de: 'Sommerferien', en: 'Summer holidays' },
+      { from: '2027-11-02', to: '2027-11-05', de: 'Herbstferien', en: 'Autumn holidays' },
+      { from: '2027-12-24', to: '2027-12-31', de: 'Weihnachtsferien', en: 'Christmas holidays' }
+    ]
+  },
+  ics: {
+    prodId: '-//Bridge Days//Leave planner//DE',
+    uidDomain: 'bridge-days.example.com',
+    fileName: 'brueckentage-{year}.ics'
+  },
+  strings: {
+    de: {
+      heroTitle: 'Brückentage {year} in Bayern',
+      year: 'Jahr', prevYear: 'Vorheriges Jahr', nextYear: 'Nächstes Jahr',
+      leaveWord: 'Urlaubstage', leaveWord1: 'Urlaubstag',
+      freeWord: 'freie Tage am Stück', freeWord1: 'freier Tag',
+      ratioL: 'Effizienz',
+      optimize: 'Optimal planen', print: 'Drucken', copyLink: 'Link kopieren', copyLinkShort: 'Link', clear: 'Leeren',
+      settings: 'Einstellungen', leaveDays: 'Urlaubstage im Jahr', reserve: 'Reserve (nicht verplanen)',
+      reserveHint: 'Für Krankheit des Kindes, Umzug oder spontane Tage.',
+      minus: 'Weniger', plus: 'Mehr',
+      workdays: 'Arbeitstage', strategy: 'Strategie für „Optimal planen“', wdHint: '{n}-Tage-Woche', wdNone: 'Bitte mindestens einen Arbeitstag wählen.',
+      holidaysH: 'Feiertage {year}', weekendNote: 'fällt auf einen freien Tag',
+      calendar: 'Kalender', plan: 'Plan', rankH: 'Beste Brückentage', rankHint: 'Sortiert nach Effizienz: freie Tage je Urlaubstag.',
+      sumUsed: 'Verplant', sumLeft: 'Übrig', sumFree: 'Frei am Stück',
+      of: 'von {n}', over: 'Über dem Budget: {n} Tage zu viel verplant.', overReserve: 'Die Reserve von {n} Tagen ist angetastet.',
+      emptyT: 'Noch kein Urlaub geplant', emptyP: 'Tippen Sie Tage im Kalender an, übernehmen Sie Brückentage oder wählen Sie „Optimal planen“.',
+      rankEmpty: 'Keine Brückentage mit diesen Einstellungen.',
+      eqRow: '{c} → {f}', daysShort: 'T',
+      add: 'Einplanen', added: 'Geplant ✓', remove: 'Entfernen',
+      rangeSep: '–',
+      stretchMeta: '{c} Urlaubstage · {f} Tage frei · {h}',
+      stretchMeta1: '{c} Urlaubstag · {f} Tage frei · {h}',
+      noHoliday: 'ohne Feiertag',
+      removeStretch: 'Block entfernen',
+      legendHol: 'Feiertag', legendLeave: 'Urlaub', legendStretch: 'frei am Stück', legendSchool: 'Schulferien (illustrativ)',
+      schoolNote: 'Schulferien {year}: illustrative Beispieldaten aus CONFIG, ohne Gewähr.',
+      schoolNone: 'Für {year} sind keine Schulferien in CONFIG hinterlegt.',
+      tabCal: 'Kalender', tabPlan: 'Plan', tabSet: 'Optionen',
+      dayHol: 'Feiertag', dayLeave: 'Urlaub', dayOff: 'arbeitsfrei', dayWork: 'Arbeitstag', daySchool: 'Schulferien',
+      tipAdd: 'Klicken: Urlaub eintragen', tipRemove: 'Klicken: Urlaub entfernen',
+      toastOpt: 'Optimaler Plan: {c} Tage → {f} Tage frei', toastLink: 'Link kopiert', toastLinkFail: 'Link steht in der Adresszeile',
+      toastIcs: '{n} Termine exportiert', toastIcsNone: 'Kein Urlaub im Plan – nichts zu exportieren', toastClear: 'Plan geleert',
+      toastSaved: 'Plan gespeichert',
+      errLeave: 'Bitte eine Zahl von {a} bis {b} eingeben.', errReserve: 'Die Reserve darf höchstens {b} Tage sein.',
+      icsSummary: 'Frei: {c} Urlaubstage → {f} Tage', icsDesc: 'Urlaub: {days} · Feiertage: {h} · Geplant mit Bridge Days – ohne Gewähr.',
+      printTitle: 'Urlaubsplan {year} · Bayern', printMeta: '{w}-Tage-Woche · {b} Urlaubstage · erstellt am {d}',
+      disc: 'Keine Rechtsberatung. Feiertage nach dem Bayerischen Feiertagsgesetz; Mariä Himmelfahrt und das Augsburger Friedensfest gelten nur örtlich. Schulferien sind illustrativ. Urlaub stets mit dem Arbeitgeber abstimmen.',
+      helpIntro: 'Bridge Days berechnet alle Feiertage in Bayern, findet Brückentage und plant Ihren Urlaub so, dass aus wenigen Urlaubstagen lange freie Zeiträume werden.',
+      helpHow: 'Wählen Sie Jahr, Urlaubstage und Arbeitstage. „Optimal planen“ verteilt das Budget auf die besten Blöcke. Tage im Kalender schalten Urlaub an oder aus. Exportieren Sie den Plan als .ics-Datei oder drucken Sie ihn.',
+      helpCols: ['Aktion', 'Maus', 'Touch', 'Tastatur'],
+      helpRows: [
+        ['Jahr wechseln', '‹ ›', 'Tippen', '← / → (außerhalb des Kalenders)'],
+        ['Optimal planen', 'Schaltfläche', 'Tippen', 'O'],
+        ['Urlaubstag an/aus', 'Tag anklicken', 'Tag antippen', 'Enter / Leertaste'],
+        ['Im Kalender bewegen', '–', '–', 'Pfeiltasten, Pos1 / Ende'],
+        ['Brückentag übernehmen', '„Einplanen“', 'Tippen', 'Enter auf der Schaltfläche'],
+        ['Plan leeren', '„Leeren“', 'Tippen', 'C'],
+        ['.ics exportieren', 'Schaltfläche', 'Tippen', 'E'],
+        ['Drucken', 'Schaltfläche', 'Tippen', 'P'],
+        ['Sprache', 'DE / EN', 'Tippen', 'L'],
+        ['Hilfe', '?', 'Tippen', '? / Esc']
+      ],
+      helpNote: 'Ihre Einstellungen bleiben nur in diesem Browser gespeichert. Der Link enthält den ganzen Plan.',
+      close: 'Schließen', tablist: 'Ansicht'
+    },
+    en: {
+      heroTitle: 'Bridge days {year} in Bavaria',
+      year: 'Year', prevYear: 'Previous year', nextYear: 'Next year',
+      leaveWord: 'leave days', leaveWord1: 'leave day',
+      freeWord: 'days off in a row', freeWord1: 'day off',
+      ratioL: 'Efficiency',
+      optimize: 'Best plan', print: 'Print', copyLink: 'Copy link', copyLinkShort: 'Link', clear: 'Clear',
+      settings: 'Settings', leaveDays: 'Leave days per year', reserve: 'Reserve (keep free)',
+      reserveHint: 'For a sick child, a move or spontaneous days.',
+      minus: 'Fewer', plus: 'More',
+      workdays: 'Work days', strategy: 'Strategy for “Best plan”', wdHint: '{n}-day week', wdNone: 'Choose at least one work day.',
+      holidaysH: 'Holidays {year}', weekendNote: 'falls on a day off',
+      calendar: 'Calendar', plan: 'Plan', rankH: 'Best bridge days', rankHint: 'Sorted by efficiency: days off per leave day.',
+      sumUsed: 'Planned', sumLeft: 'Left', sumFree: 'Days off',
+      of: 'of {n}', over: 'Over budget: {n} days too many.', overReserve: 'Your reserve of {n} days is in use.',
+      emptyT: 'No leave planned yet', emptyP: 'Tap days in the calendar, add bridge days or choose “Best plan”.',
+      rankEmpty: 'No bridge days with these settings.',
+      eqRow: '{c} → {f}', daysShort: 'd',
+      add: 'Add', added: 'Added ✓', remove: 'Remove',
+      rangeSep: '–',
+      stretchMeta: '{c} leave days · {f} days off · {h}',
+      stretchMeta1: '{c} leave day · {f} days off · {h}',
+      noHoliday: 'no holiday',
+      removeStretch: 'Remove block',
+      legendHol: 'Holiday', legendLeave: 'Leave', legendStretch: 'days off in a row', legendSchool: 'School holidays (illustrative)',
+      schoolNote: 'School holidays {year}: illustrative sample data from CONFIG, no guarantee.',
+      schoolNone: 'CONFIG has no school holidays for {year}.',
+      tabCal: 'Calendar', tabPlan: 'Plan', tabSet: 'Options',
+      dayHol: 'Holiday', dayLeave: 'Leave', dayOff: 'day off', dayWork: 'Work day', daySchool: 'School holidays',
+      tipAdd: 'Click: add leave', tipRemove: 'Click: remove leave',
+      toastOpt: 'Best plan: {c} days → {f} days off', toastLink: 'Link copied', toastLinkFail: 'The link is in the address bar',
+      toastIcs: '{n} events exported', toastIcsNone: 'No leave in the plan – nothing to export', toastClear: 'Plan cleared',
+      toastSaved: 'Plan saved',
+      errLeave: 'Enter a number from {a} to {b}.', errReserve: 'The reserve can be {b} days at most.',
+      icsSummary: 'Off: {c} leave days → {f} days', icsDesc: 'Leave: {days} · Holidays: {h} · Planned with Bridge Days – no guarantee.',
+      printTitle: 'Leave plan {year} · Bavaria', printMeta: '{w}-day week · {b} leave days · made on {d}',
+      disc: 'Not legal advice. Holidays follow the Bavarian Public Holidays Act; Assumption Day and the Augsburg Peace Festival apply only locally. School holidays are illustrative. Always agree leave with your employer.',
+      helpIntro: 'Bridge Days computes every public holiday in Bavaria, finds the bridge days and plans your leave so that a few leave days become long breaks.',
+      helpHow: 'Choose the year, your leave days and your work days. “Best plan” spends the budget on the best blocks. Click days in the calendar to add or remove leave. Export the plan as an .ics file or print it.',
+      helpCols: ['Action', 'Mouse', 'Touch', 'Keyboard'],
+      helpRows: [
+        ['Change year', '‹ ›', 'Tap', '← / → (outside the calendar)'],
+        ['Best plan', 'Button', 'Tap', 'O'],
+        ['Leave day on/off', 'Click day', 'Tap day', 'Enter / Space'],
+        ['Move in calendar', '–', '–', 'Arrow keys, Home / End'],
+        ['Add a bridge block', '“Add”', 'Tap', 'Enter on the button'],
+        ['Clear plan', '“Clear”', 'Tap', 'C'],
+        ['Export .ics', 'Button', 'Tap', 'E'],
+        ['Print', 'Button', 'Tap', 'P'],
+        ['Language', 'DE / EN', 'Tap', 'L'],
+        ['Help', '?', 'Tap', '? / Esc']
+      ],
+      helpNote: 'Your settings stay in this browser only. The link holds the whole plan.',
+      close: 'Close', tablist: 'View'
+    }
+  }
+};
+
+/* =====================================================================
+   Bridge Days · logic
+   ===================================================================== */
+(() => {
+'use strict';
+const DAY = 86400000;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- State ---------- */
+const S = {
+  lang: CONFIG.defaults.lang,
+  year: CONFIG.years.default,
+  leave: CONFIG.defaults.leave,
+  reserve: CONFIG.defaults.reserve,
+  workdays: new Set(CONFIG.defaults.workdays),
+  toggles: Object.assign({}, CONFIG.defaults.toggles),
+  strategy: CONFIG.defaults.strategy,
+  plans: {}           // year -> array of day-of-year indices (0-based)
+};
+let M = null;          // year model
+let focusJ = 0;        // roving focus day in calendar
+let dayEls = [];       // j -> button
+let monthHeads = [];   // m -> count span
+let lastRank = [];
+
+/* ---------- Strings and formats ---------- */
+const T = (k, vars) => {
+  let s = (CONFIG.strings[S.lang] && CONFIG.strings[S.lang][k]);
+  if (s == null) s = CONFIG.strings.de[k];
+  if (s == null) return k;
+  if (vars) s = String(s).replace(/\{(\w+)\}/g, (_, v) => (vars[v] != null ? vars[v] : ''));
+  return s;
+};
+const loc = () => CONFIG.locale[S.lang] || 'de-DE';
+const TZ = CONFIG.locale.timeZone;
+const fmtCache = {};
+function fmt(kind) {
+  const key = S.lang + ':' + kind;
+  if (fmtCache[key]) return fmtCache[key];
+  const o = { timeZone: TZ };
+  if (kind === 'dm') Object.assign(o, { day: '2-digit', month: '2-digit' });
+  if (kind === 'wd') Object.assign(o, { weekday: 'short' });
+  if (kind === 'long') Object.assign(o, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  if (kind === 'month') Object.assign(o, { month: 'long' });
+  if (kind === 'today') Object.assign(o, { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return (fmtCache[key] = new Intl.DateTimeFormat(loc(), o));
+}
+// Dates are stored as UTC midnight; noon avoids any zone edge when shown in Europe/Berlin.
+const asDate = ms => new Date(ms + 12 * 3600000);
+const dm = ms => { const s = fmt('dm').format(asDate(ms)); return S.lang === 'de' && !s.endsWith('.') ? s + '.' : s; };
+const wd = ms => fmt('wd').format(asDate(ms)).replace('.', '').slice(0, 2);
+const num = (n, d = 0) => new Intl.NumberFormat(loc(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+const pad2 = n => String(n).padStart(2, '0');
+const isoOf = ms => { const d = new Date(ms); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); };
+
+/* ---------- Holiday engine ---------- */
+// Easter Sunday, Gauss/Meeus "anonymous Gregorian" algorithm. Returns UTC ms.
+function easter(Y) {
+  const a = Y % 19, b = Math.floor(Y / 100), c = Y % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return Date.UTC(Y, month - 1, day);
+}
+function holidaysOf(Y, toggles) {
+  const out = new Map();
+  for (const h of CONFIG.holidays.fixed) {
+    if (h.toggle && !toggles[h.toggle]) continue;
+    const [mo, da] = h.md.split('-').map(Number);
+    out.set(isoOf(Date.UTC(Y, mo - 1, da)), h);
+  }
+  const E = easter(Y);
+  for (const h of CONFIG.holidays.easter) out.set(isoOf(E + h.off * DAY), h);
+  return out;
+}
+
+/* ---------- Year model ---------- */
+function buildModel() {
+  const P = CONFIG.rules.pad, Y = S.year;
+  const t0 = Date.UTC(Y, 0, 1), N = Math.round((Date.UTC(Y + 1, 0, 1) - t0) / DAY);
+  const start = t0 - P * DAY, total = N + 2 * P;
+  const hmap = new Map();
+  for (const y of [Y - 1, Y, Y + 1]) for (const [k, v] of holidaysOf(y, S.toggles)) hmap.set(k, v);
+  const school = [];
+  if (S.toggles.school) for (const r of (CONFIG.schoolHolidays[Y] || [])) {
+    school.push({ a: Date.parse(r.from + 'T00:00:00Z'), b: Date.parse(r.to + 'T00:00:00Z'), r });
+  }
+  const days = new Array(total);
+  for (let g = 0; g < total; g++) {
+    const ms = start + g * DAY, d = new Date(ms);
+    const dow = ((d.getUTCDay() + 6) % 7) + 1;
+    const hol = hmap.get(isoOf(ms)) || null;
+    const ww = S.workdays.has(dow);
+    const sch = school.find(s => ms >= s.a && ms <= s.b);
+    days[g] = { ms, dow, m: d.getUTCMonth(), dd: d.getUTCDate(), y: d.getUTCFullYear(), hol, ww, work: ww && !hol, school: sch ? sch.r : null };
+  }
+  return { Y, P, N, total, start, days };
+}
+const inYear = g => g >= M.P && g < M.P + M.N;
+const isWork = g => g >= 0 && g < M.total && M.days[g].work;
+const holName = h => h ? (h[S.lang] || h.de) : '';
+
+/* ---------- Plan helpers ---------- */
+function planSet() {
+  const arr = S.plans[S.year] || [];
+  return new Set(arr.filter(j => j >= 0 && j < M.N && M.days[j + M.P].work));
+}
+function setPlan(set) { S.plans[S.year] = Array.from(set).sort((a, b) => a - b); }
+function stretchesOf(set) {
+  const out = [];
+  let g = 0;
+  const off = g => !M.days[g].work || set.has(g - M.P);
+  while (g < M.total) {
+    if (!off(g)) { g++; continue; }
+    let s = g; while (g < M.total && off(g)) g++;
+    const e = g - 1, leave = [], hols = [];
+    for (let k = s; k <= e; k++) {
+      if (set.has(k - M.P) && M.days[k].work) leave.push(k);
+      if (M.days[k].hol && M.days[k].ww) hols.push(M.days[k].hol);
+    }
+    if (leave.length) out.push({ s, e, len: e - s + 1, cost: leave.length, leave, hols });
+  }
+  return out;
+}
+function extend(a, b) {
+  let s = a, e = b;
+  while (s - 1 >= 0 && !isWork(s - 1)) s--;
+  while (e + 1 < M.total && !isWork(e + 1)) e++;
+  return [s, e];
+}
+
+/* ---------- Bridge-day ranking ---------- */
+function rankBlocks() {
+  const R = CONFIG.rules, list = [];
+  for (let a = M.P; a < M.P + M.N; a++) {
+    if (!isWork(a) || isWork(a - 1)) continue;          // must touch a free day on the left
+    let cost = 0;
+    for (let b = a; b < M.P + M.N; b++) {
+      if (isWork(b)) cost++;
+      if (cost > R.rankMaxCost) break;
+      if (!isWork(b) || isWork(b + 1)) continue;          // must touch a free day on the right
+      const [s, e] = extend(a, b);
+      const hols = [];
+      for (let k = s; k <= e; k++) if (M.days[k].hol && M.days[k].ww) hols.push(M.days[k].hol);
+      if (!hols.length) continue;
+      const len = e - s + 1;
+      list.push({ a, b, s, e, cost, len, eff: len / cost, hols, key: hols.map(h => h.de).join('|') });
+    }
+  }
+  list.sort((x, y) => y.eff - x.eff || y.len - x.len || x.cost - y.cost || x.a - y.a);
+  const per = {}, out = [];
+  for (const r of list) {
+    per[r.key] = (per[r.key] || 0) + 1;
+    if (per[r.key] > R.perCluster) continue;
+    if (out.some(o => o.a === r.a && o.b === r.b)) continue;
+    out.push(r);
+    if (out.length >= R.rankLimit) break;
+  }
+  return out;
+}
+
+/* ---------- Optimiser: weighted interval scheduling with a leave budget ---------- */
+function optimise(budget) {
+  const maxC = CONFIG.rules.optMaxCost, C = [];
+  const minLen = (CONFIG.strategies.find(x => x.key === S.strategy) || CONFIG.strategies[0]).minLen;
+  for (let a = M.P; a < M.P + M.N; a++) {
+    if (!isWork(a)) continue;
+    let cost = 0;
+    for (let b = a; b < M.P + M.N; b++) {
+      if (isWork(b)) cost++; else continue;
+      if (cost > maxC) break;
+      const [s, e] = extend(a, b);
+      if (e - s + 1 < minLen) continue;
+      C.push({ a, b, s, e, cost, len: e - s + 1 });
+    }
+  }
+  C.sort((x, y) => x.e - y.e || x.s - y.s);
+  const n = C.length, B = Math.max(0, budget), W = B + 1;
+  const ends = C.map(c => c.e);
+  const prev = C.map(c => { // number of candidates whose stretch ends before c starts
+    let lo = 0, hi = n;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (ends[mid] < c.s) lo = mid + 1; else hi = mid; }
+    return lo;
+  });
+  const dp = new Int32Array((n + 1) * W);
+  for (let i = 1; i <= n; i++) {
+    const c = C[i - 1], p = prev[i - 1], row = i * W, prow = (i - 1) * W, qrow = p * W;
+    for (let k = 0; k < W; k++) {
+      let v = dp[prow + k];
+      if (k >= c.cost) { const t = dp[qrow + k - c.cost] + c.len; if (t > v) v = t; }
+      dp[row + k] = v;
+    }
+  }
+  const set = new Set();
+  let i = n, k = B;
+  while (i > 0 && k > 0) {
+    if (dp[i * W + k] === dp[(i - 1) * W + k]) { i--; continue; }
+    const c = C[i - 1];
+    for (let g = c.a; g <= c.b; g++) if (isWork(g)) set.add(g - M.P);
+    k -= c.cost; i = prev[i - 1];
+  }
+  return set;
+}
+
+/* ---------- Persistence and sharing ---------- */
+const TOGGLE_KEYS = ['assumption', 'peace', 'eves', 'school'];
+function encodeDays(arr) {
+  const a = arr.slice().sort((x, y) => x - y), parts = [];
+  for (let i = 0; i < a.length;) {
+    let j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++;
+    parts.push(a[i].toString(36) + (j > i ? '-' + a[j].toString(36) : ''));
+    i = j + 1;
+  }
+  return parts.join('.');
+}
+function decodeDays(str) {
+  const out = [];
+  if (!str) return out;
+  for (const p of str.split('.')) {
+    const [x, y] = p.split('-').map(v => parseInt(v, 36));
+    if (!Number.isFinite(x)) continue;
+    const end = Number.isFinite(y) ? Math.min(y, x + 400) : x;
+    for (let k = x; k <= end; k++) if (k >= 0 && k < 366) out.push(k);
+  }
+  return out;
+}
+const clampYear = y => Math.min(CONFIG.years.max, Math.max(CONFIG.years.min, y));
+function applyParams(o) {
+  if (!o) return;
+  if (o.lang && CONFIG.strings[o.lang]) S.lang = o.lang;
+  if (Number.isFinite(o.year)) S.year = clampYear(o.year);
+  if (Number.isFinite(o.leave)) S.leave = Math.min(CONFIG.limits.leaveMax, Math.max(CONFIG.limits.leaveMin, o.leave));
+  if (Number.isFinite(o.reserve)) S.reserve = Math.min(S.leave, Math.max(0, o.reserve));
+  if (Array.isArray(o.workdays)) { const w = o.workdays.filter(d => d >= 1 && d <= 6); if (w.length) S.workdays = new Set(w); }
+  if (o.strategy && CONFIG.strategies.some(x => x.key === o.strategy)) S.strategy = o.strategy;
+  if (o.toggles) for (const k of TOGGLE_KEYS) if (typeof o.toggles[k] === 'boolean') S.toggles[k] = o.toggles[k];
+  if (o.plans && typeof o.plans === 'object') for (const y in o.plans) if (Array.isArray(o.plans[y])) S.plans[y] = o.plans[y].filter(Number.isFinite);
+}
+function readHash() {
+  let h = '';
+  try { h = location.hash.replace(/^#/, ''); } catch (e) { return null; }
+  if (!h || !/(^|&)y=/.test(h)) return null;
+  const q = new URLSearchParams(h), o = {};
+  o.year = parseInt(q.get('y'), 10);
+  if (q.has('b')) o.leave = parseInt(q.get('b'), 10);
+  if (q.has('r')) o.reserve = parseInt(q.get('r'), 10);
+  if (q.has('w')) o.workdays = q.get('w').split('').map(Number);
+  if (q.has('t')) { const t = q.get('t'); o.toggles = {}; TOGGLE_KEYS.forEach((k, i) => { if (t[i] === '0' || t[i] === '1') o.toggles[k] = t[i] === '1'; }); }
+  if (q.has('l')) o.lang = q.get('l');
+  if (q.has('s')) o.strategy = q.get('s');
+  if (q.has('p') && Number.isFinite(o.year)) o.plans = { [clampYear(o.year)]: decodeDays(q.get('p')) };
+  return o;
+}
+function hashString() {
+  const q = new URLSearchParams();
+  q.set('y', S.year); q.set('b', S.leave); q.set('r', S.reserve);
+  q.set('w', Array.from(S.workdays).sort().join(''));
+  q.set('t', TOGGLE_KEYS.map(k => S.toggles[k] ? 1 : 0).join(''));
+  q.set('l', S.lang);
+  q.set('s', S.strategy);
+  q.set('p', encodeDays(S.plans[S.year] || []));
+  return '#' + q.toString();
+}
+function save() {
+  try {
+    localStorage.setItem(CONFIG.storageKey, JSON.stringify({
+      lang: S.lang, year: S.year, leave: S.leave, reserve: S.reserve,
+      workdays: Array.from(S.workdays), toggles: S.toggles, strategy: S.strategy, plans: S.plans
+    }));
+  } catch (e) { /* storage blocked */ }
+  try { history.replaceState(null, '', hashString()); } catch (e) { /* file:// or sandbox */ }
+}
+function load() {
+  try { const raw = localStorage.getItem(CONFIG.storageKey); if (raw) applyParams(JSON.parse(raw)); } catch (e) { /* ignore */ }
+  const h = readHash();
+  if (h) applyParams(h);
+}
+
+/* ---------- UI: static text ---------- */
+function applyLang() {
+  document.documentElement.lang = S.lang;
+  $$('[data-t]').forEach(el => { el.textContent = T(el.dataset.t, { year: S.year }); });
+  $$('[data-ta]').forEach(el => { const s = T(el.dataset.ta); el.setAttribute('aria-label', s); el.title = s; });
+  $$('.langswitch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
+  $('.tabs').setAttribute('aria-label', T('tablist'));
+  $('#disc').textContent = ' ' + T('disc');
+  $('#printDisc').textContent = 'Ohne Gewähr · ' + T('disc');
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.setAttribute('content', CONFIG.brand.tagline[S.lang]);
+  // Help dialog
+  const cols = T('helpCols'), rows = T('helpRows');
+  const hb = $('#helpBody'); hb.textContent = '';
+  const p1 = document.createElement('p'); p1.textContent = T('helpIntro');
+  const p2 = document.createElement('p'); p2.textContent = T('helpHow');
+  const tbl = document.createElement('table'), thead = tbl.createTHead(), tr = thead.insertRow();
+  cols.forEach(c => { const th = document.createElement('th'); th.scope = 'col'; th.textContent = c; tr.appendChild(th); });
+  const tb = tbl.createTBody();
+  rows.forEach(r => { const row = tb.insertRow(); r.forEach(c => { row.insertCell().textContent = c; }); });
+  const p3 = document.createElement('p'); p3.className = 'hint'; p3.textContent = T('helpNote');
+  const p4 = document.createElement('p'); p4.className = 'hint'; p4.textContent = 'Ohne Gewähr · ' + T('disc');
+  hb.append(p1, p2, tbl, p3, p4);
+  // Chips and toggles
+  renderChips(); renderSeg(); renderToggles(); renderLegend();
+}
+function renderSeg() {
+  const box = $('#seg'); box.textContent = '';
+  for (const st of CONFIG.strategies) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.dataset.strategy = st.key;
+    b.textContent = (st[S.lang] || st.de)[0];
+    b.setAttribute('aria-pressed', String(S.strategy === st.key));
+    box.appendChild(b);
+  }
+  const cur = CONFIG.strategies.find(x => x.key === S.strategy) || CONFIG.strategies[0];
+  $('#stHint').textContent = (cur[S.lang] || cur.de)[1];
+}
+function renderChips() {
+  const box = $('#chips'); box.textContent = '';
+  for (let d = 1; d <= 6; d++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.dataset.dow = d;
+    const ms = Date.UTC(2024, 0, d); // 1 Jan 2024 is a Monday
+    b.textContent = wd(ms);
+    b.setAttribute('aria-label', new Intl.DateTimeFormat(loc(), { weekday: 'long', timeZone: TZ }).format(asDate(ms)));
+    b.setAttribute('aria-pressed', String(S.workdays.has(d)));
+    box.appendChild(b);
+  }
+  $('#wdHint').textContent = T('wdHint', { n: S.workdays.size });
+}
+function renderToggles() {
+  const box = $('#toggles'); box.textContent = '';
+  for (const t of CONFIG.toggles) {
+    const [title, note] = t[S.lang] || t.de;
+    const lab = document.createElement('label'); lab.className = 'toggle';
+    const inp = document.createElement('input'); inp.type = 'checkbox'; inp.dataset.toggle = t.key; inp.checked = !!S.toggles[t.key];
+    const b = document.createElement('b'); b.textContent = title;
+    const sp = document.createElement('span'); sp.textContent = note;
+    lab.append(inp, b, sp); box.appendChild(lab);
+  }
+}
+function renderLegend() {
+  const items = [['h', 'legendHol'], ['l', 'legendLeave'], ['f', 'legendStretch']];
+  if (S.toggles.school) items.push(['s', 'legendSchool']);
+  const ul = $('#legend'); ul.textContent = '';
+  for (const [c, k] of items) {
+    const li = document.createElement('li'), sw = document.createElement('span');
+    sw.className = 'sw ' + c; sw.setAttribute('aria-hidden', 'true');
+    li.append(sw, document.createTextNode(T(k))); ul.appendChild(li);
+  }
+}
+
+/* ---------- Calendar ---------- */
+function buildCalendar() {
+  const box = $('#months'); box.textContent = '';
+  dayEls = new Array(M.N); monthHeads = [];
+  const mfmt = fmt('month');
+  for (let m = 0; m < 12; m++) {
+    const wrap = document.createElement('div'); wrap.className = 'month';
+    const h = document.createElement('h4');
+    const nm = document.createElement('span'); nm.style.cssText = 'font:inherit;letter-spacing:inherit;color:inherit';
+    nm.textContent = mfmt.format(asDate(Date.UTC(M.Y, m, 1)));
+    const cnt = document.createElement('span'); monthHeads[m] = cnt;
+    h.append(nm, cnt); wrap.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'grid7'; grid.setAttribute('role', 'grid');
+    for (let d = 1; d <= 7; d++) {
+      const w = document.createElement('span'); w.className = 'wd'; w.setAttribute('aria-hidden', 'true');
+      w.textContent = wd(Date.UTC(2024, 0, d)); grid.appendChild(w);
+    }
+    const first = Date.UTC(M.Y, m, 1), lead = (new Date(first).getUTCDay() + 6) % 7;
+    for (let k = 0; k < lead; k++) { const p = document.createElement('span'); p.className = 'day pad'; grid.appendChild(p); }
+    const dim = new Date(Date.UTC(M.Y, m + 1, 0)).getUTCDate();
+    for (let dd = 1; dd <= dim; dd++) {
+      const j = Math.round((Date.UTC(M.Y, m, dd) - Date.UTC(M.Y, 0, 1)) / DAY);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'day'; b.dataset.j = j; b.textContent = dd; b.tabIndex = -1;
+      dayEls[j] = b; grid.appendChild(b);
+    }
+    wrap.appendChild(grid); box.appendChild(wrap);
+  }
+  if (focusJ >= M.N) focusJ = M.N - 1;
+  dayEls[focusJ].tabIndex = 0;
+}
+function dayLabel(j, set) {
+  const d = M.days[j + M.P], parts = [fmt('long').format(asDate(d.ms))];
+  if (d.hol) parts.push(holName(d.hol) + ' (' + T('dayHol') + ')');
+  if (set.has(j)) parts.push(T('dayLeave'));
+  else parts.push(d.work ? T('dayWork') : T('dayOff'));
+  if (d.school) parts.push(T('daySchool') + ': ' + (d.school[S.lang] || d.school.de));
+  return parts.join(' · ');
+}
+function paintCalendar(set, stretches, ink) {
+  const inStretch = new Uint8Array(M.total);
+  for (const st of stretches) for (let g = st.s; g <= st.e; g++) inStretch[g] = 1;
+  const perMonth = new Array(12).fill(0);
+  for (let j = 0; j < M.N; j++) {
+    const el = dayEls[j], d = M.days[j + M.P], lv = set.has(j);
+    if (lv) perMonth[d.m]++;
+    el.className = 'day' + (d.work ? ' work' : ' off') + (d.hol ? ' hol' : '') + (d.school ? ' school' : '')
+      + (lv ? ' leave' : '') + (inStretch[j + M.P] ? ' stretch' : '') + (lv && ink ? ' ink' : '');
+    if (lv && ink) el.style.setProperty('--d', (d.m * 70 + d.dd * 6) + 'ms'); else el.style.removeProperty('--d');
+    el.setAttribute('aria-label', dayLabel(j, set));
+    if (d.work) { el.setAttribute('aria-pressed', String(lv)); el.removeAttribute('aria-disabled'); }
+    else { el.removeAttribute('aria-pressed'); el.setAttribute('aria-disabled', 'true'); }
+  }
+  monthHeads.forEach((h, m) => {
+    h.textContent = perMonth[m] ? num(perMonth[m]) : '';
+    if (perMonth[m]) h.setAttribute('aria-label', perMonth[m] + ' ' + (perMonth[m] === 1 ? T('leaveWord1') : T('leaveWord'))); else h.removeAttribute('aria-label');
+    h.className = perMonth[m] ? 'pos' : '';
+  });
+  const sh = CONFIG.schoolHolidays[M.Y];
+  $('#schoolNote').textContent = S.toggles.school ? (sh ? T('schoolNote', { year: M.Y }) : T('schoolNone', { year: M.Y })) : '';
+  if (ink) setTimeout(() => dayEls.forEach(el => el && el.classList.remove('ink')), 1600);
+}
+
+/* ---------- Hero numbers ---------- */
+const heroVals = { leave: 0, free: 0 };
+let heroAnim = 0;
+function setHero(cost, free, animate) {
+  const eL = $('#hLeave'), eF = $('#hFree'), eR = $('#hRatio');
+  const ratio = cost ? free / cost : 0;
+  $('#hLeaveL').textContent = cost === 1 ? T('leaveWord1') : T('leaveWord');
+  $('#hFreeL').textContent = free === 1 ? T('freeWord1') : T('freeWord');
+  eL.classList.toggle('over', cost > S.leave);
+  eR.textContent = '×' + num(ratio, 1);
+  const from = { ...heroVals };
+  heroVals.leave = cost; heroVals.free = free;
+  cancelAnimationFrame(heroAnim);
+  if (!animate || reduceMotion() || document.hidden) { eL.textContent = num(cost); eF.textContent = num(free); return; }
+  const t0 = performance.now(), dur = 600;
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    eL.textContent = num(Math.round(from.leave + (cost - from.leave) * e));
+    eF.textContent = num(Math.round(from.free + (free - from.free) * e));
+    if (p < 1) heroAnim = requestAnimationFrame(step);
+  };
+  heroAnim = requestAnimationFrame(step);
+}
+
+/* ---------- Plan panel ---------- */
+function rangeText(s, e) {
+  const a = M.days[s].ms, b = M.days[e].ms;
+  return wd(a) + ' ' + dm(a) + T('rangeSep') + wd(b) + ' ' + dm(b);
+}
+function holText(hols) {
+  const names = [...new Set(hols.map(holName))];
+  return names.length ? names.join(', ') : T('noHoliday');
+}
+function renderPlan(set, stretches) {
+  const cost = set.size, free = stretches.reduce((a, s) => a + s.len, 0);
+  $('#sUsed').textContent = num(cost);
+  $('#sLeft').textContent = num(S.leave - cost);
+  $('#sFree').textContent = num(free);
+  $('#planSmall').textContent = T('of', { n: S.leave }) + ' · ' + S.year;
+  const warn = $('#warn');
+  if (cost > S.leave) { warn.hidden = false; warn.textContent = T('over', { n: cost - S.leave }); }
+  else if (S.reserve && cost > S.leave - S.reserve) { warn.hidden = false; warn.textContent = T('overReserve', { n: S.reserve }); }
+  else { warn.hidden = true; warn.textContent = ''; }
+  const ul = $('#stretches'); ul.textContent = '';
+  if (!stretches.length) {
+    const li = document.createElement('li'); li.className = 'empty'; li.style.display = 'block';
+    const b = document.createElement('b'); b.textContent = T('emptyT');
+    li.append(b, document.createTextNode(T('emptyP'))); ul.appendChild(li);
+  }
+  for (const st of stretches) {
+    const li = document.createElement('li');
+    const r = document.createElement('span'); r.className = 'rng'; r.textContent = rangeText(st.s, st.e);
+    const eq = document.createElement('span'); eq.className = 'eq';
+    const em = document.createElement('em'); em.textContent = num(st.cost);
+    eq.append(em, document.createTextNode(' → ' + num(st.len)));
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×';
+    x.setAttribute('aria-label', T('removeStretch') + ': ' + rangeText(st.s, st.e)); x.title = T('removeStretch');
+    x.addEventListener('click', () => {
+      const s2 = planSet(); st.leave.forEach(g => s2.delete(g - M.P)); setPlan(s2); update(false);
+    });
+    const meta = document.createElement('span'); meta.className = 'meta';
+    meta.textContent = T(st.cost === 1 ? 'stretchMeta1' : 'stretchMeta', { c: num(st.cost), f: num(st.len), h: holText(st.hols) });
+    li.append(r, eq, x, meta); ul.appendChild(li);
+  }
+  return { cost, free };
+}
+
+/* ---------- Ranking panel ---------- */
+function renderRank(set) {
+  lastRank = rankBlocks();
+  const ol = $('#rank'); ol.textContent = '';
+  $('#rankSmall').textContent = S.year;
+  if (!lastRank.length) {
+    const li = document.createElement('li'); li.className = 'empty'; li.style.display = 'block';
+    li.textContent = T('rankEmpty'); ol.appendChild(li); return;
+  }
+  lastRank.forEach((r, idx) => {
+    const li = document.createElement('li'); li.dataset.idx = idx;
+    const big = document.createElement('span'); big.className = 'big';
+    const em = document.createElement('em'); em.textContent = num(r.cost);
+    const sm = document.createElement('small'); sm.textContent = '×' + num(r.eff, 1);
+    big.append(em, document.createTextNode(' → ' + num(r.len) + ' '), sm);
+    const when = document.createElement('span'); when.className = 'when';
+    when.textContent = rangeText(r.s, r.e);
+    const why = document.createElement('span'); why.className = 'why'; why.textContent = holText(r.hols);
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn add';
+    let all = true;
+    for (let g = r.a; g <= r.b; g++) if (isWork(g) && !set.has(g - M.P)) all = false;
+    btn.setAttribute('aria-pressed', String(all));
+    btn.textContent = all ? T('added') : T('add');
+    btn.setAttribute('aria-label', (all ? T('remove') : T('add')) + ': ' + num(r.cost) + ' ' + T('leaveWord') + ' → ' + num(r.len) + ' · ' + rangeText(r.s, r.e));
+    btn.addEventListener('click', () => {
+      const s2 = planSet();
+      for (let g = r.a; g <= r.b; g++) if (isWork(g)) { if (all) s2.delete(g - M.P); else s2.add(g - M.P); }
+      setPlan(s2); update(false);
+      const again = $(`#rank li[data-idx="${idx}"] .add`); if (again) again.focus();
+    });
+    li.append(big, btn, when, why);
+    const peek = on => {
+      li.classList.toggle('peeking', on);
+      for (let g = r.s; g <= r.e; g++) if (inYear(g) && dayEls[g - M.P]) dayEls[g - M.P].classList.toggle('peek', on);
+    };
+    li.addEventListener('mouseenter', () => peek(true));
+    li.addEventListener('mouseleave', () => peek(false));
+    btn.addEventListener('focus', () => peek(true));
+    btn.addEventListener('blur', () => peek(false));
+    ol.appendChild(li);
+  });
+}
+
+/* ---------- Holiday list ---------- */
+function renderHolidays() {
+  const ul = $('#holist'); ul.textContent = '';
+  for (let j = 0; j < M.N; j++) {
+    const d = M.days[j + M.P]; if (!d.hol) continue;
+    const li = document.createElement('li');
+    li.className = d.ww ? 'work' : 'off';
+    const a = document.createElement('span'); a.className = 'd'; a.textContent = dm(d.ms);
+    const b = document.createElement('span'); b.className = 'w'; b.textContent = wd(d.ms);
+    const c = document.createElement('span'); c.className = 'n'; c.textContent = holName(d.hol);
+    if (!d.ww) li.dataset.note = ''; c.dataset.note = T('weekendNote');
+    li.append(a, b, c); ul.appendChild(li);
+  }
+}
+
+/* ---------- Main update ---------- */
+function update(ink, animateHero = true) {
+  const set = planSet();
+  setPlan(set);
+  const st = stretchesOf(set);
+  paintCalendar(set, st, ink);
+  const r = renderPlan(set, st);
+  renderRank(set);
+  setHero(r.cost, r.free, animateHero);
+  $('#heroTitle').textContent = T('heroTitle', { year: S.year });
+  $('#yearNum').textContent = S.year;
+  $('#yPrev').disabled = S.year <= CONFIG.years.min;
+  $('#yNext').disabled = S.year >= CONFIG.years.max;
+  $('#inLeave').value = S.leave; $('#inReserve').value = S.reserve;
+  $('#inReserve').max = S.leave;
+  $('#printTitle').textContent = T('printTitle', { year: S.year });
+  $('#printMeta').textContent = T('printMeta', { w: S.workdays.size, b: S.leave, d: fmt('today').format(new Date()) });
+  save();
+}
+function rebuild(ink) {
+  M = buildModel();
+  buildCalendar();
+  renderHolidays();
+  update(ink);
+}
+function runOptimise(announce) {
+  const set = optimise(Math.max(0, S.leave - S.reserve));
+  setPlan(set);
+  update(true);
+  if (announce) {
+    const st = stretchesOf(set);
+    toast(T('toastOpt', { c: num(set.size), f: num(st.reduce((a, s) => a + s.len, 0)) }));
+  }
+}
+
+/* ---------- .ics export ---------- */
+const icsDate = ms => { const d = new Date(ms); return d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()); };
+const icsEsc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+function fold(line) {
+  const enc = new TextEncoder(); let out = '', cur = '', bytes = 0;
+  for (const ch of line) {
+    const n = enc.encode(ch).length;
+    if (bytes + n > 74) { out += cur + '\r\n '; cur = ''; bytes = 1; }
+    cur += ch; bytes += n;
+  }
+  return out + cur;
+}
+function buildIcs() {
+  const set = planSet(), st = stretchesOf(set);
+  if (!st.length) return null;
+  const now = new Date(), stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:' + CONFIG.ics.prodId, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'X-WR-CALNAME:' + icsEsc(T('printTitle', { year: S.year }))];
+  for (const s of st) {
+    const days = s.leave.map(g => dm(M.days[g].ms)).join(', ');
+    L.push('BEGIN:VEVENT',
+      'UID:bd-' + icsDate(M.days[s.s].ms) + '-' + icsDate(M.days[s.e].ms) + '@' + CONFIG.ics.uidDomain,
+      'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + icsDate(M.days[s.s].ms),
+      'DTEND;VALUE=DATE:' + icsDate(M.days[s.e].ms + DAY),
+      'SUMMARY:' + icsEsc(T('icsSummary', { c: s.cost, f: s.len })),
+      'DESCRIPTION:' + icsEsc(T('icsDesc', { days, h: holText(s.hols) })),
+      'TRANSP:OPAQUE', 'END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  return { text: L.map(fold).join('\r\n') + '\r\n', count: st.length };
+}
+function exportIcs() {
+  const r = buildIcs();
+  if (!r) { toast(T('toastIcsNone')); return; }
+  const blob = new Blob([r.text], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = CONFIG.ics.fileName.replace('{year}', S.year);
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast(T('toastIcs', { n: r.count }));
+}
+async function copyLink() {
+  save();
+  let url = '';
+  try { url = location.href.split('#')[0] + hashString(); } catch (e) { url = hashString(); }
+  try { await navigator.clipboard.writeText(url); toast(T('toastLink')); }
+  catch (e) { toast(T('toastLinkFail')); }
+}
+function doPrint() { update(false, false); setTimeout(() => window.print(), 50); }
+
+/* ---------- Toast and tooltip ---------- */
+let toastT = 0;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400);
+}
+const tip = $('#tip');
+function showTip(el) {
+  const j = +el.dataset.j, set = planSet(), d = M.days[j + M.P];
+  let s = dayLabel(j, set);
+  if (d.work) s += ' — ' + (set.has(j) ? T('tipRemove') : T('tipAdd'));
+  tip.textContent = s;
+  const r = el.getBoundingClientRect();
+  tip.classList.add('on');
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = r.left + r.width / 2 - w / 2, y = r.top - h - 6;
+  if (y < 4) y = r.bottom + 6;
+  x = Math.max(4, Math.min(window.innerWidth - w - 4, x));
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const hideTip = () => tip.classList.remove('on');
+
+/* ---------- Events ---------- */
+function setYear(y) {
+  y = clampYear(y); if (y === S.year) return;
+  S.year = y; focusJ = Math.min(focusJ, 364);
+  M = buildModel(); buildCalendar(); renderHolidays();
+  if (!S.plans[y]) runOptimise(false); else update(true);
+  $('[data-t="holidaysH"]').textContent = T('holidaysH', { year: S.year });
+}
+$('#yPrev').addEventListener('click', () => setYear(S.year - 1));
+$('#yNext').addEventListener('click', () => setYear(S.year + 1));
+$('#optBtn').addEventListener('click', () => runOptimise(true));
+$('#icsBtn').addEventListener('click', exportIcs);
+$('#icsBtnM').addEventListener('click', exportIcs);
+$('#printBtn').addEventListener('click', doPrint);
+$('#printBtnM').addEventListener('click', doPrint);
+$('#linkBtn').addEventListener('click', copyLink);
+$('#linkBtnM').addEventListener('click', copyLink);
+function clearPlan() { S.plans[S.year] = []; update(false); toast(T('toastClear')); }
+$('#clearBtn').addEventListener('click', clearPlan);
+
+// Calendar: click and keyboard
+const monthsBox = $('#months');
+function toggleDay(j) {
+  const d = M.days[j + M.P]; if (!d.work) return;
+  const set = planSet();
+  if (set.has(j)) set.delete(j); else set.add(j);
+  setPlan(set); update(false);
+  if (tip.classList.contains('on') && dayEls[j]) showTip(dayEls[j]);
+}
+function moveFocus(j) {
+  j = Math.max(0, Math.min(M.N - 1, j));
+  if (dayEls[focusJ]) dayEls[focusJ].tabIndex = -1;
+  focusJ = j; dayEls[j].tabIndex = 0; dayEls[j].focus();
+}
+monthsBox.addEventListener('click', e => {
+  const b = e.target.closest('.day[data-j]'); if (!b) return;
+  const j = +b.dataset.j;
+  if (dayEls[focusJ]) dayEls[focusJ].tabIndex = -1;
+  focusJ = j; b.tabIndex = 0;
+  toggleDay(j);
+});
+monthsBox.addEventListener('keydown', e => {
+  const b = e.target.closest('.day[data-j]'); if (!b) return;
+  const j = +b.dataset.j, d = M.days[j + M.P];
+  const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+  if (mv) { e.preventDefault(); e.stopPropagation(); moveFocus(j + mv); return; }
+  if (e.key === 'Home') { e.preventDefault(); moveFocus(j - d.dd + 1); return; }
+  if (e.key === 'End') { e.preventDefault(); const dim = new Date(Date.UTC(M.Y, d.m + 1, 0)).getUTCDate(); moveFocus(j - d.dd + dim); }
+});
+monthsBox.addEventListener('mouseover', e => { const b = e.target.closest('.day[data-j]'); if (b) showTip(b); });
+monthsBox.addEventListener('mouseleave', hideTip);
+monthsBox.addEventListener('focusin', e => { const b = e.target.closest('.day[data-j]'); if (b && b.matches(':focus-visible')) showTip(b); });
+monthsBox.addEventListener('focusout', hideTip);
+$$('.col').forEach(c => c.addEventListener('scroll', hideTip, { passive: true }));
+
+// Settings
+function bindNumber(id, key, errId) {
+  const inp = $(id);
+  const apply = commit => {
+    const v = parseInt(inp.value, 10), err = $(errId);
+    const max = key === 'leave' ? CONFIG.limits.leaveMax : S.leave;
+    const min = key === 'leave' ? CONFIG.limits.leaveMin : 0;
+    if (!Number.isFinite(v) || v < min || v > max) {
+      err.textContent = key === 'leave' ? T('errLeave', { a: min, b: max }) : T('errReserve', { b: max });
+      inp.setAttribute('aria-invalid', 'true');
+      if (commit) { inp.value = S[key]; err.textContent = ''; inp.removeAttribute('aria-invalid'); }
+      return;
+    }
+    err.textContent = ''; inp.removeAttribute('aria-invalid');
+    if (v === S[key]) return;
+    S[key] = v;
+    if (key === 'leave' && S.reserve > S.leave) S.reserve = S.leave;
+    update(false);
+  };
+  inp.addEventListener('input', () => apply(false));
+  inp.addEventListener('change', () => apply(true));
+}
+bindNumber('#inLeave', 'leave', '#errLeave');
+bindNumber('#inReserve', 'reserve', '#errReserve');
+$$('[data-step]').forEach(b => b.addEventListener('click', () => {
+  const key = b.dataset.step, d = +b.dataset.d;
+  const max = key === 'leave' ? CONFIG.limits.leaveMax : S.leave, min = key === 'leave' ? CONFIG.limits.leaveMin : 0;
+  const v = Math.max(min, Math.min(max, S[key] + d));
+  if (v === S[key]) return;
+  S[key] = v; if (S.reserve > S.leave) S.reserve = S.leave;
+  $('#errLeave').textContent = ''; $('#errReserve').textContent = '';
+  update(false);
+}));
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const d = +b.dataset.dow;
+  if (S.workdays.has(d)) {
+    if (S.workdays.size === 1) { $('#wdHint').textContent = T('wdNone'); return; }
+    S.workdays.delete(d);
+  } else S.workdays.add(d);
+  renderChips();
+  M = buildModel(); renderHolidays(); update(false);
+  const again = $(`#chips .chip[data-dow="${d}"]`); if (again) again.focus();
+});
+$('#seg').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b || b.dataset.strategy === S.strategy) return;
+  S.strategy = b.dataset.strategy; renderSeg();
+  runOptimise(true);
+  const again = $(`#seg .chip[data-strategy="${S.strategy}"]`); if (again) again.focus();
+});
+$('#toggles').addEventListener('change', e => {
+  const inp = e.target.closest('input[data-toggle]'); if (!inp) return;
+  S.toggles[inp.dataset.toggle] = inp.checked;
+  renderLegend();
+  M = buildModel(); renderHolidays(); update(false);
+});
+
+// Language
+function setLang(l) {
+  if (!CONFIG.strings[l] || l === S.lang) return;
+  S.lang = l; applyLang(); buildCalendar(); renderHolidays(); update(false, false);
+}
+$$('.langswitch button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+// Mobile tabs
+$$('.tabs button').forEach(b => b.addEventListener('click', () => {
+  $('#app').dataset.tab = b.dataset.tab;
+  $$('.tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  $('.cols').scrollTop = 0;
+}));
+
+// Help dialog
+const dlg = $('#help'), helpBtn = $('.shell-help');
+function openHelp() { if (!dlg.open) { hideTip(); dlg.showModal(); $('#helpClose').focus(); } }
+function closeHelp() { if (dlg.open) dlg.close(); }
+helpBtn.addEventListener('click', openHelp);
+$('#helpClose').addEventListener('click', closeHelp);
+dlg.addEventListener('close', () => helpBtn.focus());
+dlg.addEventListener('click', e => { if (e.target === dlg) closeHelp(); });
+
+// Global shortcuts
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '?') { e.preventDefault(); dlg.open ? closeHelp() : openHelp(); return; }
+  if (dlg.open) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  const inCal = !!e.target.closest && !!e.target.closest('#months');
+  switch (e.key) {
+    case 'o': case 'O': e.preventDefault(); runOptimise(true); break;
+    case 'e': case 'E': e.preventDefault(); exportIcs(); break;
+    case 'p': case 'P': e.preventDefault(); doPrint(); break;
+    case 'c': case 'C': e.preventDefault(); clearPlan(); break;
+    case 'l': case 'L': e.preventDefault(); setLang(S.lang === 'de' ? 'en' : 'de'); break;
+    case 'ArrowLeft': if (!inCal) { e.preventDefault(); setYear(S.year - 1); } break;
+    case 'ArrowRight': if (!inCal) { e.preventDefault(); setYear(S.year + 1); } break;
+  }
+});
+window.addEventListener('hashchange', () => {
+  const h = readHash(); if (!h) return;
+  if (hashString() === location.hash) return;
+  applyParams(h); applyLang(); rebuild(false);
+});
+window.addEventListener('beforeprint', () => update(false, false));
+
+/* ---------- Init ---------- */
+if (!CONFIG.shell) document.body.classList.add('no-shell');
+load();
+applyLang();
+M = buildModel();
+buildCalendar();
+renderHolidays();
+if (!S.plans[S.year]) { runOptimise(false); } else update(true);
+$('[data-t="holidaysH"]').textContent = T('holidaysH', { year: S.year });
+
+// Test hook (read-only): lets scripts verify the engine.
+window.BridgeDays = {
+  easter: y => isoOf(easter(y)),
+  holidays: y => Array.from(holidaysOf(y, S.toggles)).map(([k, v]) => k + ' ' + v.de).sort(),
+  state: () => ({ year: S.year, leave: S.leave, reserve: S.reserve, workdays: Array.from(S.workdays), plan: (S.plans[S.year] || []).slice(),
+    stretches: stretchesOf(planSet()).map(s => ({ from: isoOf(M.days[s.s].ms), to: isoOf(M.days[s.e].ms), cost: s.cost, len: s.len })) }),
+  ranking: () => lastRank.map(r => ({ from: isoOf(M.days[r.a].ms), to: isoOf(M.days[r.b].ms), cost: r.cost, len: r.len })),
+  ics: () => (buildIcs() || {}).text || ''
+};
+})();
+</script>
+</body>
+</html>

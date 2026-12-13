@@ -1,0 +1,2442 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maypole Night · Opus 5.5 · Ten Worlds</title>
+<meta name="description" content="Maypole Night: guard the village maypole of Lindachried near Miesbach for eight April nights. An original 16-bit pixel night-watch game about the Bavarian custom of Maibaumstehlen.">
+<meta name="theme-color" content="#1a1230">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%231a1230'/%3E%3Crect x='5' y='1' width='6' height='3' fill='%233f8a3a'/%3E%3Crect x='7' y='3' width='2' height='12' fill='%23f4f4f8'/%3E%3Crect x='7' y='4' width='2' height='2' fill='%232f6fd0'/%3E%3Crect x='7' y='8' width='2' height='2' fill='%232f6fd0'/%3E%3Crect x='7' y='12' width='2' height='2' fill='%232f6fd0'/%3E%3Crect x='3' y='6' width='10' height='1' fill='%23ffcf5a'/%3E%3Crect x='4' y='10' width='8' height='1' fill='%23ffcf5a'/%3E%3C/svg%3E">
+<style>
+:root{
+  --nacht:#1a1230; --tinte:#0c0820; --laterne:#ffcf5a; --glut:#ff8a2a; --rautenblau:#2f6fd0;
+  --putz:#e8e0d0; --tanne:#1f3a2a; --fenster:#3a2f6a; --schiefer:#241b52; --schiefer2:#2c2266;
+  --gedaempft:#b9b0d6; --rot:#ff6b5a; --gruen:#7fd16a;
+  --mono:"Courier New","Nimbus Mono PS",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  display:grid;grid-template-rows:auto 1fr auto;height:100vh;height:100dvh;overflow:hidden;
+  background:var(--nacht);color:var(--putz);font-family:var(--mono);font-size:15px;line-height:1.4;
+  -webkit-text-size-adjust:100%;
+}
+body.no-shell{grid-template-rows:0 1fr 0}
+body.no-shell .shell-header,body.no-shell .shell-footer{display:none}
+a{color:var(--laterne)}
+button,input{font-family:inherit;font-size:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--laterne);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-60px;z-index:50;background:var(--laterne);color:var(--tinte);padding:8px 12px;font-weight:700;text-decoration:none}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- shell ---------- */
+.shell-header{
+  display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));
+  background:#120c24;border-bottom:2px solid var(--fenster);box-shadow:0 2px 0 var(--tinte);font-size:13px;min-width:0;position:relative;z-index:5;
+}
+.shell-header a{text-decoration:none;white-space:nowrap}
+.shell-home{display:flex;align-items:center;gap:6px;color:var(--putz)!important}
+.shell-home svg{width:16px;height:16px;image-rendering:pixelated;shape-rendering:crispEdges}
+.shell-home:hover span.t,.shell-collection:hover{text-decoration:underline}
+.shell-collection{color:var(--gedaempft)!important}
+.shell-index{color:var(--laterne);font-variant-numeric:tabular-nums;white-space:nowrap}
+.shell-spacer{flex:1}
+.shell-title{font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.langsw{display:flex;border:2px solid var(--fenster)}
+.langsw button{background:transparent;border:0;padding:0 7px;height:26px;min-width:32px;cursor:pointer;color:var(--gedaempft);font-weight:700}
+.langsw button[aria-pressed="true"]{background:var(--fenster);color:var(--putz)}
+.shell-help{width:30px;height:30px;border:2px solid var(--laterne);background:var(--schiefer);color:var(--laterne);font-weight:700;cursor:pointer;
+  box-shadow:inset -2px -2px 0 var(--tinte)}
+.shell-footer{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;min-height:34px;padding:6px 12px calc(6px + env(safe-area-inset-bottom));
+  background:#120c24;border-top:2px solid var(--fenster);font-size:12px;color:var(--gedaempft);text-align:center;position:relative;z-index:5;
+}
+.shell-footer .dot{color:#6d63a0}
+
+/* ---------- app layout ---------- */
+main#app{position:relative;min-height:0;min-width:0;overflow:hidden;outline:none}
+.stage{position:absolute;inset:0;display:grid;grid-template-columns:minmax(200px,1fr) auto minmax(200px,1fr);grid-template-rows:1fr;gap:12px;padding:12px}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow:auto}
+.side.left{align-items:stretch}
+.canvaswrap{position:relative;display:grid;place-items:center;min-width:0;min-height:0;overflow:hidden}
+#cv{display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;cursor:crosshair;background:var(--tinte)}
+.mstrip,.mbar{display:none}
+
+/* RPG window */
+.win{
+  position:relative;background:linear-gradient(var(--schiefer2) 0 34%,#281f5e 34% 67%,var(--schiefer) 67%);
+  border:3px solid var(--tinte);box-shadow:inset 0 0 0 2px #d9d2f0,inset 0 0 0 4px var(--tinte),4px 4px 0 var(--tinte);
+  padding:14px 16px;
+}
+.win h2,.win h3{margin:0 0 8px;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--laterne)}
+.win p{margin:0 0 8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-variant-numeric:tabular-nums;font-size:14px}
+.kv dt{color:var(--gedaempft)}
+.kv dd{margin:0;text-align:right;font-weight:700}
+.big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.04em;color:var(--putz)}
+.small{font-size:12.5px;color:var(--gedaempft)}
+.hearts{color:var(--rot);letter-spacing:.15em}
+.hearts .off{color:#4a4070}
+.meter{height:12px;border:2px solid var(--tinte);background:#120c24;position:relative;margin-top:4px}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--rot);width:0}
+.meter.ok i{background:var(--gruen)}
+.guards{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.guards li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.guards .bar{grid-column:1/-1;display:flex;gap:2px}
+.guards .bar b{flex:1;height:6px;background:#3a3166}
+.guards .bar b.on{background:var(--laterne)}
+.guards .bar.low b.on{background:var(--glut)}
+.guards .st{font-size:12px;color:var(--gedaempft)}
+.guards .st.sleep{color:var(--rot)}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:6px 14px;cursor:pointer;
+  background:var(--fenster);color:var(--putz);border:2px solid var(--tinte);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:14px;
+  box-shadow:inset -3px -3px 0 #221a48,inset 3px 3px 0 #6a5ab0;text-align:center;
+}
+.btn:hover{background:#463a80}
+.btn:active{box-shadow:inset 3px 3px 0 #221a48,inset -3px -3px 0 #6a5ab0}
+.btn.primary{background:var(--laterne);color:var(--tinte);box-shadow:inset -3px -3px 0 #b08a20,inset 3px 3px 0 #fff0b0}
+.btn.primary:hover{background:#ffd978}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn .k{font-size:11px;opacity:.85;font-weight:400;border:1px solid currentColor;padding:0 4px}
+.horn{position:relative;overflow:hidden;width:100%;min-height:56px;font-size:15px;white-space:nowrap;background:#8a2f1a;box-shadow:inset -3px -3px 0 #4a160a,inset 3px 3px 0 #d0603a}
+.horn:hover{background:#a03a20}
+.horn .cd{position:absolute;left:0;bottom:0;height:5px;background:var(--laterne);width:100%}
+.horn.wait{background:#4a3060}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .btn{flex:1}
+.stack{display:flex;flex-direction:column;gap:8px}
+
+/* overlay screens */
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(12,8,32,.4);z-index:4;overflow:auto}
+.overlay[hidden]{display:none}
+@media (min-width:900px){.overlay.aside{place-items:center end;padding-right:24px}}
+.overlay .win{width:min(560px,100%);max-height:100%;overflow:auto}
+.overlay .win.wide{width:min(860px,100%)}
+.ovtitle{font-size:22px!important}
+.statlist{list-style:none;margin:8px 0;padding:0;display:grid;gap:3px;font-variant-numeric:tabular-nums}
+.statlist li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #4a4078;padding:2px 0}
+.statlist li.total{border-bottom:0;font-weight:700;color:var(--laterne);font-size:17px}
+.seedform{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:8px}
+.seedform label{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--gedaempft);flex:1;min-width:140px}
+.seedform input{height:42px;padding:0 10px;background:#120c24;border:2px solid var(--fenster);text-transform:uppercase;letter-spacing:.12em;font-weight:700;width:100%}
+.err{color:var(--rot);font-size:13px;min-height:1.2em;margin:4px 0 0}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:10px 0}
+.item{border:2px solid var(--tinte);background:#1e1646;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 2px 2px 0 #3a3170}
+.item h3{margin:0;font-size:14px;color:var(--putz);display:flex;justify-content:space-between;gap:8px}
+.item p{margin:0;font-size:13px;color:var(--gedaempft);flex:1}
+.item .lvl{font-size:12px;color:var(--laterne);white-space:nowrap}
+.purse{font-size:18px;font-weight:700;color:var(--laterne)}
+.sharebox{width:100%;min-height:64px;background:#120c24;border:2px solid var(--fenster);padding:6px;font-size:13px;resize:vertical}
+.placehint{font-size:13.5px}
+.placecount{font-size:17px;font-weight:700;color:var(--laterne);font-variant-numeric:tabular-nums}
+
+/* help dialog */
+dialog#help{max-width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;color:var(--putz);padding:18px 20px}
+dialog#help::backdrop{background:rgba(12,8,32,.7)}
+dialog#help table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}
+dialog#help th,dialog#help td{border:1px solid #4a4078;padding:4px 6px;text-align:left;vertical-align:top}
+dialog#help th{color:var(--laterne)}
+dialog#help ul{margin:6px 0 10px;padding-left:20px}
+.printsheet{display:none}
+
+/* ---------- mobile / narrow ---------- */
+@media (max-width:899px){
+  .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:8px;gap:8px}
+  .side{display:none}
+  .mstrip{grid-row:1;display:flex;gap:6px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 10px;font-size:13px;font-variant-numeric:tabular-nums}
+  .mstrip b{color:var(--laterne)}
+  .mbar{grid-row:3;display:flex;gap:8px}
+  .canvaswrap{grid-row:2}
+  .mstrip[hidden]{display:none}
+  .mbar .btn{min-height:48px;padding:6px 10px;white-space:nowrap}
+  .mbar .k{display:none}
+  .mstrip .err{flex-basis:100%;margin:0}
+  .mstrip .hint{flex-basis:100%;color:var(--gedaempft);font-size:12.5px}
+  .mbar .horn{flex:2;min-height:48px;width:auto}
+  .mbar .grow{flex:2}
+}
+@media (max-width:600px){
+  .shell-collection{display:none}
+  .shell-header{gap:8px;font-size:12px}
+  .shell-home .t{display:none}
+  .shell-footer{font-size:11px}
+  .overlay{padding:8px}
+  .win{padding:12px}
+  .ovtitle{font-size:18px!important}
+}
+@media (max-width:380px){.shell-title{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* ---------- print: the watch log ---------- */
+@media print{
+  @page{size:A4;margin:16mm}
+  body{display:block;height:auto;overflow:visible;background:#fff;color:#000;font-size:11pt}
+  .shell-header,.shell-footer,main#app,dialog,.skip{display:none!important}
+  .printsheet{display:block!important}
+  .printsheet h1{font-size:20pt;margin:0 0 4pt;letter-spacing:.05em}
+  .printsheet h2{font-size:12pt;margin:14pt 0 4pt;text-transform:uppercase;letter-spacing:.1em}
+  .printsheet table{border-collapse:collapse;width:100%}
+  .printsheet th,.printsheet td{border:1px solid #000;padding:3pt 5pt;text-align:left}
+  .printsheet td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .printsheet .foot{margin-top:16pt;font-size:9pt;color:#333}
+}
+</style>
+</head>
+<body data-project="04" data-slug="maypole-night" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="app">
+<a class="skip" href="#app">Skip to content</a>
+<header class="shell-header">
+  <a class="shell-home" href="https://mehditalebi.dev"><span aria-hidden="true">←</span><svg viewBox="0 0 8 8" aria-hidden="true"><rect width="8" height="8" fill="#ffcf5a"/><rect x="3" y="1" width="2" height="6" fill="#1a1230"/><rect x="1" y="2" width="6" height="1" fill="#1a1230"/></svg><span class="t">mehditalebi.dev</span></a>
+  <a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>
+  <span class="shell-index">04 / 10</span>
+  <span class="shell-spacer"></span>
+  <span class="shell-title">Maypole Night</span>
+  <div class="langsw" role="group" aria-label="Sprache / Language">
+    <button type="button" data-lang="de" aria-pressed="true">DE</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+  <button type="button" class="shell-help" aria-label="Help" aria-haspopup="dialog">?</button>
+</header>
+
+<main id="app" tabindex="-1">
+  <div class="stage" id="stage">
+    <aside class="side left" id="sideL" aria-label="Wache"></aside>
+    <div class="mstrip win" id="mstrip" aria-hidden="true"></div>
+    <div class="canvaswrap" id="cwrap">
+      <canvas id="cv" role="img" aria-label="Maypole Night"></canvas>
+    </div>
+    <aside class="side right" id="sideR" aria-label="Stand"></aside>
+    <div class="mbar" id="mbar"></div>
+    <div class="overlay" id="overlay" hidden><section class="win" id="ovwin" role="region" aria-live="polite"></section></div>
+  </div>
+  <div class="sr" id="live" aria-live="polite"></div>
+</main>
+
+<footer class="shell-footer">
+  <span>Nº 04 · Maypole Night</span><span class="dot">·</span>
+  <span>Built by Claude Opus 5.5 from one prompt</span><span class="dot">·</span>
+  <span>Style: 16-bit RPG pixels</span><span class="dot">·</span>
+  <span>A Munich side project</span><span class="dot">·</span>
+  <a href="04-maypole-night.txt">Prompt</a><span class="dot">·</span>
+  <a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a><span class="dot">·</span>
+  <span>© 2026 Mehdi Talebi</span>
+</footer>
+
+<dialog id="help" class="win" aria-labelledby="helpTitle"></dialog>
+<section class="printsheet" id="printsheet" aria-hidden="true"></section>
+
+<script>
+const CONFIG = {
+  // Edit this block to adapt the page
+  shell: true,
+  title: 'Maypole Night',
+  defaultLang: 'de',
+  storageKey: 'maypole-night:v1',
+  shareUrl: 'https://mehditalebi.dev/showcase/opus-5-5/maypole-night/', // used when the page runs from file://
+  year: 2026,
+
+  // The village and its rivals are fictional.
+  village: { name: 'Lindachried', near: 'Miesbach', club: { de: 'Burschenverein Lindachried', en: 'Lindachried young men\'s club' } },
+  rivals: {
+    grubach:      { name: 'Grubach',      cap: '#4fbf4a' },
+    hinterleiten: { name: 'Hinterleiten', cap: '#e05050' },
+    kreuzmoos:    { name: 'Kreuzmoos',    cap: '#e8c840' }
+  },
+  // Spawn points on the map edge (tile coordinates) and the rival village that uses each one.
+  spawns: {
+    n:  { x: 16, y: 0,  rival: 'grubach' },
+    ne: { x: 31, y: 5,  rival: 'hinterleiten' },
+    e:  { x: 31, y: 10, rival: 'hinterleiten' },
+    s:  { x: 16, y: 21, rival: 'kreuzmoos' },
+    sw: { x: 0,  y: 19, rival: 'kreuzmoos' },
+    w:  { x: 0,  y: 10, rival: 'grubach' }
+  },
+  // Guard posts (tile coordinates). Post 0 is the bench at the maypole: an awake guard there has a hand on the pole.
+  posts: [
+    { x: 16, y: 11, name: { de: 'Maibaum-Bank', en: 'Maypole bench' } },
+    { x: 8,  y: 8,  name: { de: 'Kirchentür',   en: 'Church door' } },
+    { x: 22, y: 8,  name: { de: 'Wirtshaus',    en: 'Inn' } },
+    { x: 17, y: 17, name: { de: 'Bachbrücke',   en: 'Brook bridge' } },
+    { x: 28, y: 11, name: { de: 'Feldkreuz',    en: 'Wayside cross' } },
+    { x: 26, y: 14, name: { de: 'Stadel',       en: 'Hay barn' } },
+    { x: 3,  y: 9,  name: { de: 'Waldrand',     en: 'Forest edge' } },
+    { x: 6,  y: 16, name: { de: 'Huberhof',     en: 'Huber farm' } }
+  ],
+  defaultPosts: [0, 3, 1, 2, 6, 4, 5, 7],
+
+  // 32 × 22 tiles of 16 px. Legend: . grass  = road  # cobbles  T spruce  ~ brook  b bridge
+  // a field  f fence  h haystack  c wayside cross  w well  P maypole. Buildings are listed below.
+  map: [
+    'TTTTTTTTTTTTTTT.==.TTTTTTTTTTTTT',
+    'TTTTTTT.........==......aaaaaTTT',
+    'TTT.............==......aaaaa..T',
+    'TT..............==.............T',
+    'T...............==..............',
+    'T...............==..............',
+    'T..............w==..........h...',
+    'T..........#########.......hh...',
+    'T..........#########............',
+    '...........#########........c...',
+    '===========#PPPPPPPP============',
+    'T..........#########............',
+    'T..........#########...........T',
+    'T..........#########...........T',
+    'TT..............==.............T',
+    'T...............==.............T',
+    'T...............==...ff........T',
+    'TT..............==.........aaaaT',
+    '~~~~~~~~~~~~~~~~bb~~~~~~~~~~~~~~',
+    '................==.........aaaaa',
+    'TT.....T........==........aaaaaa',
+    'TTTTTTTTTTTTTTT.==.TTTTTTTTTTTTT'
+  ],
+  buildings: [
+    { type: 'church', x: 4,  y: 2,  w: 6, h: 6 },
+    { type: 'inn',    x: 20, y: 3,  w: 6, h: 5 },
+    { type: 'house',  x: 4,  y: 12, w: 4, h: 4 },
+    { type: 'house',  x: 20, y: 12, w: 5, h: 4 },
+    { type: 'house',  x: 9,  y: 14, w: 4, h: 3 },
+    { type: 'barn',   x: 27, y: 12, w: 4, h: 4 }
+  ],
+  pole: { x1: 12, x2: 19, y: 10 }, // the cut pole lies on trestles on the square until 1 May
+
+  night: { startHour: 22, endHour: 5, seconds: 120, dawnSeconds: 12, innClosesHour: 1 },
+  // grip: a hand on the pole tires while thieves pull (per thief per second); it recovers when nobody pulls
+  player: { speed: 54, lantern: 46, wakeRadius: 20, handRadius: 22, catchRadius: 10, gripDrain: 0.09, gripRegen: 0.15, gripBack: 0.35 },
+  guards: { start: 3, max: 7, lantern: 38, poleDozeFactor: 1.6, drowsyAt: 0.3, wakeBelow: 0.75, wakeCooldown: 8, pullDrain: 0.08 },
+  raider: { dashFactor: 1.35, fleeFactor: 1.7, avoidLight: 14, spotRate: 2.4, spotDecay: 0.35, liftRate: 0.06, groupBonus: 0.5, liftDecayHand: 0.3, liftDecayIdle: 0.04, shyRadius: 34, surprise: 0.7 },
+  horn: { cooldown: 20 },
+  dog: { nose: 32, speed: 44 },
+  poleLantern: 44,
+  innWindow: 22,
+  hearts: 2,
+  ransomShare: 0.5, // share of Brotzeit points paid as ransom
+
+  // Difficulty for the eight nights. speed in px/s, doze = alertness lost per second.
+  nights: [
+    { raiders: 4,  groupMax: 1, speed: 15, doze: 0.010, spawns: ['n', 'e', 'w'] },
+    { raiders: 5,  groupMax: 2, speed: 16, doze: 0.012, spawns: ['n', 'e', 'w', 's'] },
+    { raiders: 6,  groupMax: 2, speed: 17, doze: 0.014, spawns: ['n', 'e', 'w', 's'] },
+    { raiders: 7,  groupMax: 2, speed: 18, doze: 0.016, spawns: ['n', 'ne', 'e', 'w', 's', 'sw'] },
+    { raiders: 8,  groupMax: 3, speed: 19, doze: 0.018, spawns: ['n', 'ne', 'e', 'w', 's', 'sw'] },
+    { raiders: 10, groupMax: 3, speed: 20, doze: 0.020, spawns: ['n', 'ne', 'e', 'w', 's', 'sw'] },
+    { raiders: 11, groupMax: 3, speed: 21, doze: 0.022, spawns: ['n', 'ne', 'e', 'w', 's', 'sw'] },
+    { raiders: 14, groupMax: 3, speed: 23, doze: 0.025, spawns: ['n', 'ne', 'e', 'w', 's', 'sw'] }
+  ],
+  // dark = darkness of unlit ground (0..1), light = lantern radius factor, weight = chance in a seeded run
+  weather: {
+    clear: { dark: 0.84, light: 1.00, weight: 4, tint: [12, 8, 32] },
+    moon:  { dark: 0.70, light: 1.05, weight: 2, tint: [20, 24, 56] },
+    fog:   { dark: 0.88, light: 0.78, weight: 2, tint: [40, 36, 62] },
+    rain:  { dark: 0.87, light: 0.88, weight: 2, tint: [10, 14, 36] }
+  },
+  scoring: { caught: 100, repelled: 40, night: 250, clean: 150, heart: 500 },
+  brotzeit: { caught: 3, repelled: 1, nightBase: 4, clean: 3 },
+  shop: [
+    { id: 'bursch',    cost: [6, 8, 10, 12], icon: 'B' },
+    { id: 'lampe',     cost: [5, 7, 9],      icon: 'L' },
+    { id: 'kaffee',    cost: [4, 6, 8],      icon: 'K' },
+    { id: 'baumlicht', cost: [7],            icon: 'M' },
+    { id: 'horn',      cost: [4, 6],         icon: 'H' },
+    { id: 'hund',      cost: [8],            icon: 'D' },
+    { id: 'stiefel',   cost: [3, 5],         icon: 'S' }
+  ],
+  upgrade: { lampe: 0.18, kaffee: 0.22, horn: 0.25, stiefel: 0.12 },
+
+  // Chiptune in 3/4. One token = one eighth note. '.' holds, '-' rests.
+  music: {
+    title: {
+      bpm: 132,
+      lead: 'D5 . B4 . G4 . | A4 B4 C5 . A4 . | B4 . D5 . G5 . | F#5 . E5 . D5 . | C5 . E5 . A5 . | G5 F#5 E5 . C5 . | B4 . D5 . A4 C5 | B4 . G4 . - -',
+      bass: 'G2 D2 G2 D2 C3 C3 D2 G2'
+    },
+    night: {
+      bpm: 84,
+      lead: 'E5 . . . B4 . | C5 . B4 . A4 . | G4 . . . A4 B4 | B4 . . . - - | E5 . . . G5 . | F#5 . E5 . D5 . | E5 . B4 . G4 . | F#4 . . . - -',
+      bass: 'E2 A2 C3 B2 E2 D2 C3 B2'
+    }
+  },
+
+  i18n: {
+    de: {
+      locale: 'de-DE',
+      description: 'Bewache den Maibaum von Lindachried acht Aprilnächte lang. Ein eigenes 16-Bit-Pixelspiel über das bayerische Maibaumstehlen.',
+      canvas: 'Spielfeld: das Dorf {village} bei Nacht, mit dem Maibaum in der Mitte.',
+      night: 'Nacht', clock: 'Uhr', weatherL: 'Wetter', score: 'Punkte', brotzeit: 'Brotzeit', honour: 'Ehre',
+      grip: 'Kraft', pole: 'Maibaum', poleStands: 'steht', poleWobbles: 'wackelt · {p}', poleHand: 'Hand drauf',
+      guardsL: 'Burschen', caught: 'Erwischt', repelled: 'Verjagt', spottedL: 'Gesichtet',
+      awake: 'wach', drowsy: 'müde', asleep: 'schläft',
+      horn: 'Horn', hornWait: 'Horn · {s} s', pause: 'Pause', resume: 'Weiter',
+      soundOn: 'Ton an', soundOff: 'Ton aus', muteLabel: 'Ton ein- oder ausschalten',
+      startNight: 'Nacht beginnen', newGame: 'Neues Spiel', daily: 'Seed des Tages',
+      continueRun: 'Weiterspielen · Nacht {n}', playSeed: 'Mit Seed spielen', seedLabel: 'Seed (A–Z, 0–9)',
+      seedError: 'Der Seed braucht 1 bis 12 Zeichen: A–Z, 0–9 oder -.',
+      toShop: 'Zum Brotzeit-Laden', nextNight: 'Nacht {n} vorbereiten', share: 'Ergebnis teilen',
+      copied: 'Text mit Link in die Zwischenablage kopiert.', shareFallback: 'Zum Teilen diesen Text kopieren:',
+      again: 'Noch eine Runde', giveUp: 'Aufgeben', toTitle: 'Zum Titel', howTo: 'Wie geht\'s?',
+      challenge: 'Herausforderung · Seed {seed}',
+      tagline: 'Acht Aprilnächte. Ein Maibaum. Drei Dörfer, die ihn wollen.',
+      intro: '{village} bei {near}, April. Der frisch geschlagene Maibaum liegt auf dem Dorfplatz. Bis zum 1. Mai wacht der {club} jede Nacht. Die Regel ist alt: Wer den Baum bewegt, während kein Wächter die Hand drauf hat, hat ihn gestohlen – und die Auslöse kostet Bier und Brotzeit.',
+      best: 'Rekord: {score} Punkte · {nights}/8 Nächte · Seed {seed}', noBest: 'Noch kein Rekord. Der Baum wartet.',
+      seedNow: 'Seed dieser Runde: {seed}',
+      placeTitle: 'Nacht {n} von 8 · {date}', placeHint: 'Tippe die Wachposten an (Tasten 1–8), um Burschen einzuteilen. Dann beginnt die Nacht.',
+      placeShort: 'Wachposten antippen, dann die Nacht beginnen.', placeCount: '{k} / {max} Burschen eingeteilt', placeFull: 'Alle Burschen sind eingeteilt. Erst einen Posten abziehen.',
+      scouts: 'Späher melden: etwa {r} Diebe aus {v}.', and: 'und',
+      w_clear: 'Klar', w_moon: 'Vollmond', w_fog: 'Nebel', w_rain: 'Regen',
+      wh_clear: 'Sternenklar und still.', wh_moon: 'Helle Nacht: Diebe sieht man leichter.', wh_fog: 'Nebel schluckt das Laternenlicht.', wh_rain: 'Regen dämpft die Laternen.',
+      freinacht: 'Freinacht! Heute kommen alle.',
+      ev_spot: 'Dieb gesichtet bei {post}!', ev_horn: 'Horn! {n} Diebe verjagt, alle Burschen wach.', ev_hornNone: 'Horn! Alle Burschen sind wieder wach.',
+      ev_catch: 'Erwischt! Ein Bursch aus {v}.', ev_wobble: 'Der Maibaum wackelt!', ev_hand: 'Hand drauf! Der Baum gilt als bewacht.',
+      ev_wake: '{post}: wieder wach.', ev_sleep: '{post}: eingeschlafen!', ev_dawn: 'Es dämmert. Die Diebe ziehen ab.', ev_bark: 'Wastl bellt!', ev_slip: 'Die Hand rutscht ab! Die Diebe ziehen zu stark.',
+      c_caught: 'ERWISCHT!', c_hand: 'HAND DRAUF!', c_slip: 'RUTSCHT AB!', c_stolen: 'GESTOHLEN!', c_bark: 'WAU!', c_night: 'NACHT {n}', c_title: 'MAYPOLE NIGHT', c_dawn: 'DER BAUM STEHT!', c_horn: 'TRÖÖT!',
+      wonTitle: 'Der Baum steht!', wonText: '{date}, 05:00 Uhr. {village} hat seinen Maibaum noch.',
+      st_caught: 'Erwischt ({n} × {p})', st_repelled: 'Verjagt ({n} × {p})', st_night: 'Nacht {n} überstanden', st_clean: 'Saubere Nacht: der Baum hat nie gewackelt',
+      st_brotzeit: 'Brotzeit verdient', st_total: 'Punkte diese Nacht',
+      theftTitle: 'Gestohlen!', theftText: 'Die Burschen aus {v} haben den Maibaum davongetragen. Die Auslöse ist fällig: ein Fass Bier und eine Brotzeit für den ganzen Verein. Der Baum kommt morgen zurück.',
+      theftCost: 'Ehre −1 · Brotzeit −{b}',
+      shopTitle: 'Brotzeit-Laden', shopIntro: 'Der Tag zwischen den Nächten. Gib die Brotzeit-Punkte für die Wache aus.',
+      purse: 'Brotzeit: {b}', level: 'Stufe {l}/{m}', maxed: 'Voll ausgebaut', buy: 'Kaufen · {c}', tooPoor: 'Zu wenig Brotzeit', bought: 'Gekauft: {item}.',
+      it_bursch: 'Noch ein Bursch', id_bursch: 'Ein Wächter mehr pro Nacht (bis 7).',
+      it_lampe: 'Größere Laternen', id_lampe: '+18 % Lichtradius für alle Burschen.',
+      it_kaffee: 'Starker Kaffee', id_kaffee: 'Die Burschen schlafen 22 % langsamer ein.',
+      it_baumlicht: 'Laterne am Maibaum', id_baumlicht: 'Ein festes Licht am Baum. Diebe dort fallen sofort auf.',
+      it_horn: 'Lauteres Horn', id_horn: 'Das Horn ist 25 % schneller wieder bereit.',
+      it_hund: 'Hofhund Wastl', id_hund: 'Läuft die Posten ab, riecht Diebe auch im Dunkeln und weckt Schläfer.',
+      it_stiefel: 'Gute Haferlschuhe', id_stiefel: 'Du läufst 12 % schneller.',
+      winTitle: '1. Mai: Der Baum steht!', winText: 'Acht Nächte gewacht. Heute wird der Maibaum von {village} aufgestellt – mit Blasmusik und Freibier.',
+      loseTitle: 'Keine Ehre mehr', loseText: 'Nach Nacht {n} ist die Ehre aufgebraucht. Der Baum steht nächstes Jahr – vielleicht.',
+      st_hearts: 'Ehre-Bonus ({n} × {p})', st_final: 'Endstand', newBest: 'Neuer Rekord!', nightsHeld: 'Nächte gehalten: {k} von 8',
+      shareText: 'Maypole Night: {village} hat {k} von 8 Nächten gewacht · {s} Punkte · Seed {seed}. Schaffst du mehr?',
+      pauseTitle: 'Pause', pauseText: 'Die Nacht wartet. Die Diebe auch.',
+      helpTitle: 'Maypole Night – so geht\'s',
+      helpIntro: 'Ein Spiel über das bayerische Maibaumstehlen. Du führst die Wache im fiktiven Dorf {village} bei {near}, acht Nächte vom 23. bis 30. April. Die letzte ist die Freinacht.',
+      helpRules: [
+        'Vor jeder Nacht teilst du deine Burschen auf Wachposten ein. Ihre Laternen leuchten, aber sie werden müde und schlafen ein. Geh nah an einen müden Burschen heran, um ihn zu wecken (pro Bursch alle 8 Sekunden).',
+        'Diebe schleichen im Dunkeln von den Dorfrändern zum Maibaum. Wer in ein Laternenlicht gerät, wird gesichtet (!).',
+        'Das Horn verjagt alle gesichteten Diebe und weckt alle Burschen. Danach muss es sich erholen.',
+        'Laufe in einen Dieb hinein, um ihn zu erwischen. Das bringt am meisten.',
+        'Diebe am Baum heben ihn an. Hat ein Wächter die Hand drauf (du oder ein wacher Bursch an der Maibaum-Bank), zählt es nicht. Sonst ist der Baum weg: Auslöse, eine Ehre weniger.',
+        'Aber die Diebe ziehen: Wer die Hand drauf hat, verliert Kraft (du) oder Wachheit (der Bursch). Rutscht die Hand ab, musst du die Diebe verjagen oder erwischen.',
+        'Zwischen den Nächten kaufst du mit Brotzeit-Punkten Verbesserungen. Gleicher Seed = gleiche Diebe und gleiches Wetter.'
+      ],
+      helpControls: [['Aktion', 'Maus', 'Touch', 'Tastatur'],
+        ['Laufen', 'auf Karte gedrückt halten', 'auf Karte halten', 'WASD / Pfeiltasten'],
+        ['Posten besetzen', 'Posten klicken', 'Posten tippen', '1–8, Enter = Nacht beginnen'],
+        ['Horn', 'Horn-Knopf', 'Horn-Knopf', 'Leertaste'],
+        ['Pause', 'Pause-Knopf', 'Pause-Knopf', 'P'],
+        ['Ton', 'Ton-Knopf', 'Ton-Knopf', 'M'],
+        ['Hilfe', '?-Knopf', '?-Knopf', '? / Esc']],
+      helpFacts: 'Brauch: In vielen bayerischen Orten wird der Maibaum vor dem 1. Mai bewacht. Gestohlene Bäume werden traditionell mit Bier und Brotzeit ausgelöst. Dorf, Nachbardörfer und Personen in diesem Spiel sind erfunden.',
+      close: 'Schließen',
+      printTitle: 'Wachbuch {village}', printSub: 'Maypole Night · Seed {seed} · Stand {date}',
+      pc_night: 'Nacht', pc_date: 'Datum', pc_weather: 'Wetter', pc_caught: 'Erwischt', pc_repelled: 'Verjagt', pc_result: 'Ergebnis', pc_score: 'Punkte',
+      pr_held: 'Baum stand', pr_stolen: 'gestohlen', printEmpty: 'Noch keine Nacht im Wachbuch.', printRules: 'Regeln',
+      m_night: 'N', m_score: 'P', m_bz: 'BZ',
+      replaySeed: 'Gleicher Seed nochmal', printLog: 'Wachbuch drucken'
+    },
+    en: {
+      locale: 'en-GB',
+      description: 'Guard the maypole of Lindachried for eight April nights. An original 16-bit pixel game about the Bavarian custom of maypole stealing.',
+      canvas: 'Game map: the village of {village} at night, with the maypole in the middle.',
+      night: 'Night', clock: 'Time', weatherL: 'Weather', score: 'Score', brotzeit: 'Brotzeit', honour: 'Honour',
+      grip: 'Grip', pole: 'Maypole', poleStands: 'standing', poleWobbles: 'wobbling · {p}', poleHand: 'hand on it',
+      guardsL: 'Guards', caught: 'Caught', repelled: 'Chased off', spottedL: 'Spotted',
+      awake: 'awake', drowsy: 'drowsy', asleep: 'asleep',
+      horn: 'Horn', hornWait: 'Horn · {s} s', pause: 'Pause', resume: 'Resume',
+      soundOn: 'Sound on', soundOff: 'Sound off', muteLabel: 'Turn sound on or off',
+      startNight: 'Start the night', newGame: 'New game', daily: 'Seed of the day',
+      continueRun: 'Continue · night {n}', playSeed: 'Play this seed', seedLabel: 'Seed (A–Z, 0–9)',
+      seedError: 'The seed needs 1 to 12 characters: A–Z, 0–9 or -.',
+      toShop: 'To the Brotzeit shop', nextNight: 'Prepare night {n}', share: 'Share result',
+      copied: 'Text with link copied to the clipboard.', shareFallback: 'Copy this text to share:',
+      again: 'Play again', giveUp: 'Give up', toTitle: 'To title', howTo: 'How to play',
+      challenge: 'Challenge · seed {seed}',
+      tagline: 'Eight April nights. One maypole. Three villages that want it.',
+      intro: '{village} near {near}, April. The freshly cut maypole lies on the village square. Until 1 May the {club} guards it every night. The rule is old: whoever moves the pole while no guard has a hand on it has stolen it – and the ransom costs beer and a Brotzeit.',
+      best: 'Best: {score} points · {nights}/8 nights · seed {seed}', noBest: 'No best score yet. The pole is waiting.',
+      seedNow: 'Seed of this run: {seed}',
+      placeTitle: 'Night {n} of 8 · {date}', placeHint: 'Tap the guard posts (keys 1–8) to place your guards. Then start the night.',
+      placeShort: 'Tap guard posts, then start the night.', placeCount: '{k} / {max} guards placed', placeFull: 'All guards are placed. Remove one from a post first.',
+      scouts: 'Scouts report about {r} thieves from {v}.', and: 'and',
+      w_clear: 'Clear', w_moon: 'Full moon', w_fog: 'Fog', w_rain: 'Rain',
+      wh_clear: 'Starry and quiet.', wh_moon: 'Bright night: thieves are easier to see.', wh_fog: 'Fog swallows the lantern light.', wh_rain: 'Rain dims the lanterns.',
+      freinacht: 'Freinacht! Everybody comes tonight.',
+      ev_spot: 'Thief spotted at the {post}!', ev_horn: 'Horn! {n} thieves chased off, all guards awake.', ev_hornNone: 'Horn! All guards are awake again.',
+      ev_catch: 'Caught! A lad from {v}.', ev_wobble: 'The maypole is wobbling!', ev_hand: 'Hand on it! The pole counts as guarded.',
+      ev_wake: '{post}: awake again.', ev_sleep: '{post}: fell asleep!', ev_dawn: 'Dawn. The thieves go home.', ev_bark: 'Wastl barks!', ev_slip: 'Your grip slips! The thieves pull too hard.',
+      c_caught: 'CAUGHT!', c_hand: 'HAND ON IT!', c_slip: 'SLIPPING!', c_stolen: 'STOLEN!', c_bark: 'WOOF!', c_night: 'NIGHT {n}', c_title: 'MAYPOLE NIGHT', c_dawn: 'THE POLE STANDS!', c_horn: 'TOOOT!',
+      wonTitle: 'The pole stands!', wonText: '{date}, 05:00. {village} still has its maypole.',
+      st_caught: 'Caught ({n} × {p})', st_repelled: 'Chased off ({n} × {p})', st_night: 'Night {n} survived', st_clean: 'Clean night: the pole never moved',
+      st_brotzeit: 'Brotzeit earned', st_total: 'Points this night',
+      theftTitle: 'Stolen!', theftText: 'The lads from {v} carried the maypole away. The ransom is due: a barrel of beer and a Brotzeit for the whole club. The pole comes back tomorrow.',
+      theftCost: 'Honour −1 · Brotzeit −{b}',
+      shopTitle: 'Brotzeit shop', shopIntro: 'The day between the nights. Spend your Brotzeit points on the watch.',
+      purse: 'Brotzeit: {b}', level: 'Level {l}/{m}', maxed: 'Fully upgraded', buy: 'Buy · {c}', tooPoor: 'Not enough Brotzeit', bought: 'Bought: {item}.',
+      it_bursch: 'One more lad', id_bursch: 'One more guard each night (up to 7).',
+      it_lampe: 'Bigger lanterns', id_lampe: '+18 % light radius for all guards.',
+      it_kaffee: 'Strong coffee', id_kaffee: 'Guards fall asleep 22 % slower.',
+      it_baumlicht: 'Lantern on the maypole', id_baumlicht: 'A fixed light at the pole. Thieves there are spotted at once.',
+      it_horn: 'Louder horn', id_horn: 'The horn is ready 25 % sooner.',
+      it_hund: 'Farm dog Wastl', id_hund: 'Walks the posts, smells thieves in the dark and wakes sleepers.',
+      it_stiefel: 'Good Haferlschuhe', id_stiefel: 'You walk 12 % faster.',
+      winTitle: '1 May: the pole stands!', winText: 'Eight nights on watch. Today {village} raises its maypole – with a brass band and free beer.',
+      loseTitle: 'No honour left', loseText: 'After night {n} the honour is gone. The pole will stand next year – maybe.',
+      st_hearts: 'Honour bonus ({n} × {p})', st_final: 'Final score', newBest: 'New best score!', nightsHeld: 'Nights held: {k} of 8',
+      shareText: 'Maypole Night: {village} held {k} of 8 nights · {s} points · seed {seed}. Can you beat it?',
+      pauseTitle: 'Paused', pauseText: 'The night waits. So do the thieves.',
+      helpTitle: 'Maypole Night – how to play',
+      helpIntro: 'A game about the Bavarian custom of maypole stealing. You lead the watch in the fictional village of {village} near {near}, eight nights from 23 to 30 April. The last one is the Freinacht.',
+      helpRules: [
+        'Before each night, place your guards on posts. Their lanterns give light, but they get tired and fall asleep. Walk close to a tired guard to wake him (once every 8 seconds per guard).',
+        'Thieves sneak in the dark from the village edges to the maypole. A thief in lantern light is spotted (!).',
+        'The horn chases off every spotted thief and wakes all guards. Then it needs time to recover.',
+        'Walk into a thief to catch him. That gives the most points.',
+        'Thieves at the pole lift it. If a guard has a hand on it (you, or an awake guard at the maypole bench), it does not count. If not, the pole is gone: ransom, one honour less.',
+        'But the thieves pull: whoever holds the pole loses grip (you) or alertness (the guard). When the hand slips, chase the thieves off or catch them.',
+        'Between nights, spend Brotzeit points on upgrades. Same seed = same thieves and same weather.'
+      ],
+      helpControls: [['Action', 'Mouse', 'Touch', 'Keyboard'],
+        ['Walk', 'hold on the map', 'hold on the map', 'WASD / arrow keys'],
+        ['Place a guard', 'click a post', 'tap a post', '1–8, Enter = start night'],
+        ['Horn', 'Horn button', 'Horn button', 'Space'],
+        ['Pause', 'Pause button', 'Pause button', 'P'],
+        ['Sound', 'Sound button', 'Sound button', 'M'],
+        ['Help', '? button', '? button', '? / Esc']],
+      helpFacts: 'The custom: in many Bavarian villages the maypole is guarded before 1 May. Stolen poles are traditionally ransomed with beer and a Brotzeit (a cold snack meal). The village, its neighbours and all people in this game are fictional.',
+      close: 'Close',
+      printTitle: 'Watch log of {village}', printSub: 'Maypole Night · seed {seed} · as of {date}',
+      pc_night: 'Night', pc_date: 'Date', pc_weather: 'Weather', pc_caught: 'Caught', pc_repelled: 'Chased off', pc_result: 'Result', pc_score: 'Points',
+      pr_held: 'pole stood', pr_stolen: 'stolen', printEmpty: 'No night in the watch log yet.', printRules: 'Rules',
+      m_night: 'N', m_score: 'pts', m_bz: 'BZ',
+      replaySeed: 'Replay this seed', printLog: 'Print watch log'
+    }
+  }
+};
+
+'use strict';
+/* =====================================================================
+   Engine: utilities, text, bitmap font, sprites, world
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, k) => a + (b - a) * k;
+const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+const TILE = 16;
+const MAP_W = CONFIG.map[0].length, MAP_H = CONFIG.map.length;
+const WORLD_W = MAP_W * TILE, WORLD_H = MAP_H * TILE;
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+let reduceMotion = motionQuery.matches;
+try { motionQuery.addEventListener('change', e => { reduceMotion = e.matches; }); } catch (e) { /* old browsers */ }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function hashStr(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let q = Math.imul(a ^ (a >>> 15), 1 | a);
+    q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q;
+    return ((q ^ (q >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const SEED_RE = /^[A-Z0-9-]{1,12}$/;
+function randomSeed() {
+  const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for (let i = 0; i < 6; i++) s += ch[Math.floor(Math.random() * ch.length)];
+  return s;
+}
+function dailySeed() {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  return 'TAG-' + p.replace(/\D/g, '');
+}
+
+/* ---------- storage (no cookies, try/catch everywhere) ---------- */
+const store = {
+  data: {},
+  load() { try { const raw = localStorage.getItem(CONFIG.storageKey); this.data = raw ? (JSON.parse(raw) || {}) : {}; } catch (e) { this.data = {}; } },
+  save() { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(this.data)); } catch (e) { /* private mode */ } }
+};
+
+/* ---------- language and formats ---------- */
+let lang = CONFIG.defaultLang;
+function t(key, vars) {
+  let s = CONFIG.i18n[lang] && CONFIG.i18n[lang][key];
+  if (s === undefined) s = CONFIG.i18n[CONFIG.defaultLang][key];
+  if (s === undefined) return key;
+  if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
+  return s;
+}
+function V(extra) { return Object.assign({ village: CONFIG.village.name, near: CONFIG.village.near, club: CONFIG.village.club[lang] }, extra || {}); }
+const fmtNum = n => new Intl.NumberFormat(t('locale')).format(n);
+const fmtPct = v => new Intl.NumberFormat(t('locale'), { style: 'percent', maximumFractionDigits: 0 }).format(v);
+function nightDate(n) {
+  const d = new Date(Date.UTC(CONFIG.year, 3, 22 + n, 10));
+  return new Intl.DateTimeFormat(t('locale'), { day: 'numeric', month: 'long', timeZone: 'Europe/Berlin' }).format(d);
+}
+function todayStr() {
+  return new Intl.DateTimeFormat(t('locale'), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' }).format(new Date());
+}
+// Night progress (0..1) to a wall clock time in Europe/Berlin (late April = CEST).
+const NIGHT_MIN = (((CONFIG.night.endHour + 24 - CONFIG.night.startHour) % 24) || 24) * 60;
+function nightClock(frac) {
+  const total = CONFIG.night.startHour * 60 + Math.floor(clamp(frac, 0, 1) * NIGHT_MIN);
+  const h = Math.floor(total / 60) % 24, m = total % 60;
+  const d = new Date(Date.UTC(CONFIG.year, 3, 24, h - 2, m));
+  return { h, m, text: new Intl.DateTimeFormat(t('locale'), { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Berlin' }).format(d) };
+}
+
+/* ---------- bitmap font 3×5 ---------- */
+const FONT = {
+  A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111',
+  F: '111100110100100', G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010',
+  K: '101101110101101', L: '100100100100111', M: '101111111101101', N: '110101101101101', O: '010101101101010',
+  P: '110101110100100', Q: '010101101110011', R: '110101110101101', S: '011100010001110', T: '111010010010010',
+  U: '101101101101111', V: '101101101101010', W: '101101111111101', X: '101101010101101', Y: '101101010010010',
+  Z: '111001010100111', 0: '111101101101111', 1: '010110010010111', 2: '110001010100111', 3: '110001010001110',
+  4: '101101111001001', 5: '111100110001110', 6: '011100111101111', 7: '111001010010010', 8: '111101111101111',
+  9: '111101111001110', '.': '000000000000010', ',': '000000000010100', ':': '000010000010000', '!': '010010010000010',
+  '?': '110001010000010', '-': '000000111000000', '+': '000010111010000', '/': '001001010100100', '·': '000000010000000',
+  "'": '010010000000000', '%': '101001010100101', '(': '010100100100010', ')': '010001001001010', '×': '000101010101000',
+  '−': '000000111000000', '–': '000000111000000', '#': '101111101111101', '=': '000111000111000'
+};
+const UML = { 'Ä': 'A', 'Ö': 'O', 'Ü': 'U' };
+// Wide glyphs (M, N, W) are 4 or 5 columns; all others are 3.
+const FONT_WIDE = {
+  M: ['10001', '11011', '10101', '10001', '10001'], W: ['10001', '10001', '10101', '11011', '10001'], N: ['1001', '1101', '1011', '1001', '1001']
+};
+const glyphW = ch => (FONT_WIDE[UML[ch] || ch] ? FONT_WIDE[UML[ch] || ch][0].length : 3);
+function textWidth(str, sc = 1) { let w = 0; for (const ch of String(str).toUpperCase()) w += (glyphW(ch) + 1) * sc; return Math.max(0, w - sc); }
+function drawText(c, str, x, y, color, sc = 1, align = 'left', shadow = '#0c0820') {
+  str = String(str).toUpperCase();
+  const w = textWidth(str, sc);
+  let ox = Math.round(align === 'center' ? x - w / 2 : align === 'right' ? x - w : x);
+  y = Math.round(y);
+  const pass = (col, dx, dy) => {
+    c.fillStyle = col;
+    let px = ox + dx;
+    for (const ch0 of str) {
+      const base = UML[ch0] || ch0;
+      const wide = FONT_WIDE[base], g = FONT[base];
+      if (wide) {
+        for (let j = 0; j < 5; j++) for (let i = 0; i < wide[j].length; i++) if (wide[j][i] === '1') c.fillRect(px + i * sc, y + dy + j * sc, sc, sc);
+      } else if (g) {
+        for (let i = 0; i < 15; i++) if (g[i] === '1') c.fillRect(px + (i % 3) * sc, y + dy + Math.floor(i / 3) * sc, sc, sc);
+        if (UML[ch0]) { c.fillRect(px, y + dy - 2 * sc, sc, sc); c.fillRect(px + 2 * sc, y + dy - 2 * sc, sc, sc); }
+      }
+      px += (glyphW(base) + 1) * sc;
+    }
+  };
+  if (shadow) pass(shadow, sc, sc);
+  pass(color, 0, 0);
+}
+
+/* ---------- sprites from character maps ---------- */
+function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function makeSprite(rows, pal, outline = '#0c0820') {
+  const h = rows.length, w = rows[0].length;
+  const c = mkCanvas(w + 2, h + 2), x = c.getContext('2d');
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const ch = rows[j][i];
+    if (ch !== '.' && pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i + 1, j + 1, 1, 1); }
+  }
+  if (outline) {
+    const img = x.getImageData(0, 0, w + 2, h + 2), d = img.data, W = w + 2, H = h + 2;
+    const op = (i, j) => i >= 0 && j >= 0 && i < W && j < H && d[(j * W + i) * 4 + 3] > 0;
+    const marks = [];
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (!op(i, j) && (op(i - 1, j) || op(i + 1, j) || op(i, j - 1) || op(i, j + 1))) marks.push([i, j]);
+    x.fillStyle = outline;
+    for (const [i, j] of marks) x.fillRect(i, j, 1, 1);
+  }
+  return c;
+}
+function flipH(src) { const c = mkCanvas(src.width, src.height), x = c.getContext('2d'); x.translate(src.width, 0); x.scale(-1, 1); x.drawImage(src, 0, 0); return c; }
+
+const LEGS = {
+  stand: ['..llll..', '..l..l..', '..k..k..', '..b..b..'],
+  walk: ['..llll..', '.l....l.', '.k....k.', '.b....b.'],
+  sideStand: ['..llll..', '..l..l..', '..k..k..', '..b..bb.'],
+  sideWalk: ['..llll..', '.l...l..', 'k.....k.', 'bb....bb']
+};
+const PERSON = {
+  down: ['..hhhh..', '.hhhhhf.', '..ssss..', '..esse..', '..ssss..', '.wwnnww.', 'swlwwlws', 's.llll.s'],
+  up: ['..hhhh..', '.hhhhhh.', '..rrrr..', '..rrrr..', '..ssss..', '.wwwwww.', 'swlwwlws', 's.llll.s'],
+  side: ['..hhhh..', '.hhhhhhf', '..ssss..', '..sses..', '..ssss..', '..wwnw..', '..wlws..', '..wlws..']
+};
+const RAIDER = {
+  down: ['..cccc..', '.cccccc.', '..mmmm..', '..gmmg..', '.dddddd.', 'dddddddd', 'd.dddd.d'],
+  up: ['..cccc..', '.cccccc.', '..cccc..', '..dddd..', '.dddddd.', 'dddddddd', 'd.dddd.d'],
+  side: ['..cccc..', '.ccccccc', '..mmmm..', '..mmmg..', '.ddddd..', 'ddddddd.', '.ddddd..']
+};
+const RLEGS = {
+  stand: ['..dddd..', '..d..d..', '..d..d..', '.bb..bb.'],
+  walk: ['..dddd..', '.d....d.', '.d....d.', 'bb....bb'],
+  sideStand: ['..dddd..', '..d..d..', '..d..d..', '..bb.bb.'],
+  sideWalk: ['..dddd..', '.d...d..', 'd.....d.', 'bb....bb']
+};
+const DOG = [
+  ['........oo..', '.......oeoon', 'o......oooo.', '.oooooooo...', '..owwwwoo...', '..oooooo....', '..o.o..o.o..', '..o.o..o.o..'],
+  ['........oo..', '.......oeoon', '.o.....oooo.', '.oooooooo...', '..owwwwoo...', '..oooooo....', '.o..o..o..o.', '.o...o.o...o']
+];
+const MINI = {
+  pretzel: ['.bbb.', 'b.b.b', 'bbbbb', 'b.b.b', '.b.b.'],
+  barrel: ['.www.', 'bbbbb', 'wwwww', 'bbbbb', '.www.'],
+  anvil: ['ggggg', '.ggg.', '..g..', '.ggg.', 'ggggg'],
+  house: ['..r..', '.rrr.', 'rrrrr', '.w.w.', '.www.'],
+  heart: ['r.r.r', 'rrrrr', 'rrrrr', '.rrr.', '..r..'],
+  boot: ['.bb..', '.bb..', '.bbb.', 'bbbbb', '.....']
+};
+const BASE_PAL = { s: '#f0c090', e: '#1a1230', w: '#f4f0e6', l: '#6b4426', k: '#e8e0d0', b: '#3a2418', n: '#c83a3a', r: '#5a3a20' };
+function buildPersonSet(pal) {
+  const set = {};
+  for (const dir of ['down', 'up', 'side']) {
+    const stand = PERSON[dir].concat(dir === 'side' ? LEGS.sideStand : LEGS.stand);
+    const walk = PERSON[dir].concat(dir === 'side' ? LEGS.sideWalk : LEGS.walk);
+    set[dir] = [makeSprite(stand, pal), makeSprite(walk, pal)];
+  }
+  set.left = set.side.map(flipH); set.right = set.side;
+  const sleepPal = Object.assign({}, pal, { e: pal.s });
+  set.sleep = makeSprite(PERSON.down.concat(LEGS.stand), sleepPal);
+  return set;
+}
+function buildRaiderSet(cap, bright) {
+  const pal = bright
+    ? { c: cap, d: '#4a3f66', m: '#a08070', g: '#fff4c0', b: '#1a1424' }
+    : { c: shade(cap, 0.55), d: '#231c33', m: '#3a3040', g: '#3a3040', b: '#120c1c' };
+  const set = {};
+  for (const dir of ['down', 'up', 'side']) {
+    const stand = RAIDER[dir].concat(dir === 'side' ? RLEGS.sideStand : RLEGS.stand);
+    const walk = RAIDER[dir].concat(dir === 'side' ? RLEGS.sideWalk : RLEGS.walk);
+    set[dir] = [makeSprite(stand, pal, bright ? '#0c0820' : '#0c0820'), makeSprite(walk, pal, '#0c0820')];
+  }
+  set.left = set.side.map(flipH); set.right = set.side;
+  return set;
+}
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.round(((n >> 16) & 255) * k), g = Math.round(((n >> 8) & 255) * k), b = Math.round((n & 255) * k);
+  return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+}
+const SPR = {};
+function buildSprites() {
+  SPR.player = buildPersonSet(Object.assign({}, BASE_PAL, { h: '#2d6a3a', f: '#ffffff' }));
+  SPR.guard = buildPersonSet(Object.assign({}, BASE_PAL, { h: '#7a5230', f: '#7a5230', n: '#2f6fd0' }));
+  SPR.raider = {}; SPR.raiderLit = {};
+  for (const [id, r] of Object.entries(CONFIG.rivals)) { SPR.raider[id] = buildRaiderSet(r.cap, false); SPR.raiderLit[id] = buildRaiderSet(r.cap, true); }
+  const dogPal = { o: '#8a5a30', w: '#e8dcc0', e: '#0c0820', n: '#0c0820' };
+  SPR.dog = { right: DOG.map(r => makeSprite(r, dogPal)) };
+  SPR.dog.left = SPR.dog.right.map(flipH);
+  const mp = { b: '#c07a30', w: '#3a2418', g: '#9a98a8', r: '#b84030', };
+  SPR.mini = {};
+  for (const [k, rows] of Object.entries(MINI)) SPR.mini[k] = makeSprite(rows, k === 'boot' ? { b: '#6b4426' } : k === 'heart' ? { r: '#e04848' } : Object.assign({}, mp, { w: k === 'house' ? '#e8e0d0' : '#3a2418' }));
+}
+
+/* ---------- map: tiles, solids, buildings ---------- */
+const ground = [];      // ground character per tile
+const solid = new Uint8Array(MAP_W * MAP_H);
+const SOLID_CH = 'T~fhcwP';
+const idx = (x, y) => y * MAP_W + x;
+const inMap = (x, y) => x >= 0 && y >= 0 && x < MAP_W && y < MAP_H;
+const windows = [];     // {x,y,w,h,kind}
+function buildMap() {
+  for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
+    const ch = CONFIG.map[y][x] || '.';
+    ground[idx(x, y)] = ch;
+    solid[idx(x, y)] = SOLID_CH.includes(ch) ? 1 : 0;
+  }
+  for (const b of CONFIG.buildings) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if (inMap(x, y)) solid[idx(x, y)] = 1;
+}
+const isSolidTile = (x, y) => !inMap(x, y) || solid[idx(x, y)] === 1;
+function blockedAt(px, py) {
+  // the feet box of a walker: 8 px wide, 4 px deep
+  const pts = [[px - 4, py - 3], [px + 3, py - 3], [px - 4, py], [px + 3, py]];
+  for (const [x, y] of pts) { if (x < 0 || y < 0 || x >= WORLD_W || y >= WORLD_H) return true; if (isSolidTile(Math.floor(x / TILE), Math.floor(y / TILE))) return true; }
+  return false;
+}
+// Pole geometry in pixels
+const POLE = {
+  x1: CONFIG.pole.x1 * TILE + 2, x2: (CONFIG.pole.x2 + 1) * TILE - 2, y: CONFIG.pole.y * TILE + 9,
+  get cx() { return (this.x1 + this.x2) / 2; }
+};
+function distToPole(x, y) {
+  const cx = clamp(x, POLE.x1, POLE.x2);
+  return Math.hypot(x - cx, y - POLE.y);
+}
+
+/* ---------- world prerender (static pixel art) ---------- */
+let worldCv = null;
+const waterPix = [];
+function prerenderWorld() {
+  worldCv = mkCanvas(WORLD_W, WORLD_H);
+  const c = worldCv.getContext('2d');
+  const rng = mulberry32(19720501);
+  const px = (x, y, col) => { c.fillStyle = col; c.fillRect(x, y, 1, 1); };
+  const rect = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  const G = ch => (x, y) => inMap(x, y) && ground[idx(x, y)] === ch;
+  const isRoad = (x, y) => inMap(x, y) && '=b'.includes(ground[idx(x, y)]);
+  const isGrassy = (x, y) => inMap(x, y) && '.Tfhca'.includes(ground[idx(x, y)]);
+
+  function grass(X, Y) {
+    rect(X, Y, 16, 16, '#3a6634');
+    for (let i = 0; i < 12; i++) px(X + Math.floor(rng() * 16), Y + Math.floor(rng() * 16), rng() < 0.5 ? '#467a3c' : '#30572d');
+    if (rng() < 0.55) { const tx = X + 2 + Math.floor(rng() * 11), ty = Y + 3 + Math.floor(rng() * 10); px(tx, ty, '#58924a'); px(tx + 2, ty, '#58924a'); px(tx + 1, ty + 1, '#58924a'); }
+    if (rng() < 0.12) { const fx = X + 2 + Math.floor(rng() * 12), fy = Y + 2 + Math.floor(rng() * 12); px(fx, fy, rng() < 0.5 ? '#f2e27a' : '#f4f0e6'); }
+  }
+  for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
+    const ch = ground[idx(x, y)], X = x * TILE, Y = y * TILE;
+    if (ch === '=' ) {
+      rect(X, Y, 16, 16, '#7d6042');
+      for (let i = 0; i < 10; i++) px(X + Math.floor(rng() * 16), Y + Math.floor(rng() * 16), rng() < 0.5 ? '#957452' : '#634a32');
+      const horiz = isRoad(x - 1, y) || isRoad(x + 1, y);
+      const vert = isRoad(x, y - 1) || isRoad(x, y + 1);
+      if (horiz && !vert) { rect(X, Y + 5, 16, 1, '#6a4f35'); rect(X, Y + 11, 16, 1, '#6a4f35'); }
+      if (vert && !horiz) { const xo = isRoad(x + 1, y) ? 10 : isRoad(x - 1, y) ? 5 : 5; rect(X + xo, Y, 1, 16, '#6a4f35'); }
+      // soft dither edge toward grass
+      for (let i = 0; i < 16; i += 2) {
+        if (isGrassy(x, y - 1)) { px(X + i, Y, '#3a6634'); }
+        if (isGrassy(x, y + 1)) { px(X + i + 1, Y + 15, '#3a6634'); }
+        if (isGrassy(x - 1, y)) { px(X, Y + i, '#3a6634'); }
+        if (isGrassy(x + 1, y)) { px(X + 15, Y + i + 1, '#3a6634'); }
+      }
+    } else if (ch === '#' || ch === 'P' || ch === 'w') {
+      rect(X, Y, 16, 16, '#4f4860');
+      for (let r = 0; r < 4; r++) for (let k = -1; k < 4; k++) {
+        const sx = X + k * 4 + (r % 2 ? 2 : 0), sy = Y + r * 4;
+        const col = ['#7f7690', '#8a8199', '#746b85', '#7a7290'][Math.floor(rng() * 4)];
+        const x0 = Math.max(sx, X), x1 = Math.min(sx + 3, X + 16);
+        if (x1 > x0) { rect(x0, sy, x1 - x0, 3, col); if (sx >= X) px(sx, sy, '#a39cb3'); }
+      }
+      if (ch === 'w') {
+        rect(X + 2, Y + 4, 12, 10, '#8a8199'); rect(X + 4, Y + 6, 8, 6, '#1a2f55'); rect(X + 5, Y + 7, 3, 1, '#3d68ad');
+        rect(X + 2, Y + 4, 12, 1, '#a39cb3'); rect(X + 2, Y + 13, 12, 1, '#5d566a');
+        rect(X + 2, Y, 1, 6, '#6b4426'); rect(X + 13, Y, 1, 6, '#6b4426'); rect(X + 1, Y, 14, 2, '#7d3a30');
+      }
+    } else if (ch === '~' || ch === 'b') {
+      rect(X, Y, 16, 16, '#24457e');
+      for (let i = 0; i < 4; i++) { const wx = X + Math.floor(rng() * 12), wy = Y + 2 + Math.floor(rng() * 12); rect(wx, wy, 3, 1, '#3d68ad'); waterPix.push([wx + 1, wy]); }
+      rect(X, Y, 16, 1, '#1a2f55'); rect(X, Y + 15, 16, 1, '#1a2f55');
+      if (isGrassy(x, y - 1) || G('=')(x, y - 1)) for (let i = 0; i < 16; i += 2) px(X + i, Y, '#30572d');
+      if (isGrassy(x, y + 1) || G('=')(x, y + 1)) for (let i = 1; i < 16; i += 2) px(X + i, Y + 15, '#30572d');
+      if (ch === 'b') {
+        rect(X, Y - 2, 16, 20, '#8f5a33');
+        for (let i = -2; i < 18; i += 3) rect(X, Y + i, 16, 1, '#6b4226');
+        if (!G('b')(x - 1, y)) { rect(X, Y - 3, 2, 22, '#5a361c'); rect(X, Y - 3, 2, 1, '#8f5a33'); }
+        if (!G('b')(x + 1, y)) { rect(X + 14, Y - 3, 2, 22, '#5a361c'); rect(X + 14, Y - 3, 2, 1, '#8f5a33'); }
+      }
+    } else if (ch === 'a') {
+      rect(X, Y, 16, 16, '#5a4030');
+      for (let r = 1; r < 16; r += 4) { rect(X, Y + r + 1, 16, 1, '#4a3426'); for (let i = 0; i < 16; i += 2) if (rng() < 0.7) px(X + i, Y + r, rng() < 0.5 ? '#5f8f3a' : '#4f7a35'); }
+    } else {
+      grass(X, Y);
+      if (ch === 'T') {
+        rect(X + 7, Y + 12, 2, 4, '#4a2e1a');
+        const tiers = [[1, 5, 1, 3], [4, 9, 2, 5], [7, 13, 3, 7]];
+        for (const [y0, y1, w0, w1] of tiers) for (let yy = y0; yy <= y1; yy++) {
+          const hw = Math.round(lerp(w0, w1, (yy - y0) / (y1 - y0)));
+          rect(X + 8 - hw, Y + yy, hw * 2, 1, '#1c3a26');
+          rect(X + 8 - hw, Y + yy, Math.max(1, Math.floor(hw / 2)), 1, '#2d5a3a');
+          rect(X + 8 + hw - 2, Y + yy, 2, 1, '#122818');
+        }
+        px(X + 8, Y, '#2d5a3a');
+      } else if (ch === 'f') {
+        rect(X, Y + 7, 16, 1, '#8f5a33'); rect(X, Y + 11, 16, 1, '#8f5a33');
+        for (let i = 1; i < 16; i += 5) { rect(X + i, Y + 5, 2, 9, '#6b4226'); px(X + i, Y + 5, '#a8794a'); }
+      } else if (ch === 'h') {
+        for (let r = 0; r < 3; r++) for (let k = 0; k < 3 - (r === 0 ? 1 : 0); k++) {
+          const lx = X + 1 + k * 5 + (r === 0 ? 2 : 0), ly = Y + 11 - r * 4;
+          rect(lx, ly, 4, 4, '#a8794a'); rect(lx + 1, ly + 1, 2, 2, '#c99a62'); px(lx + 1, ly + 1, '#7a5230');
+          rect(lx, ly + 3, 4, 1, '#5a3a20');
+        }
+      } else if (ch === 'c') {
+        rect(X + 7, Y + 3, 2, 13, '#6b4426'); rect(X + 4, Y + 6, 8, 2, '#6b4426');
+        rect(X + 5, Y + 1, 6, 2, '#3a2a20'); px(X + 8, Y + 8, '#e8e0d0'); px(X + 8, Y + 9, '#e8e0d0');
+        rect(X + 5, Y + 14, 6, 2, '#7f7690');
+      }
+    }
+  }
+  for (const b of CONFIG.buildings) drawBuilding(c, b, rng);
+}
+
+function drawBuilding(c, b, rng) {
+  const X = b.x * TILE, Y = b.y * TILE, W = b.w * TILE, H = b.h * TILE;
+  const rect = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  const px = (x, y, col) => rect(x, y, 1, 1, col);
+  function roof(x, y, w, h, base, dark, ridge) {
+    rect(x, y, w, h, base);
+    for (let r = 0; r * 3 < h; r++) {
+      rect(x, y + r * 3 + 2, w, 1, dark);
+      for (let k = (r % 2) * 2; k < w; k += 4) px(x + k, y + r * 3, dark);
+    }
+    rect(x, y, w, 2, ridge);
+    rect(x, y + h - 2, w, 2, '#3a2418');
+    rect(x, y + h - 1, w, 1, '#6b4426');
+  }
+  function win(x, y, lit, kind, shutters = true) {
+    rect(x - 1, y - 1, 6, 7, '#5a3418');
+    rect(x, y, 4, 5, '#2a2050'); px(x, y, '#3a3070');
+    rect(x + 2, y, 1, 5, '#5a3418'); rect(x, y + 2, 4, 1, '#5a3418');
+    if (shutters) { rect(x - 3, y - 1, 2, 7, '#3f6b3a'); rect(x + 5, y - 1, 2, 7, '#3f6b3a'); }
+    rect(x - 1, y + 6, 6, 2, '#6b4426'); px(x, y + 5, '#e05a6a'); px(x + 2, y + 5, '#f4f0e6'); px(x + 3, y + 5, '#e05a6a');
+    windows.push({ x, y, w: 4, h: 5, kind, lit });
+  }
+  function facade(x, y, w, h) {
+    rect(x, y, w, h, '#e3dac8');
+    for (let i = 0; i < w; i += 3) px(x + i, y + h - 4, '#d2c8b4');
+    rect(x, y + h - 3, w, 3, '#9a9080');
+    rect(x, y, w, 1, '#c8bea8');
+  }
+  if (b.type === 'church') {
+    const tw = 26, tx = X + 2;
+    // nave
+    const nx = X + tw + 2, nw = W - tw - 4;
+    roof(nx - 2, Y + 30, nw + 4, 40, '#8a3a2e', '#6a2c24', '#5a221c');
+    facade(nx, Y + 70, nw, H - 70);
+    for (let i = 0; i < 3; i++) {
+      const wx = nx + 8 + i * 20;
+      rect(wx, Y + 74, 6, 12, '#2a3060'); rect(wx + 1, Y + 73, 4, 1, '#2a3060');
+      rect(wx + 2, Y + 74, 1, 12, '#4a5a90'); rect(wx, Y + 79, 6, 1, '#4a5a90');
+      rect(wx - 1, Y + 86, 8, 1, '#9a9080');
+    }
+    // tower
+    rect(tx, Y + 26, tw, H - 26, '#e3dac8');
+    rect(tx, Y + 26, 2, H - 26, '#f2ead8'); rect(tx + tw - 2, Y + 26, 2, H - 26, '#c8bea8');
+    rect(tx, Y + H - 3, tw, 3, '#9a9080');
+    // belfry
+    rect(tx + 4, Y + 30, 6, 9, '#1a1230'); rect(tx + tw - 10, Y + 30, 6, 9, '#1a1230');
+    for (let i = 0; i < 9; i += 2) { rect(tx + 4, Y + 30 + i, 6, 1, '#3a2f6a'); rect(tx + tw - 10, Y + 30 + i, 6, 1, '#3a2f6a'); }
+    // clock
+    const cx = tx + tw / 2, cy = Y + 50;
+    rect(cx - 5, cy - 4, 10, 9, '#f4f0e6'); rect(cx - 4, cy - 5, 8, 11, '#f4f0e6');
+    rect(cx - 6, cy - 3, 1, 7, '#3a2418'); rect(cx + 5, cy - 3, 1, 7, '#3a2418'); rect(cx - 4, cy - 6, 8, 1, '#3a2418'); rect(cx - 4, cy + 6, 8, 1, '#3a2418');
+    rect(cx, cy - 4, 1, 5, '#1a1230'); rect(cx, cy, 3, 1, '#1a1230');
+    // door
+    rect(cx - 4, Y + H - 16, 8, 13, '#6b4426'); rect(cx - 3, Y + H - 17, 6, 1, '#6b4426'); rect(cx, Y + H - 16, 1, 13, '#4a2e1a');
+    rect(cx - 5, Y + H - 18, 10, 1, '#9a9080');
+    // onion dome
+    const ox = tx + tw / 2;
+    const prof = [2, 4, 6, 8, 9, 10, 10, 9, 8, 6, 4, 3, 3, 5, 7, 9, 11, 12, 13, 13];
+    for (let i = 0; i < prof.length; i++) {
+      const hw = prof[i], yy = Y + 6 + i;
+      rect(ox - hw, yy, hw * 2, 1, '#3f8f78');
+      rect(ox - hw, yy, Math.max(1, Math.floor(hw / 2)), 1, '#6fc0a0');
+      rect(ox + hw - Math.max(1, Math.floor(hw / 3)), yy, Math.max(1, Math.floor(hw / 3)), 1, '#2a6050');
+    }
+    rect(ox - 13, Y + 26, 26, 1, '#2a6050');
+    rect(ox, Y, 1, 7, '#ffcf5a'); rect(ox - 2, Y + 2, 5, 1, '#ffcf5a'); px(ox, Y + 6, '#ffcf5a');
+  } else if (b.type === 'barn') {
+    roof(X - 1, Y, W + 2, 30, '#4f4038', '#3c302a', '#2e241f');
+    rect(X, Y + 30, W, H - 30, '#6b4226');
+    for (let i = 2; i < W; i += 4) rect(X + i, Y + 30, 1, H - 30, '#5a361c');
+    const dx = X + W / 2 - 12, dy = Y + 36;
+    rect(dx, dy, 24, H - 36, '#8f5a33'); rect(dx + 11, dy, 2, H - 36, '#5a361c');
+    for (let i = 0; i < 12; i++) { px(dx + i, dy + i * (H - 37) / 12, '#5a361c'); px(dx + 23 - i, dy + i * (H - 37) / 12, '#5a361c'); px(dx + 12 + i, dy + i * (H - 37) / 12, '#5a361c'); px(dx + 11 - i, dy + i * (H - 37) / 12, '#5a361c'); }
+    rect(X + 4, Y + 32, 6, 4, '#2a2050'); windows.push({ x: X + 4, y: Y + 32, w: 6, h: 4, kind: 'barn', lit: false });
+  } else {
+    const inn = b.type === 'inn';
+    const facadeH = inn ? 34 : 28;
+    const roofH = H - facadeH;
+    roof(X - 1, Y, W + 2, roofH, inn ? '#6a5060' : '#8a3a2e', inn ? '#54404c' : '#6a2c24', inn ? '#40303a' : '#5a221c');
+    facade(X, Y + roofH, W, facadeH);
+    // wooden balcony under the eaves
+    rect(X + 2, Y + roofH + 1, W - 4, 5, '#7a4a2a');
+    for (let i = X + 3; i < X + W - 3; i += 2) rect(i, Y + roofH + 2, 1, 3, '#4a2e1a');
+    rect(X + 2, Y + roofH + 1, W - 4, 1, '#a8794a');
+    const doorX = X + Math.floor(W / 2) - 4;
+    rect(doorX, Y + H - 15, 8, 12, '#6b4426'); rect(doorX + 1, Y + H - 16, 6, 1, '#6b4426'); rect(doorX + 4, Y + H - 15, 1, 12, '#4a2e1a'); px(doorX + 6, Y + H - 9, '#ffcf5a');
+    const slots = [];
+    for (let wx = X + 7; wx + 4 < X + W - 4; wx += 13) if (wx + 6 < doorX - 1 || wx > doorX + 10) slots.push(wx);
+    for (const wx of slots) win(wx, Y + roofH + 9, inn, inn ? 'inn' : 'house');
+    if (inn) {
+      // hanging sign
+      const sx = X + W - 14, sy = Y + roofH + 9;
+      rect(sx + 5, sy - 2, 8, 1, '#3a2418');
+      rect(sx + 4, sy, 10, 7, '#8f5a33'); rect(sx + 5, sy + 1, 8, 5, '#ffcf5a');
+      rect(sx + 7, sy + 2, 4, 3, '#c07a30'); rect(sx + 7, sy + 2, 4, 1, '#f4f0e6');
+      // beer table in front
+      rect(X + 8, Y + H + 3, 1, 0, '#000');
+    }
+  }
+}
+
+/* =====================================================================
+   Sound: Web Audio chiptune and effects (started on first input)
+   ===================================================================== */
+const Sound = {
+  ctx: null, master: null, musicBus: null, sfxBus: null, noiseBuf: null,
+  muted: false, mode: null, step: 0, nextTime: 0, timer: null, tracks: {},
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try { this.ctx = new AC(); } catch (e) { return; }
+    const c = this.ctx;
+    this.master = c.createGain(); this.master.connect(c.destination);
+    this.musicBus = c.createGain(); this.musicBus.gain.value = 0.13; this.musicBus.connect(this.master);
+    this.sfxBus = c.createGain(); this.sfxBus.gain.value = 0.32; this.sfxBus.connect(this.master);
+    this.noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+    const d = this.noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    for (const [k, tr] of Object.entries(CONFIG.music)) this.tracks[k] = this.parse(tr);
+    this.applyMute();
+    this.nextTime = c.currentTime + 0.1;
+    this.timer = setInterval(() => this.tick(), 30);
+  },
+  midi(tok) {
+    const m = /^([A-G])(#|b)?(\d)$/.exec(tok);
+    if (!m) return null;
+    const semi = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+    return 12 * (Number(m[3]) + 1) + semi;
+  },
+  parse(tr) {
+    const toks = tr.lead.split(/\s+/).filter(x => x && x !== '|');
+    const lead = toks.map(x => (x === '.' ? 'hold' : x === '-' ? null : this.midi(x)));
+    const bass = tr.bass.split(/\s+/).filter(Boolean).map(x => this.midi(x));
+    return { bpm: tr.bpm, lead, bass, len: lead.length };
+  },
+  hz: m => 440 * Math.pow(2, (m - 69) / 12),
+  applyMute() { if (this.master) this.master.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.03); },
+  setMode(m) { if (this.mode === m) return; this.mode = m; this.step = 0; if (this.ctx) this.nextTime = this.ctx.currentTime + 0.12; },
+  tick() {
+    const c = this.ctx;
+    if (!c || !this.mode || document.hidden || this.muted) { if (c) this.nextTime = c.currentTime + 0.1; return; }
+    const tr = this.tracks[this.mode];
+    if (!tr) return;
+    const dt = 60 / tr.bpm / 2;
+    if (this.nextTime < c.currentTime) this.nextTime = c.currentTime + 0.02;
+    while (this.nextTime < c.currentTime + 0.15) { this.playStep(tr, this.step, this.nextTime, dt); this.nextTime += dt; this.step = (this.step + 1) % tr.len; }
+  },
+  playStep(tr, s, at, dt) {
+    const tok = tr.lead[s];
+    const night = this.mode === 'night';
+    if (typeof tok === 'number') {
+      let n = 1; while (tr.lead[(s + n) % tr.len] === 'hold' && n < 12) n++;
+      this.note(this.hz(tok), at, n * dt * 0.92, night ? 'triangle' : 'square', night ? 0.55 : 0.32, this.musicBus);
+    }
+    const bar = Math.floor(s / 6), beat = s % 6, root = tr.bass[bar % tr.bass.length];
+    if (root == null) return;
+    if (night) {
+      if (beat === 0) this.note(this.hz(root), at, dt * 5.5, 'triangle', 0.7, this.musicBus);
+      if (beat === 3) this.noise(at, 0.03, 0.05, 7000, this.musicBus);
+    } else {
+      if (beat === 0) this.note(this.hz(root), at, dt * 1.6, 'triangle', 0.85, this.musicBus);
+      if (beat === 2 || beat === 4) { this.note(this.hz(root + 19), at, dt * 0.7, 'square', 0.12, this.musicBus); this.note(this.hz(root + 24), at, dt * 0.7, 'square', 0.1, this.musicBus); this.noise(at, 0.025, 0.06, 8000, this.musicBus); }
+    }
+  },
+  note(f, at, dur, type, vol, bus, slideTo) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, at);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, at + dur);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol, at + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + Math.max(0.03, dur));
+    o.connect(g); g.connect(bus || this.sfxBus);
+    o.start(at); o.stop(at + dur + 0.05);
+  },
+  noise(at, dur, vol, freq, bus, type = 'highpass') {
+    const c = this.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = this.noiseBuf; f.type = type; f.frequency.value = freq;
+    g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    src.connect(f); f.connect(g); g.connect(bus || this.sfxBus);
+    src.start(at, Math.random() * 0.5); src.stop(at + dur + 0.02);
+  },
+  sfx(name) {
+    const c = this.ctx;
+    if (!c || this.muted) return;
+    const n = c.currentTime + 0.01;
+    switch (name) {
+      case 'step': this.noise(n, 0.04, 0.05, 1800, null, 'bandpass'); break;
+      case 'spot': this.note(880, n, 0.07, 'square', 0.25); this.note(1320, n + 0.08, 0.1, 'square', 0.25); break;
+      case 'horn':
+        this.note(233, n, 0.32, 'sawtooth', 0.35, null, 247); this.note(311, n + 0.34, 0.5, 'sawtooth', 0.35, null, 300);
+        this.note(116, n, 0.84, 'square', 0.15); break;
+      case 'catch': [72, 76, 79, 84].forEach((m, i) => this.note(this.hz(m), n + i * 0.06, 0.08, 'square', 0.25)); break;
+      case 'wake': this.note(660, n, 0.06, 'triangle', 0.35); this.note(990, n + 0.06, 0.06, 'triangle', 0.3); break;
+      case 'sleep': this.note(330, n, 0.25, 'triangle', 0.2, null, 220); break;
+      case 'creak': this.note(70, n, 0.18, 'square', 0.12, null, 55); this.noise(n, 0.12, 0.05, 400, null, 'lowpass'); break;
+      case 'theft': this.note(440, n, 1.2, 'sawtooth', 0.3, null, 90); this.noise(n + 0.2, 0.6, 0.2, 600, null, 'lowpass'); break;
+      case 'rooster': this.note(700, n, 0.12, 'square', 0.2, null, 1100); this.note(1100, n + 0.14, 0.12, 'square', 0.2, null, 1300); this.note(1300, n + 0.28, 0.45, 'square', 0.2, null, 800); break;
+      case 'buy': this.note(988, n, 0.06, 'square', 0.25); this.note(1319, n + 0.07, 0.16, 'square', 0.25); break;
+      case 'place': this.note(520, n, 0.05, 'square', 0.18); break;
+      case 'unplace': this.note(390, n, 0.05, 'square', 0.18); break;
+      case 'denied': this.note(110, n, 0.18, 'square', 0.22); break;
+      case 'bark': this.note(420, n, 0.06, 'square', 0.25, null, 300); this.note(440, n + 0.12, 0.06, 'square', 0.25, null, 310); break;
+      case 'bell': this.note(523, n, 1.4, 'sine', 0.25); this.note(1046, n, 0.7, 'sine', 0.08); break;
+      case 'start': [67, 71, 74, 79].forEach((m, i) => this.note(this.hz(m), n + i * 0.09, 0.12, 'square', 0.22)); break;
+      case 'win': [67, 71, 74, 79, 83, 86].forEach((m, i) => this.note(this.hz(m), n + i * 0.11, 0.18, 'square', 0.22)); break;
+    }
+  }
+};
+
+/* =====================================================================
+   Path fields: Dijkstra on the tile grid (8 neighbours, no corner cuts)
+   ===================================================================== */
+const NT = MAP_W * MAP_H;
+function dijkstra(sources, cost, out) {
+  out.fill(Infinity);
+  const heap = [];
+  const push = (d, i) => { heap.push([d, i]); let k = heap.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top; };
+  for (const i of sources) { out[i] = 0; push(0, i); }
+  while (heap.length) {
+    const [d, i] = pop();
+    if (d > out[i]) continue;
+    const x = i % MAP_W, y = (i / MAP_W) | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      const nx = x + dx, ny = y + dy;
+      if (isSolidTile(nx, ny)) continue;
+      if (dx && dy && (isSolidTile(x + dx, y) || isSolidTile(x, y + dy))) continue;
+      const j = idx(nx, ny), nd = d + cost[j] * (dx && dy ? 1.414 : 1);
+      if (nd < out[j]) { out[j] = nd; push(nd, j); }
+    }
+  }
+}
+const poleField = new Float64Array(NT), exitField = new Float64Array(NT), unitCost = new Float32Array(NT).fill(1), lightCost = new Float32Array(NT);
+const poleTargets = [], exitTiles = [];
+const postFields = [];
+function buildFields() {
+  for (let x = CONFIG.pole.x1 - 1; x <= CONFIG.pole.x2 + 1; x++) for (const y of [CONFIG.pole.y - 1, CONFIG.pole.y + 1, CONFIG.pole.y]) {
+    if (!isSolidTile(x, y)) poleTargets.push(idx(x, y));
+  }
+  for (const s of Object.values(CONFIG.spawns)) exitTiles.push(idx(s.x, s.y));
+  dijkstra(exitTiles, unitCost, exitField);
+  CONFIG.posts.forEach((p, i) => { postFields[i] = new Float64Array(NT); dijkstra([idx(p.x, p.y)], unitCost, postFields[i]); });
+  dijkstra(poleTargets, unitCost, poleField);
+}
+// Choose the next tile centre downhill on a field. Returns null at the goal.
+function nextStep(field, tx, ty) {
+  const here = field[idx(tx, ty)];
+  let best = here, bx = -1, by = -1;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    if (!dx && !dy) continue;
+    const nx = tx + dx, ny = ty + dy;
+    if (isSolidTile(nx, ny)) continue;
+    if (dx && dy && (isSolidTile(tx + dx, ty) || isSolidTile(tx, ty + dy))) continue;
+    const v = field[idx(nx, ny)];
+    if (v < best - 1e-6) { best = v; bx = nx; by = ny; }
+  }
+  return bx < 0 ? null : { x: bx, y: by };
+}
+
+/* =====================================================================
+   Game state
+   ===================================================================== */
+const G = {
+  phase: 'title', paused: false, run: null, plan: null, N: null,
+  view: { w: WORLD_W, h: WORLD_H, scaleDev: 2, cssScale: 2, camMode: false },
+  cam: { x: 0, y: 0, tx: 0, ty: 0, drag: null },
+  keys: new Set(), pointer: null, clock: 0, msg: '', msgT: 0, lastResult: null, finalInfo: null, titleT: 0
+};
+const UPG = () => (G.run ? G.run.up : { bursch: 0, lampe: 0, kaffee: 0, baumlicht: 0, horn: 0, hund: 0, stiefel: 0 });
+function newRun(seed) {
+  return { seed, night: 1, hearts: CONFIG.hearts, brotzeit: 0, score: 0, up: { bursch: 0, lampe: 0, kaffee: 0, baumlicht: 0, horn: 0, hund: 0, stiefel: 0 }, log: [], posts: null };
+}
+const guardCount = run => Math.min(CONFIG.guards.max, CONFIG.guards.start + run.up.bursch);
+const tileCenter = (tx, ty) => ({ x: tx * TILE + 8, y: ty * TILE + 11 });
+
+function planNight(run) {
+  const n = run.night, cfg = CONFIG.nights[n - 1];
+  const rng = mulberry32(hashStr(run.seed + '#' + n));
+  const wk = Object.keys(CONFIG.weather);
+  const total = wk.reduce((a, k) => a + CONFIG.weather[k].weight, 0);
+  let roll = rng() * total, weather = wk[0];
+  for (const k of wk) { roll -= CONFIG.weather[k].weight; if (roll <= 0) { weather = k; break; } }
+  const groups = [];
+  let left = cfg.raiders;
+  while (left > 0) {
+    const size = Math.min(left, 1 + Math.floor(rng() * cfg.groupMax));
+    const spawn = cfg.spawns[Math.floor(rng() * cfg.spawns.length)];
+    const at = lerp(0.07, 0.8, rng()) * CONFIG.night.seconds;
+    groups.push({ size, spawn, at, speedMul: 0.92 + rng() * 0.16 });
+    left -= size;
+  }
+  groups.sort((a, b) => a.at - b.at);
+  const rivals = [...new Set(groups.map(g => CONFIG.spawns[g.spawn].rival))];
+  const dozeMul = CONFIG.posts.map(() => 0.85 + rng() * 0.3);
+  return { n, weather, groups, rivals, dozeMul };
+}
+
+function lightsNow(N) {
+  // Sources of light. spot = somebody watches there.
+  const out = [], up = UPG(), W = N ? N.W : CONFIG.weather.clear, tt = G.clock;
+  const flick = i => (reduceMotion ? 1 : 1 + 0.045 * Math.sin(tt * 11 + i * 2.3) + 0.02 * Math.sin(tt * 23 + i));
+  const guards = N ? N.guards : [];
+  if (N && N.player && G.phase !== 'place') out.push({ x: N.player.x, y: N.player.y - 6, r: CONFIG.player.lantern * W.light * flick(0), spot: 1, k: 1 });
+  guards.forEach((g, i) => {
+    if (g.alert > 0) {
+      const r = CONFIG.guards.lantern * (1 + up.lampe * CONFIG.upgrade.lampe) * W.light * (g.alert < CONFIG.guards.drowsyAt ? 0.62 : 1) * flick(i + 1);
+      out.push({ x: g.x + 3, y: g.y - 6, r, spot: 1, k: 1, guard: g });
+    } else out.push({ x: g.x + 3, y: g.y - 6, r: 9, spot: 0, k: 0.6 });
+  });
+  if (up.baumlicht) out.push({ x: POLE.cx, y: POLE.y - 8, r: CONFIG.poleLantern * W.light * flick(9), spot: 1.5, k: 1 });
+  if (N && N.innOpen) for (const w of windows) if (w.kind === 'inn') out.push({ x: w.x + 2, y: w.y + 8, r: CONFIG.innWindow, spot: 0, k: 0.75 });
+  if (N && N.dog) out.push({ x: N.dog.x, y: N.dog.y - 3, r: 7, spot: 0, k: 0.4 });
+  return out;
+}
+
+function startNight() {
+  const run = G.run, plan = G.plan, W = CONFIG.weather[plan.weather], cfg = CONFIG.nights[plan.n - 1];
+  const start = tileCenter(15, 11);
+  const N = {
+    t: 0, plan, W, wKey: plan.weather, cfg,
+    guards: run.posts.map(pi => { const p = CONFIG.posts[pi]; const c = tileCenter(p.x, p.y); return { post: pi, x: c.x, y: c.y, alert: 1, state: 'awake', dir: 'down', wakeCd: 0 }; }),
+    raiders: [], queue: [], lift: 0, maxLift: 0, caught: 0, repelled: 0, spotted: 0, scoreStart: run.score, bzStart: run.brotzeit,
+    hornCd: 0, grip: 1, gripOut: false, player: { x: start.x, y: start.y, dir: 'down', moving: false, anim: 0, step: 0 },
+    dog: run.up.hund ? { x: tileCenter(14, 11).x, y: tileCenter(14, 11).y, target: 0, dir: 'right', anim: 0, barkCd: 0 } : null,
+    texts: [], fx: [], rain: [], banner: 3.2, hand: false, wobbleWarned: false, lastHour: CONFIG.night.startHour,
+    fieldT: 0, creakT: 0, dawn: false, shake: 0, innOpen: true, spotMsgT: 0, theft: null, nextId: 1
+  };
+  for (const g of plan.groups) for (let k = 0; k < g.size; k++) N.queue.push({ at: g.at + k * 0.9, spawn: g.spawn, speed: cfg.speed * g.speedMul });
+  N.queue.sort((a, b) => a.at - b.at);
+  G.N = N;
+  updateLightCost(N);
+  G.phase = 'night'; G.paused = false;
+  Sound.setMode('night'); Sound.sfx('start');
+  announce(t('placeTitle', { n: plan.n, date: nightDate(plan.n) }) + '. ' + t('w_' + plan.weather) + '.');
+}
+
+function updateLightCost(N) {
+  lightCost.fill(1);
+  for (const L of lightsNow(N)) {
+    const w = L.spot ? CONFIG.raider.avoidLight * L.spot : 1.5;
+    const r = L.r, x0 = Math.max(0, Math.floor((L.x - r) / TILE)), x1 = Math.min(MAP_W - 1, Math.floor((L.x + r) / TILE));
+    const y0 = Math.max(0, Math.floor((L.y - r) / TILE)), y1 = Math.min(MAP_H - 1, Math.floor((L.y + r) / TILE));
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+      const d = dist(tx * TILE + 8, ty * TILE + 8, L.x, L.y);
+      if (d < r) lightCost[idx(tx, ty)] += w * (1 - d / r);
+    }
+  }
+  dijkstra(poleTargets, lightCost, poleField);
+}
+
+function spawnRaider(N, q) {
+  const s = CONFIG.spawns[q.spawn], c = tileCenter(s.x, s.y);
+  N.raiders.push({
+    id: N.nextId++, x: c.x, y: c.y, spawn: q.spawn, rival: s.rival, speed: q.speed, state: 'sneak', spotted: false,
+    exp: 0, surprise: 0, bang: 0, tgt: null, dir: 'down', anim: Math.random() * 2, glint: 1 + Math.random() * 3, ox: Math.round((Math.random() - 0.5) * 6), oy: Math.round((Math.random() - 0.5) * 4)
+  });
+}
+
+function nearestPostName(x, y) {
+  let best = 0, bd = Infinity;
+  CONFIG.posts.forEach((p, i) => { const d = dist(x, y, p.x * TILE + 8, p.y * TILE + 8); if (d < bd) { bd = d; best = i; } });
+  return CONFIG.posts[best].name[lang];
+}
+function addText(N, x, y, text, color, life = 1.2, sc = 1) { N.texts.push({ x, y, text, color, t: 0, life, sc }); }
+
+function moveWalker(e, dx, dy) {
+  let moved = false;
+  if (dx && !blockedAt(e.x + dx, e.y)) { e.x += dx; moved = true; }
+  if (dy && !blockedAt(e.x, e.y + dy)) { e.y += dy; moved = true; }
+  return moved;
+}
+function faceDir(dx, dy) { return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
+function followField(e, field, speed, dt) {
+  const tx = clamp(Math.floor(e.x / TILE), 0, MAP_W - 1), ty = clamp(Math.floor(e.y / TILE), 0, MAP_H - 1);
+  if (!e.tgt || (Math.abs(e.x - e.tgt.x) < 1.5 && Math.abs(e.y - e.tgt.y) < 1.5)) {
+    const n = nextStep(field, tx, ty);
+    if (!n) { e.tgt = null; return true; }
+    const c = tileCenter(n.x, n.y);
+    e.tgt = { x: c.x + (e.ox || 0), y: c.y + (e.oy || 0) };
+  }
+  const dx = e.tgt.x - e.x, dy = e.tgt.y - e.y, d = Math.hypot(dx, dy);
+  const step = Math.min(d, speed * dt);
+  if (d > 0.001) {
+    const mx = dx / d * step, my = dy / d * step;
+    if (!moveWalker(e, mx, my)) { e.x += mx; e.y += my; }
+    e.dir = faceDir(dx, dy);
+  }
+  return false;
+}
+
+function hornBlow() {
+  const N = G.N;
+  if (G.phase !== 'night' || G.paused || !N || N.hornCd > 0) { if (N && N.hornCd > 0) Sound.sfx('denied'); return; }
+  N.hornCd = CONFIG.horn.cooldown * (1 - G.run.up.horn * CONFIG.upgrade.horn);
+  let count = 0;
+  for (const r of N.raiders) if (r.spotted && (r.state === 'sneak' || r.state === 'lift')) { r.state = 'flee'; r.tgt = null; count++; addText(N, r.x, r.y - 18, '+' + CONFIG.scoring.repelled, '#ffcf5a'); }
+  N.repelled += count;
+  G.run.score += count * CONFIG.scoring.repelled;
+  G.run.brotzeit += count * CONFIG.brotzeit.repelled;
+  for (const g of N.guards) g.alert = 1;
+  N.fx.push({ kind: 'ring', x: N.player.x, y: N.player.y - 6, t: 0, life: 0.9 });
+  addText(N, N.player.x, N.player.y - 24, t('c_horn'), '#ff8a2a', 1.1);
+  if (!reduceMotion) N.shake = 0.25;
+  Sound.sfx('horn');
+  announce(count ? t('ev_horn', { n: count }) : t('ev_hornNone'));
+  updateLightCost(N);
+}
+
+function catchRaider(N, r, byGuard) {
+  r.state = 'home'; r.tgt = null; r.spotted = true;
+  N.caught++;
+  G.run.score += CONFIG.scoring.caught;
+  G.run.brotzeit += CONFIG.brotzeit.caught;
+  addText(N, r.x, r.y - 18, t('c_caught'), '#7fd16a', 1.3);
+  addText(N, r.x, r.y - 26, '+' + CONFIG.scoring.caught, '#ffcf5a', 1.3);
+  N.fx.push({ kind: 'stars', x: r.x, y: r.y - 14, t: 0, life: 1.2 });
+  Sound.sfx('catch');
+  announce(t('ev_catch', { v: CONFIG.rivals[r.rival].name }));
+}
+
+function spot(N, r, byDog) {
+  r.spotted = true; r.surprise = CONFIG.raider.surprise; r.bang = 1.4; N.spotted++;
+  addText(N, r.x, r.y - 20, '!', '#ff6b5a', 1.0, 2);
+  Sound.sfx(byDog ? 'bark' : 'spot');
+  if (byDog) addText(N, N.dog.x, N.dog.y - 14, t('c_bark'), '#e8e0d0', 1.0);
+  if (N.spotMsgT <= 0) { announce(t('ev_spot', { post: nearestPostName(r.x, r.y) })); N.spotMsgT = 2.5; }
+}
+
+function updateNight(dt) {
+  const N = G.N, run = G.run, P = N.player, up = run.up;
+  N.t += dt;
+  const sec = CONFIG.night.seconds, frac = N.t / sec;
+  N.banner = Math.max(0, N.banner - dt);
+  N.hornCd = Math.max(0, N.hornCd - dt);
+  N.spotMsgT -= dt;
+  N.shake = Math.max(0, N.shake - dt);
+  const clk = nightClock(frac);
+  if (clk.h !== N.lastHour && clk.m < 5 && N.t > 2) { N.lastHour = clk.h; Sound.sfx('bell'); }
+  N.innOpen = clk.h >= CONFIG.night.startHour || clk.h < CONFIG.night.innClosesHour;
+
+  // spawn queue
+  if (!N.dawn) while (N.queue.length && N.queue[0].at <= N.t) spawnRaider(N, N.queue.shift());
+  if (!N.dawn && N.t >= sec - CONFIG.night.dawnSeconds) {
+    N.dawn = true; N.queue.length = 0;
+    for (const r of N.raiders) if (r.state === 'sneak' || r.state === 'lift') { r.state = 'flee'; r.tgt = null; }
+    announce(t('ev_dawn'));
+  }
+
+  // player
+  let mx = 0, my = 0;
+  const K = G.keys;
+  if (K.has('ArrowLeft') || K.has('a')) mx -= 1;
+  if (K.has('ArrowRight') || K.has('d')) mx += 1;
+  if (K.has('ArrowUp') || K.has('w')) my -= 1;
+  if (K.has('ArrowDown') || K.has('s')) my += 1;
+  if (!mx && !my && G.pointer && G.pointer.down) {
+    const dx = G.pointer.wx - P.x, dy = G.pointer.wy - P.y;
+    if (Math.hypot(dx, dy) > 3) { mx = dx; my = dy; }
+  }
+  const speed = CONFIG.player.speed * (1 + up.stiefel * CONFIG.upgrade.stiefel);
+  P.moving = false;
+  if (mx || my) {
+    const d = Math.hypot(mx, my);
+    const sx = mx / d * speed * dt, sy = my / d * speed * dt;
+    P.moving = moveWalker(P, sx, sy);
+    P.dir = faceDir(mx, my);
+    if (P.moving) { P.anim += dt * 7; P.step -= dt; if (P.step <= 0) { P.step = 0.3; Sound.sfx('step'); } }
+  }
+  // hand on the pole
+  const poleGuard = N.guards.find(g => g.post === 0 && g.alert > 0);
+  if (N.gripOut && N.grip >= CONFIG.player.gripBack) N.gripOut = false;
+  const playerHand = distToPole(P.x, P.y - 4) <= CONFIG.player.handRadius && !N.gripOut;
+  const hand = playerHand || !!poleGuard;
+  const lifters = N.raiders.filter(r => r.state === 'lift');
+  if (hand && !N.hand && lifters.length) { addText(N, POLE.cx, POLE.y - 16, t('c_hand'), '#7fd16a', 1.3); announce(t('ev_hand')); }
+  N.hand = hand; N.playerHand = playerHand;
+  // the thieves pull: every hand on the pole tires
+  if (lifters.length && hand) {
+    const share = playerHand && poleGuard ? 0.5 : 1;
+    if (playerHand) N.grip -= CONFIG.player.gripDrain * lifters.length * share * dt;
+    if (poleGuard) poleGuard.alert = Math.max(0, poleGuard.alert - CONFIG.guards.pullDrain * lifters.length * share * dt);
+    if (N.grip <= 0) { N.grip = 0; N.gripOut = true; addText(N, P.x, P.y - 22, t('c_slip'), '#ff6b5a', 1.3); announce(t('ev_slip')); Sound.sfx('denied'); }
+  } else N.grip = Math.min(1, N.grip + CONFIG.player.gripRegen * dt);
+
+  // guards
+  for (const g of N.guards) {
+    const before = g.alert;
+    const doze = N.cfg.doze * (g.post === 0 ? CONFIG.guards.poleDozeFactor : 1) * (1 - up.kaffee * CONFIG.upgrade.kaffee) * (N.plan.dozeMul[g.post] || 1);
+    g.alert = Math.max(0, g.alert - doze * dt);
+    g.wakeCd = Math.max(0, (g.wakeCd || 0) - dt);
+    const near = dist(P.x, P.y, g.x, g.y) <= CONFIG.player.wakeRadius || (N.dog && dist(N.dog.x, N.dog.y, g.x, g.y) <= 18);
+    if (near && g.alert < CONFIG.guards.wakeBelow && g.wakeCd <= 0) {
+      g.wakeCd = CONFIG.guards.wakeCooldown;
+      if (g.alert < CONFIG.guards.drowsyAt) { Sound.sfx('wake'); addText(N, g.x, g.y - 20, '!', '#ffcf5a', 0.8); }
+      if (g.alert <= 0) announce(t('ev_wake', { post: CONFIG.posts[g.post].name[lang] }));
+      g.alert = 1;
+    }
+    if (before > 0 && g.alert <= 0) { Sound.sfx('sleep'); announce(t('ev_sleep', { post: CONFIG.posts[g.post].name[lang] })); }
+    g.state = g.alert <= 0 ? 'asleep' : g.alert < CONFIG.guards.drowsyAt ? 'drowsy' : 'awake';
+  }
+
+  // dog walks the posts
+  if (N.dog) {
+    const D = N.dog;
+    D.barkCd -= dt;
+    const posts = N.guards.length ? N.guards.map(g => g.post) : [0];
+    const pi = posts[D.target % posts.length];
+    const pc = tileCenter(CONFIG.posts[pi].x, CONFIG.posts[pi].y);
+    if (dist(D.x, D.y, pc.x, pc.y) < 6) { D.target++; D.tgt = null; }
+    else { const ox = D.x; followField(D, postFields[pi], CONFIG.dog.speed, dt); D.dir = D.x >= ox ? 'right' : 'left'; D.anim += dt * 8; }
+  }
+
+  // light field refresh
+  N.fieldT -= dt;
+  if (N.fieldT <= 0) { N.fieldT = 0.35; updateLightCost(N); }
+  const lights = lightsNow(N);
+
+  // raiders
+  const R = CONFIG.raider;
+  for (const r of N.raiders) {
+    r.bang = Math.max(0, r.bang - dt);
+    r.glint -= dt; if (r.glint < -0.15) r.glint = 2.5 + Math.random() * 3;
+    if (r.state === 'sneak' || r.state === 'lift') {
+      // exposure from watchers' light and the dog's nose
+      let e = 0;
+      for (const L of lights) if (L.spot) { const d = dist(r.x, r.y - 5, L.x, L.y); if (d < L.r) e += (1 - d / L.r) * L.spot + 0.35; }
+      let dogged = false;
+      if (N.dog && dist(r.x, r.y, N.dog.x, N.dog.y) < CONFIG.dog.nose) { e += 1.4; dogged = true; }
+      if (!r.spotted) {
+        if (e > 0) r.exp += e * R.spotRate * dt; else r.exp = Math.max(0, r.exp - R.spotDecay * dt);
+        if (r.exp >= 1) spot(N, r, dogged);
+      }
+      // catch on contact (player) or by an awake guard
+      if (dist(r.x, r.y, P.x, P.y) <= CONFIG.player.catchRadius) { catchRaider(N, r); continue; }
+      const gNear = N.guards.find(g => g.alert > 0 && dist(r.x, r.y, g.x, g.y) <= 9);
+      if (gNear) { catchRaider(N, r, true); continue; }
+      if (r.surprise > 0) { r.surprise -= dt; continue; }
+      const sp = r.speed * (r.spotted ? R.dashFactor : 1);
+      const pd = dist(r.x, r.y, P.x, P.y);
+      if (r.spotted && pd < R.shyRadius) {
+        // dodge away from the player
+        const ax = (r.x - P.x) / (pd || 1), ay = (r.y - P.y) / (pd || 1);
+        if (!moveWalker(r, ax * sp * dt, ay * sp * dt)) moveWalker(r, -ay * sp * dt, ax * sp * dt);
+        r.dir = faceDir(ax, ay); r.anim += dt * 8; r.tgt = null;
+        if (r.state === 'lift') r.state = 'sneak';
+        continue;
+      }
+      if (r.state === 'sneak') {
+        const arrived = followField(r, poleField, sp, dt);
+        r.anim += dt * 6;
+        const ti = idx(clamp(Math.floor(r.x / TILE), 0, MAP_W - 1), clamp(Math.floor(r.y / TILE), 0, MAP_H - 1));
+        if (arrived || (poleField[ti] === 0 && !r.tgt)) { r.state = 'lift'; r.dir = r.y < POLE.y ? 'down' : 'up'; }
+      }
+    } else {
+      // flee / home: back to the nearest edge
+      const done = followField(r, exitField, r.speed * R.fleeFactor, dt);
+      r.anim += dt * 9;
+      if (done) r.gone = true;
+    }
+  }
+  N.raiders = N.raiders.filter(r => !r.gone);
+
+  // lift progress
+  const nl = N.raiders.filter(r => r.state === 'lift').length;
+  if (N.hand) N.lift = Math.max(0, N.lift - R.liftDecayHand * dt);
+  else if (nl) N.lift += R.liftRate * (nl + R.groupBonus * (nl - 1)) * dt;
+  else N.lift = Math.max(0, N.lift - R.liftDecayIdle * dt);
+  N.maxLift = Math.max(N.maxLift, N.lift);
+  if (nl && !N.hand) { N.creakT -= dt; if (N.creakT <= 0) { N.creakT = 0.75; Sound.sfx('creak'); } }
+  if (N.lift > 0.03 && !N.wobbleWarned) { N.wobbleWarned = true; announce(t('ev_wobble')); }
+  if (N.lift <= 0) N.wobbleWarned = false;
+
+  // effects
+  for (const x of N.texts) { x.t += dt; x.y -= dt * 10; }
+  N.texts = N.texts.filter(x => x.t < x.life);
+  for (const f of N.fx) f.t += dt;
+  N.fx = N.fx.filter(f => f.t < f.life);
+
+  if (N.lift >= 1) { beginTheft(); return; }
+  if (N.t >= sec) nightWon();
+}
+
+/* ---------- theft cutscene ---------- */
+const ROUTES = {
+  n: [[16.5, 10], [16.5, 9], [16.5, -1]], s: [[16.5, 10], [16.5, 11], [16.5, 22]],
+  e: [[33, 10]], w: [[-2, 10]],
+  ne: [[31, 10], [33, 5]], sw: [[16.5, 11], [16.5, 19], [-2, 19]]
+};
+function beginTheft() {
+  const N = G.N;
+  const lifters = N.raiders.filter(r => r.state === 'lift');
+  const lead = lifters[0] || N.raiders[0];
+  const spawn = lead ? lead.spawn : 'e';
+  const rival = CONFIG.spawns[spawn].rival;
+  N.theft = { t: 0, spawn, rival, x: POLE.cx, y: POLE.y, route: ROUTES[spawn].map(([x, y]) => ({ x: x * TILE, y: y * TILE + 9 })), wp: 0, lift: 0 };
+  N.raiders = N.raiders.filter(r => r.state !== 'lift');
+  G.phase = 'theft';
+  Sound.setMode(null); Sound.sfx('theft');
+  if (!reduceMotion) N.shake = 0.5;
+  announce(t('theftTitle'));
+}
+function updateTheft(dt) {
+  const N = G.N, T = N.theft;
+  T.t += dt;
+  T.lift = Math.min(1, T.t / 0.8);
+  if (T.t > 0.9 && T.wp < T.route.length) {
+    const w = T.route[T.wp], dx = w.x - T.x, dy = w.y - T.y, d = Math.hypot(dx, dy), sp = 70 * dt;
+    if (d <= sp) { T.x = w.x; T.y = w.y; T.wp++; } else { T.x += dx / d * sp; T.y += dy / d * sp; }
+  }
+  for (const x of N.texts) { x.t += dt; x.y -= dt * 10; }
+  N.texts = N.texts.filter(x => x.t < x.life);
+  for (const f of N.fx) f.t += dt;
+  N.fx = N.fx.filter(f => f.t < f.life);
+  N.shake = Math.max(0, N.shake - dt);
+  if (T.t > (reduceMotion ? 1.5 : 5.2)) theftResult();
+}
+
+/* ---------- night results ---------- */
+function logNight(N, stolen, pts, bz) {
+  G.run.log.push({ n: N.plan.n, weather: N.wKey, caught: N.caught, repelled: N.repelled, stolen, score: pts, bz });
+}
+function nightWon() {
+  const N = G.N, run = G.run, n = N.plan.n;
+  const clean = N.maxLift < 0.005;
+  const bonus = CONFIG.scoring.night * n + (clean ? CONFIG.scoring.clean : 0);
+  const bzBonus = CONFIG.brotzeit.nightBase + n + (clean ? CONFIG.brotzeit.clean : 0);
+  run.score += bonus; run.brotzeit += bzBonus;
+  const pts = run.score - N.scoreStart, bz = run.brotzeit - N.bzStart;
+  logNight(N, false, pts, bz);
+  G.lastResult = { kind: 'won', n, caught: N.caught, repelled: N.repelled, clean, pts, bz, bonus };
+  Sound.sfx('rooster');
+  advanceAfterNight();
+}
+function theftResult() {
+  const N = G.N, run = G.run, n = N.plan.n;
+  run.hearts = Math.max(0, run.hearts - 1);
+  const ransom = Math.ceil(run.brotzeit * CONFIG.ransomShare);
+  run.brotzeit -= ransom;
+  const pts = run.score - N.scoreStart, bz = run.brotzeit - N.bzStart;
+  logNight(N, true, pts, bz);
+  G.lastResult = { kind: 'stolen', n, caught: N.caught, repelled: N.repelled, pts, bz, ransom, rival: N.theft.rival };
+  advanceAfterNight();
+}
+function advanceAfterNight() {
+  const run = G.run;
+  const n = G.lastResult.n;
+  if (run.hearts <= 0 || n >= CONFIG.nights.length) { finishRun(run.hearts > 0); return; }
+  run.night = n + 1;
+  saveRun();
+  G.phase = 'result';
+  Sound.setMode('title');
+  showScreen('result');
+}
+function finishRun(won) {
+  const run = G.run;
+  const held = run.log.filter(l => !l.stolen).length;
+  const heartBonus = won ? run.hearts * CONFIG.scoring.heart : 0;
+  run.score += heartBonus;
+  const best = store.data.best;
+  const isBest = !best || run.score > best.score;
+  if (isBest) store.data.best = { score: run.score, seed: run.seed, nights: held, date: new Date().toISOString().slice(0, 10) };
+  store.data.run = null;
+  store.save();
+  G.finalInfo = { won, held, heartBonus, isBest, score: run.score, seed: run.seed, lastN: G.lastResult ? G.lastResult.n : run.night };
+  G.phase = 'over';
+  Sound.setMode('title');
+  if (won) Sound.sfx('win');
+  showScreen('over');
+  buildPrint();
+}
+function saveRun() {
+  const r = G.run;
+  store.data.run = r ? JSON.parse(JSON.stringify(r)) : null;
+  store.save();
+  buildPrint();
+}
+
+/* ---------- placement ---------- */
+function enterPlacement() {
+  const run = G.run;
+  G.plan = planNight(run);
+  const count = guardCount(run);
+  let posts = (run.posts || CONFIG.defaultPosts.slice(0, CONFIG.guards.start)).filter(p => p >= 0 && p < CONFIG.posts.length);
+  posts = [...new Set(posts)];
+  for (const p of CONFIG.defaultPosts) { if (posts.length >= count) break; if (!posts.includes(p)) posts.push(p); }
+  run.posts = posts.slice(0, count);
+  // preview state so lights and guards show while placing
+  G.N = { t: 0, W: CONFIG.weather[G.plan.weather], wKey: G.plan.weather, guards: [], raiders: [], texts: [], fx: [], rain: [], player: null, dog: null, plan: G.plan, innOpen: true };
+  syncPreviewGuards();
+  G.phase = 'place'; G.paused = false;
+  const c = POLE.cx;
+  G.cam.x = c - G.view.w / 2; G.cam.y = POLE.y - G.view.h / 2;
+  Sound.setMode('title');
+  hideScreen();
+  renderPanels();
+  announce(t('placeTitle', { n: G.plan.n, date: nightDate(G.plan.n) }) + '. ' + t('placeCount', { k: run.posts.length, max: count }));
+}
+function syncPreviewGuards() {
+  G.N.guards = G.run.posts.map(pi => { const p = CONFIG.posts[pi]; const c = tileCenter(p.x, p.y); return { post: pi, x: c.x, y: c.y, alert: 1, state: 'awake', dir: 'down' }; });
+}
+function togglePost(i) {
+  if (G.phase !== 'place' || i < 0 || i >= CONFIG.posts.length) return;
+  const run = G.run, count = guardCount(run), k = run.posts.indexOf(i);
+  if (k >= 0) { run.posts.splice(k, 1); Sound.sfx('unplace'); G.msg = ''; }
+  else if (run.posts.length < count) { run.posts.push(i); Sound.sfx('place'); G.msg = ''; }
+  else { Sound.sfx('denied'); G.msg = t('placeFull'); G.msgT = 3; }
+  syncPreviewGuards();
+  updatePlacePanel();
+  announce(G.msg || (CONFIG.posts[i].name[lang] + ': ' + t('placeCount', { k: run.posts.length, max: count })));
+}
+
+/* =====================================================================
+   Rendering: low-res buffer, integer scaled, dithered lantern light
+   ===================================================================== */
+const cv = $('#cv');
+const ctx = cv.getContext('2d', { alpha: false });
+const lightCv = mkCanvas(2, 2), lctx = lightCv.getContext('2d');
+let lightImg = null, lightBuf = null;
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
+let fogPattern = null;
+
+function layout() {
+  const stage = $('#stage'), wide = window.innerWidth >= 900;
+  const dpr = Math.max(1, Math.min(4, window.devicePixelRatio || 1));
+  let W, H;
+  if (wide) { W = stage.clientWidth - 2 * 180 - 24 - 24; H = stage.clientHeight - 24; }
+  else { const cw = $('#cwrap'); W = cw.clientWidth; H = cw.clientHeight; }
+  W = Math.max(120, W); H = Math.max(120, H);
+  const v = G.view;
+  let sd = Math.floor(Math.min(W * dpr / WORLD_W, H * dpr / WORLD_H));
+  if (sd / dpr >= 1.75) { v.camMode = false; v.w = WORLD_W; v.h = WORLD_H; }
+  else {
+    sd = Math.max(1, Math.ceil(2 * dpr));
+    v.camMode = true;
+    v.w = Math.min(WORLD_W, Math.floor(W * dpr / sd)); v.h = Math.min(WORLD_H, Math.floor(H * dpr / sd));
+    v.w -= v.w % 2; v.h -= v.h % 2;
+  }
+  v.scaleDev = sd; v.cssScale = sd / dpr;
+  if (cv.width !== v.w || cv.height !== v.h) { cv.width = v.w; cv.height = v.h; }
+  const cssW = v.w * v.cssScale, cssH = v.h * v.cssScale;
+  cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px';
+  stage.style.gridTemplateColumns = wide ? `minmax(180px,1fr) ${Math.ceil(cssW)}px minmax(180px,1fr)` : '';
+  clampCam();
+}
+function clampCam() {
+  const v = G.view, c = G.cam;
+  if (!v.camMode) { c.x = 0; c.y = 0; return; }
+  c.x = clamp(c.x, 0, WORLD_W - v.w); c.y = clamp(c.y, 0, WORLD_H - v.h);
+}
+function updateCamera(dt) {
+  const v = G.view, c = G.cam, N = G.N;
+  if (!v.camMode) { c.x = 0; c.y = 0; return; }
+  if (G.phase === 'place') { clampCam(); return; }
+  let fx = POLE.cx, fy = POLE.y - 20;
+  if (G.phase === 'night' && N && N.player) { fx = N.player.x; fy = N.player.y - 8; }
+  else if (G.phase === 'theft' && N && N.theft) { fx = N.theft.x; fy = N.theft.y; }
+  const tx = fx - v.w / 2, ty = fy - v.h / 2;
+  const k = reduceMotion ? 1 : Math.min(1, dt * 6);
+  c.x = lerp(c.x, tx, k); c.y = lerp(c.y, ty, k);
+  clampCam();
+}
+
+function darknessNow() {
+  const N = G.N, base = N && N.W ? N.W.dark : 0.82;
+  switch (G.phase) {
+    case 'title': return 0.8;
+    case 'place': return base * 0.8;
+    case 'night': {
+      const sec = CONFIG.night.seconds, d = CONFIG.night.dawnSeconds;
+      return lerp(base, 0.3, clamp((N.t - (sec - d)) / d, 0, 1));
+    }
+    case 'theft': return base;
+    case 'result': return G.lastResult && G.lastResult.kind === 'won' ? 0.28 : 0.7;
+    case 'shop': return 0.06;
+    case 'over': return G.finalInfo && G.finalInfo.won ? 0.08 : 0.72;
+  }
+  return 0.8;
+}
+
+function drawLighting(cx, cy, dark, tint, lights) {
+  const v = G.view, lw = v.w >> 1, lh = v.h >> 1;
+  if (!lightImg || lightImg.width !== lw || lightImg.height !== lh) {
+    lightCv.width = lw; lightCv.height = lh;
+    lightImg = lctx.createImageData(lw, lh); lightBuf = new Float32Array(lw * lh);
+  }
+  lightBuf.fill(0);
+  for (const L of lights) {
+    const lx = (L.x - cx) / 2, ly = (L.y - cy) / 2, r = L.r / 2, k = L.k || 1;
+    const x0 = Math.max(0, Math.floor(lx - r)), x1 = Math.min(lw - 1, Math.ceil(lx + r));
+    const y0 = Math.max(0, Math.floor(ly - r)), y1 = Math.min(lh - 1, Math.ceil(ly + r));
+    const r2 = r * r;
+    for (let y = y0; y <= y1; y++) {
+      const dy = y + 0.5 - ly, row = y * lw;
+      for (let x = x0; x <= x1; x++) {
+        const dx = x + 0.5 - lx, d2 = dx * dx + dy * dy;
+        if (d2 < r2) { const val = (1 - Math.sqrt(d2) / r) * 1.35 * k; if (val > lightBuf[row + x]) lightBuf[row + x] = val; }
+      }
+    }
+  }
+  const d = lightImg.data;
+  const [tr, tg, tb] = tint;
+  for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) {
+    const i = y * lw + x, val = Math.min(1, lightBuf[i]);
+    const q = Math.min(1, Math.floor(val * 3 + BAYER[((y & 3) << 2) | (x & 3)]) / 3);
+    let a = dark * (1 - q);
+    const warm = q > 0 && q < 1 ? 0.5 * q : 0;
+    if (warm) a = Math.max(a, 0.1);
+    const j = i * 4;
+    d[j] = tr + (255 - tr) * warm; d[j + 1] = tg + (170 - tg) * warm; d[j + 2] = tb + (70 - tb) * warm; d[j + 3] = a * 255;
+  }
+  lctx.putImageData(lightImg, 0, 0);
+  ctx.drawImage(lightCv, 0, 0, lw, lh, 0, 0, lw * 2, lh * 2);
+}
+
+function pixelCircle(x, y, r, col) {
+  ctx.fillStyle = col;
+  const n = Math.max(12, Math.floor(r * 4));
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r), 1, 1); }
+}
+function shadowAt(x, y, w = 8) { ctx.fillStyle = 'rgba(12,8,32,.45)'; ctx.fillRect(Math.round(x - w / 2), Math.round(y - 1), w, 2); }
+
+function drawPersonAt(set, x, y, dir, frame, sleeping) {
+  const spr = sleeping ? set.sleep : (set[dir] || set.down)[frame % 2];
+  shadowAt(x, y + 1);
+  ctx.drawImage(spr, Math.round(x - 5), Math.round(y - 13 + (sleeping ? 1 : 0)));
+}
+function lanternPos(x, y, dir) { return { x: Math.round(dir === 'left' ? x - 7 : x + 4), y: Math.round(y - 7) }; }
+function drawLantern(x, y, state) {
+  ctx.fillStyle = '#2a1a10'; ctx.fillRect(x, y, 3, 4); ctx.fillRect(x + 1, y - 1, 1, 1);
+  ctx.fillStyle = state === 'asleep' ? '#6a4020' : state === 'drowsy' ? '#ff8a2a' : '#ffcf5a';
+  ctx.fillRect(x + 1, y + 1, 1, 2);
+}
+
+function drawLyingPole(x1, x2, y, raise, wob) {
+  const top = Math.round(y - 4 - raise + wob);
+  if (raise < 0.5) {
+    for (const tx of [x1 + 26, x2 - 26]) {
+      ctx.fillStyle = '#5a361c';
+      for (let i = 0; i < 7; i++) { ctx.fillRect(tx - 4 + i, top + 3 + i, 1, 1); ctx.fillRect(tx + 4 - i, top + 3 + i, 1, 1); }
+      ctx.fillStyle = '#8f5a33'; ctx.fillRect(tx - 5, top + 2, 11, 2);
+    }
+    shadowAt((x1 + x2) / 2, y + 6, x2 - x1 - 6);
+  }
+  const blue = ['#5a90e8', '#2f6fd0', '#2f6fd0', '#2a62b8', '#1f4f9a'], white = ['#ffffff', '#f4f4f8', '#ecebf2', '#dcdbe6', '#b8b8c8'];
+  for (let x = x1; x <= x2; x++) for (let i = 0; i < 5; i++) {
+    const s = Math.floor((x - x1 + i * 1.3) / 4) % 2;
+    ctx.fillStyle = (s ? blue : white)[i];
+    ctx.fillRect(x, top + i, 1, 1);
+  }
+  // butt end (cut face) and crown with wreath
+  ctx.fillStyle = '#c99a62'; ctx.fillRect(x1 - 2, top, 2, 5); ctx.fillStyle = '#7a5230'; ctx.fillRect(x1 - 2, top + 2, 1, 1);
+  ctx.fillStyle = '#2d6a3a';
+  for (let i = 0; i < 12; i++) { const hw = Math.round(4 - Math.abs(i - 4) * 0.6); if (hw > 0) ctx.fillRect(x2 + 1 + i, top + 2 - hw, 1, hw * 2 + 1); }
+  ctx.fillStyle = '#3f8a4a'; for (let i = 0; i < 10; i += 2) ctx.fillRect(x2 + 2 + i, top, 1, 1);
+  const wx = x2 - 14;
+  ctx.fillStyle = '#2d6a3a'; ctx.fillRect(wx - 1, top - 4, 4, 13); ctx.fillStyle = '#4f9a50'; ctx.fillRect(wx, top - 3, 2, 11);
+  ctx.fillStyle = '#f4f4f8'; ctx.fillRect(wx - 3, top + 7, 1, 5); ctx.fillStyle = '#2f6fd0'; ctx.fillRect(wx + 4, top + 7, 1, 5);
+}
+function drawUprightPole(bx, by, h) {
+  const blue = ['#5a90e8', '#2f6fd0', '#2a62b8', '#1f4f9a'], white = ['#ffffff', '#f4f4f8', '#dcdbe6', '#b8b8c8'];
+  shadowAt(bx, by + 1, 10);
+  ctx.fillStyle = '#7f7690'; ctx.fillRect(bx - 5, by - 3, 10, 4);
+  for (let y = 0; y < h; y++) for (let i = 0; i < 4; i++) {
+    const s = Math.floor((y + i * 1.5) / 4) % 2;
+    ctx.fillStyle = (s ? blue : white)[i];
+    ctx.fillRect(bx - 2 + i, by - 3 - y, 1, 1);
+  }
+  const signs = ['pretzel', 'barrel', 'anvil', 'house', 'heart', 'boot'];
+  for (let k = 0; k < 3; k++) {
+    const yy = by - 30 - k * 24;
+    ctx.fillStyle = '#3a2a20'; ctx.fillRect(bx - 15, yy, 30, 1);
+    ctx.drawImage(SPR.mini[signs[k * 2]], bx - 17, yy + 1);
+    ctx.drawImage(SPR.mini[signs[k * 2 + 1]], bx + 10, yy + 1);
+  }
+  const ty = by - 3 - h;
+  ctx.fillStyle = '#2d6a3a'; ctx.fillRect(bx - 7, ty + 14, 14, 3); ctx.fillStyle = '#4f9a50'; ctx.fillRect(bx - 6, ty + 14, 12, 1);
+  ctx.fillStyle = '#f4f4f8'; ctx.fillRect(bx - 7, ty + 17, 1, 8); ctx.fillStyle = '#2f6fd0'; ctx.fillRect(bx + 6, ty + 17, 1, 8);
+  for (let i = 0; i < 12; i++) { const hw = Math.round(i / 3) + 1; ctx.fillStyle = i % 3 ? '#2d6a3a' : '#3f8a4a'; ctx.fillRect(bx - hw, ty + i, hw * 2, 1); }
+}
+
+function render(dt) {
+  const v = G.view, N = G.N, ph = G.phase;
+  ctx.imageSmoothingEnabled = false;
+  const cx = Math.round(G.cam.x / 2) * 2, cy = Math.round(G.cam.y / 2) * 2;
+  let sx = 0, sy = 0;
+  if (N && N.shake > 0 && !reduceMotion) { sx = Math.round((Math.random() - 0.5) * 4); sy = Math.round((Math.random() - 0.5) * 3); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#0c0820'; ctx.fillRect(0, 0, v.w, v.h);
+  ctx.setTransform(1, 0, 0, 1, -cx + sx, -cy + sy);
+  ctx.drawImage(worldCv, 0, 0);
+  const tt = G.clock;
+  // water sparkle
+  ctx.fillStyle = '#6a98e0';
+  const ph3 = Math.floor(tt * 3);
+  for (let i = 0; i < waterPix.length; i++) if ((i * 7 + ph3) % 9 === 0) ctx.fillRect(waterPix[i][0], waterPix[i][1], 1, 1);
+
+  // y-sorted actors
+  const list = [];
+  const guards = N ? N.guards : [];
+  for (const g of guards) list.push({ y: g.y, f: () => {
+    drawPersonAt(SPR.guard, g.x, g.y, 'down', 0, g.state === 'asleep');
+    drawLantern(g.x + 4, g.y - 7 + (g.state === 'asleep' ? 3 : 0), g.state);
+  } });
+  if (N) for (const r of N.raiders) list.push({ y: r.y, f: () => {
+    const lit = r.state === 'home';
+    const set = (lit ? SPR.raiderLit : SPR.raider)[r.rival];
+    const moving = r.state !== 'lift' && r.surprise <= 0;
+    let dy = 0;
+    if (r.state === 'lift') dy = Math.floor(tt * 8 + r.id) % 2;
+    drawPersonAt(set, r.x, r.y + dy, r.dir, moving ? Math.floor(r.anim) : 0);
+  } });
+  if (N && N.player && (ph === 'night' || ph === 'theft' || ph === 'result')) {
+    const P = N.player;
+    list.push({ y: P.y, f: () => {
+      drawPersonAt(SPR.player, P.x, P.y, P.dir, P.moving ? Math.floor(P.anim) : 0);
+      const lp = lanternPos(P.x, P.y, P.dir); drawLantern(lp.x, lp.y, 'awake');
+    } });
+  }
+  if (N && N.dog) list.push({ y: N.dog.y, f: () => { const D = N.dog; shadowAt(D.x, D.y + 1, 10); ctx.drawImage(SPR.dog[D.dir === 'left' ? 'left' : 'right'][Math.floor(D.anim) % 2], Math.round(D.x - 7), Math.round(D.y - 9)); } });
+  const won = ph === 'over' && G.finalInfo && G.finalInfo.won;
+  if (won) list.push({ y: POLE.y + 6, f: () => drawUprightPole(Math.round(POLE.cx), POLE.y + 6, 118) });
+  else if (ph === 'theft' && N.theft) {
+    const T = N.theft;
+    G.drawTheft = () => {
+      const len = POLE.x2 - POLE.x1;
+      const set = SPR.raiderLit[T.rival];
+      const walking = T.t > 0.9;
+      for (let k = 0; k < 4; k++) {
+        const px = T.x - len / 2 + 14 + k * (len - 28) / 3;
+        drawPersonAt(set, px, T.y + 12 + (k % 2), T.x < POLE.cx - 1 ? 'left' : T.y < POLE.y - 1 ? 'up' : T.y > POLE.y + 1 ? 'down' : 'right', walking ? Math.floor(T.t * 7 + k) : 0);
+      }
+      drawLyingPole(Math.round(T.x - len / 2), Math.round(T.x + len / 2), Math.round(T.y), T.lift * 9, 0);
+    };
+  } else {
+    const lifting = N && N.lift > 0 && ph === 'night';
+    const wob = lifting && !N.hand && !reduceMotion ? Math.round(Math.sin(tt * 30) * N.lift * 1.5) : 0;
+    list.push({ y: POLE.y + 3, f: () => drawLyingPole(POLE.x1, POLE.x2, POLE.y, lifting ? N.lift * 3 : 0, wob) });
+  }
+  if (G.run && G.run.up.baumlicht && !won) list.push({ y: POLE.y - 1, f: () => { ctx.fillStyle = '#3a2418'; ctx.fillRect(Math.round(POLE.cx) - 1, POLE.y - 22, 1, 17); ctx.fillRect(Math.round(POLE.cx) - 3, POLE.y - 26, 5, 5); } });
+  list.sort((a, b) => a.y - b.y);
+  for (const d of list) d.f();
+
+  // light
+  ctx.setTransform(1, 0, 0, 1, sx, sy);
+  const dark = darknessNow();
+  const W = N && N.W ? N.W : CONFIG.weather.clear;
+  const tint = ph === 'shop' || won ? [60, 40, 20] : W.tint;
+  const lights = lightsNow(N);
+  if (dark > 0.02) drawLighting(cx, cy, dark, tint, lights);
+
+  // after-light layer (things that glow or must stay readable)
+  ctx.setTransform(1, 0, 0, 1, -cx + sx, -cy + sy);
+  if (N && N.innOpen && dark > 0.3) for (const w of windows) if (w.kind === 'inn') {
+    ctx.fillStyle = '#ffcf5a'; ctx.fillRect(w.x, w.y, w.w, w.h);
+    ctx.fillStyle = '#c07a30'; ctx.fillRect(w.x + 2, w.y, 1, w.h); ctx.fillRect(w.x, w.y + 2, w.w, 1);
+  }
+  if (dark > 0.3) {
+    if (N && N.player && (ph === 'night' || ph === 'theft')) { const lp = lanternPos(N.player.x, N.player.y, N.player.dir); drawLantern(lp.x, lp.y, 'awake'); ctx.fillStyle = '#fff2b0'; ctx.fillRect(lp.x + 1, lp.y + 1, 1, 2); }
+    for (const g of guards) if (g.state !== 'asleep') { drawLantern(g.x + 4, g.y - 7, g.state); if (g.state === 'awake') { ctx.fillStyle = '#fff2b0'; ctx.fillRect(g.x + 5, g.y - 6, 1, 1); } }
+    if (G.run && G.run.up.baumlicht && !won) { ctx.fillStyle = '#ffcf5a'; ctx.fillRect(Math.round(POLE.cx) - 2, POLE.y - 25, 3, 3); ctx.fillStyle = '#fff2b0'; ctx.fillRect(Math.round(POLE.cx) - 1, POLE.y - 24, 1, 1); }
+  }
+  if (ph === 'theft' && G.drawTheft) G.drawTheft();
+  if (N) {
+    for (const r of N.raiders) {
+      if (r.spotted && r.state !== 'home') {
+        const moving = r.state !== 'lift' && r.surprise <= 0;
+        ctx.globalAlpha = 0.92;
+        drawPersonAt(SPR.raiderLit[r.rival], r.x, r.y + (r.state === 'lift' ? Math.floor(tt * 8 + r.id) % 2 : 0), r.dir, moving ? Math.floor(r.anim) : 0);
+        ctx.globalAlpha = 1;
+        if (r.bang > 0) drawText(ctx, '!', r.x, r.y - 22 - (reduceMotion ? 0 : Math.round(Math.sin(r.bang * 12))), '#ff6b5a', 2, 'center');
+        else { ctx.fillStyle = '#ff6b5a'; ctx.fillRect(Math.round(r.x) - 1, Math.round(r.y) - 18, 3, 1); ctx.fillRect(Math.round(r.x), Math.round(r.y) - 17, 1, 1); }
+      } else if (r.state === 'home') {
+        ctx.globalAlpha = 0.75; drawPersonAt(SPR.raiderLit[r.rival], r.x, r.y, r.dir, Math.floor(r.anim)); ctx.globalAlpha = 1;
+      } else if (r.glint < 0 && dark > 0.4) {
+        ctx.fillStyle = '#c8c0e8';
+        const gx = Math.round(r.x - 5), gy = Math.round(r.y - 13);
+        if (r.dir === 'down') { ctx.fillRect(gx + 3, gy + 4, 1, 1); ctx.fillRect(gx + 6, gy + 4, 1, 1); }
+        else if (r.dir === 'right') ctx.fillRect(gx + 6, gy + 4, 1, 1);
+        else if (r.dir === 'left') ctx.fillRect(gx + 3, gy + 4, 1, 1);
+      }
+    }
+    if (ph === 'night') for (const g of guards) {
+      const bx = Math.round(g.x - 5), by = Math.round(g.y - 19);
+      ctx.fillStyle = '#0c0820'; ctx.fillRect(bx - 1, by - 1, 12, 3);
+      ctx.fillStyle = g.state === 'awake' ? '#ffcf5a' : g.state === 'drowsy' ? '#ff8a2a' : '#4a4070';
+      ctx.fillRect(bx, by, Math.max(g.alert > 0 ? 1 : 0, Math.round(g.alert * 10)), 1);
+      if (g.state === 'asleep') { const zt = (tt * 0.8 + g.post * 0.3) % 1; drawText(ctx, 'Z', g.x + 5 + Math.round(zt * 4), g.y - 22 - Math.round(zt * 8), '#b9b0d6'); }
+    }
+    if ((ph === 'night') && N.lift > 0) {
+      const w = 40, bx = Math.round(POLE.cx - w / 2), by = POLE.y - 18;
+      ctx.fillStyle = '#0c0820'; ctx.fillRect(bx - 1, by - 1, w + 2, 4);
+      ctx.fillStyle = N.hand ? '#7fd16a' : '#ff6b5a'; ctx.fillRect(bx, by, Math.round(w * Math.min(1, N.lift)), 2);
+    }
+    for (const f of N.fx) {
+      const k = f.t / f.life;
+      if (f.kind === 'ring') { pixelCircle(f.x, f.y, 6 + k * 90, k < 0.5 ? '#ffcf5a' : '#ff8a2a'); pixelCircle(f.x, f.y, 2 + k * 70, '#ff8a2a'); }
+      if (f.kind === 'stars') for (let i = 0; i < 4; i++) { const a = f.t * 8 + i * Math.PI / 2; ctx.fillStyle = '#ffcf5a'; ctx.fillRect(Math.round(f.x + Math.cos(a) * 6), Math.round(f.y + Math.sin(a) * 2), 1, 1); }
+    }
+    for (const x of N.texts) {
+      if (x.t / x.life > 0.8 && Math.floor(x.t * 20) % 2) continue;
+      drawText(ctx, x.text, x.x, x.y, x.color, x.sc || 1, 'center');
+    }
+  }
+  // posts while placing
+  if (ph === 'place') {
+    CONFIG.posts.forEach((p, i) => {
+      const c = tileCenter(p.x, p.y), taken = G.run.posts.includes(i), hov = G.hoverPost === i;
+      if (!taken) {
+        ctx.fillStyle = '#3a2418'; ctx.fillRect(c.x, c.y - 12, 1, 12);
+        ctx.fillStyle = hov ? '#ffcf5a' : '#e8e0d0'; ctx.fillRect(c.x + 1, c.y - 12, 5, 4);
+        ctx.fillStyle = '#2f6fd0'; ctx.fillRect(c.x + 1, c.y - 10, 5, 1);
+      }
+      if (hov || !G.view.camMode || taken) pixelCircle(c.x, c.y - 5, hov ? 11 : 9, taken ? '#ffcf5a' : hov ? '#ffcf5a' : '#6d63a0');
+      drawText(ctx, String(i + 1), c.x - 1, c.y - 23, taken ? '#ffcf5a' : '#e8e0d0', 1, 'center');
+      if (hov) drawText(ctx, p.name[lang], c.x, c.y + 6, '#ffcf5a', 1, 'center');
+    });
+  }
+
+  // screen space: weather, indicators, minimap, banners
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (N && (ph === 'night' || ph === 'place' || ph === 'theft')) {
+    if (N.wKey === 'rain') {
+      const want = reduceMotion ? 25 : 90;
+      while (N.rain.length < want) N.rain.push({ x: Math.random() * (v.w + 40), y: Math.random() * v.h, s: 120 + Math.random() * 60 });
+      ctx.fillStyle = 'rgba(150,170,230,.55)';
+      for (const p of N.rain) {
+        if (!G.paused) { p.y += p.s * dt; p.x -= p.s * 0.25 * dt; }
+        if (p.y > v.h) { p.y = -4; p.x = Math.random() * (v.w + 40); }
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 3);
+      }
+    } else if (N.wKey === 'fog') {
+      if (!fogPattern) { const fc = mkCanvas(4, 4), fx = fc.getContext('2d'); fx.fillStyle = '#a49ccc'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2 === 0) fx.fillRect(i, j, 1, 1); fogPattern = ctx.createPattern(fc, 'repeat'); }
+      ctx.fillStyle = fogPattern;
+      for (let b = 0; b < 3; b++) {
+        const by = Math.round(v.h * (b + 0.7) / 3.4 + Math.sin(tt * 0.25 + b * 2) * 12) & ~1;
+        ctx.globalAlpha = 0.14; ctx.fillRect(0, by, v.w, 18); ctx.globalAlpha = 0.08; ctx.fillRect(0, by - 6, v.w, 30);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+  if (ph === 'night' && G.view.camMode) drawIndicators(cx, cy);
+  if ((ph === 'night' || ph === 'place') && G.view.camMode) drawMinimap(cx, cy);
+  if (ph === 'night' && N.banner > 0) {
+    const a = Math.min(1, N.banner);
+    ctx.globalAlpha = a;
+    const sc = v.w >= 380 ? 3 : 2, my = Math.round(v.h * 0.3);
+    ctx.fillStyle = 'rgba(12,8,32,.7)'; ctx.fillRect(0, my - 8, v.w, sc * 5 + 32);
+    drawText(ctx, t('c_night', { n: N.plan.n }), v.w / 2, my, '#ffcf5a', sc, 'center');
+    drawText(ctx, nightDate(N.plan.n) + ' · ' + t('w_' + N.wKey), v.w / 2, my + sc * 5 + 8, '#e8e0d0', 1, 'center');
+    if (N.plan.n === CONFIG.nights.length) drawText(ctx, 'FREINACHT', v.w / 2, my + sc * 5 + 16, '#ff8a2a', 1, 'center');
+    ctx.globalAlpha = 1;
+  }
+  if (ph === 'theft') { const sc = v.w >= 380 ? 4 : 2; drawText(ctx, t('c_stolen'), v.w / 2, Math.round(v.h * 0.18), '#ff6b5a', sc, 'center'); }
+  if (ph === 'title') {
+    const sc = v.w >= 480 ? 5 : v.w >= 300 ? 3 : 2;
+    const y = v.camMode ? 10 : 18;
+    drawText(ctx, t('c_title'), v.w / 2, y, '#ffcf5a', sc, 'center');
+    drawText(ctx, CONFIG.village.name.toUpperCase() + ' · ' + nightDate(1) + ' – ' + nightDate(8), v.w / 2, y + sc * 5 + 8, '#e8e0d0', 1, 'center');
+  }
+  if (ph === 'over' && G.finalInfo && G.finalInfo.won) { const sc = v.w >= 380 ? 3 : 2; drawText(ctx, t('c_dawn'), v.w / 2, 12, '#ffcf5a', sc, 'center'); }
+}
+
+function drawIndicators(cx, cy) {
+  const v = G.view, N = G.N;
+  const mark = (wx, wy, col) => {
+    const x = wx - cx, y = wy - cy;
+    if (x >= 4 && y >= 4 && x < v.w - 4 && y < v.h - 4) return;
+    const px = clamp(Math.round(x), 4, v.w - 6), py = clamp(Math.round(y), 4, v.h - 6);
+    ctx.fillStyle = '#0c0820'; ctx.fillRect(px - 2, py - 2, 5, 5);
+    ctx.fillStyle = col; ctx.fillRect(px - 1, py - 1, 3, 3);
+  };
+  for (const r of N.raiders) if (r.spotted && (r.state === 'sneak' || r.state === 'lift')) mark(r.x, r.y - 6, '#ff6b5a');
+  if (N.lift > 0 && Math.floor(G.clock * 4) % 2) mark(POLE.cx, POLE.y, '#5a90e8');
+  for (const g of N.guards) if (g.state === 'asleep') mark(g.x, g.y - 6, '#b9b0d6');
+}
+function drawMinimap(cx, cy) {
+  const v = G.view, N = G.N, s = v.w < 260 ? 12 : 8, mw = Math.round(WORLD_W / s), mh = Math.round(WORLD_H / s);
+  const x0 = v.w - mw - 3, y0 = 3;
+  ctx.fillStyle = 'rgba(12,8,32,.8)'; ctx.fillRect(x0 - 1, y0 - 1, mw + 2, mh + 2);
+  ctx.fillStyle = '#3a2f6a'; ctx.fillRect(x0, y0, mw, mh);
+  ctx.fillStyle = '#5a90e8'; ctx.fillRect(x0 + Math.round(POLE.x1 / s), y0 + Math.round(POLE.y / s), Math.round((POLE.x2 - POLE.x1) / s), 1);
+  for (const g of N.guards) { ctx.fillStyle = g.state === 'asleep' ? '#6d63a0' : '#ffcf5a'; ctx.fillRect(x0 + Math.round(g.x / s), y0 + Math.round(g.y / s) - 1, 1, 2); }
+  for (const r of N.raiders) if (r.spotted && r.state !== 'home' && r.state !== 'flee') { ctx.fillStyle = '#ff6b5a'; ctx.fillRect(x0 + Math.round(r.x / s), y0 + Math.round(r.y / s) - 1, 2, 2); }
+  if (N.player) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x0 + Math.round(N.player.x / s), y0 + Math.round(N.player.y / s) - 1, 1, 2); }
+  ctx.strokeStyle = '#e8e0d0'; ctx.lineWidth = 1;
+  ctx.strokeRect(x0 + Math.round(cx / s) + 0.5, y0 + Math.round(cy / s) + 0.5, Math.round(v.w / s) - 1, Math.round(v.h / s) - 1);
+}
+
+/* =====================================================================
+   Interface: panels, screens, help, print, input, loop
+   ===================================================================== */
+const sideL = $('#sideL'), sideR = $('#sideR'), mstrip = $('#mstrip'), mbar = $('#mbar');
+const overlay = $('#overlay'), ovwin = $('#ovwin'), helpDlg = $('#help'), helpBtn = $('.shell-help');
+let hudEls = {}, hudT = 0, currentScreen = null, lastLive = '';
+
+function announce(msg) {
+  const el = $('#live');
+  if (!msg) return;
+  el.textContent = msg === lastLive ? msg + ' ' : msg;
+  lastLive = el.textContent;
+}
+function heartsHTML(h) {
+  let s = '';
+  for (let i = 0; i < CONFIG.hearts; i++) s += i < h ? '♥' : '<span class="off">♥</span>';
+  return s + '<span class="sr"> ' + h + '/' + CONFIG.hearts + '</span>';
+}
+function muteBtn() {
+  return `<button type="button" class="btn" data-act="mute" data-h="muteBtn" aria-label="${esc(t('muteLabel'))}" aria-pressed="${Sound.muted}">${esc(t(Sound.muted ? 'soundOff' : 'soundOn'))} <span class="k">M</span></button>`;
+}
+function controlsHTML() {
+  const ph = G.phase;
+  if (ph === 'night' || ph === 'theft') {
+    return `<button type="button" class="btn horn" data-act="horn" data-h="horn"><span data-h="hornTxt">${esc(t('horn'))}</span> <span class="k">Space</span><i class="cd" data-h="hornCd"></i></button>
+      <div class="row"><button type="button" class="btn" data-act="pause">${esc(t('pause'))} <span class="k">P</span></button>${muteBtn()}</div>`;
+  }
+  if (ph === 'place') {
+    return `<button type="button" class="btn primary grow" data-act="start">${esc(t('startNight'))} <span class="k">Enter</span></button>${muteBtn()}`;
+  }
+  return muteBtn();
+}
+function renderPanels() {
+  const ph = G.phase, run = G.run;
+  const inGame = run && (ph === 'night' || ph === 'place' || ph === 'theft');
+  if (inGame) {
+    sideL.innerHTML = `
+      <section class="win"><h2>${esc(t('night'))} <span data-h="nightNo"></span></h2>
+        <div class="big" data-h="clock">22:00</div><p class="small" data-h="date"></p>
+        <dl class="kv"><dt>${esc(t('weatherL'))}</dt><dd data-h="weather"></dd></dl><p class="small" data-h="whint" style="margin:6px 0 0"></p></section>
+      <section class="win"><h2>${esc(t('guardsL'))}</h2><ul class="guards" data-h="guards"></ul></section>`;
+    const placeBox = ph === 'place' ? `
+      <section class="win"><h2>${esc(t('placeTitle', { n: G.plan.n, date: nightDate(G.plan.n) }))}</h2>
+        <div class="placecount" data-h="placeCount"></div>
+        <p class="placehint">${esc(t('placeHint'))}</p>
+        <p class="small" data-h="scouts"></p>
+        <p class="err" data-h="placeMsg" role="status"></p>
+        <div class="stack">${controlsHTML()}</div></section>` : `
+      <section class="win"><h2>${esc(t('pole'))}</h2><div data-h="poleTxt"></div><div class="meter" data-h="poleMeter"><i></i></div>
+        <div class="small" style="margin-top:8px">${esc(t('grip'))} <span data-h="gripTxt"></span></div><div class="meter ok" data-h="gripMeter"><i></i></div>
+        <dl class="kv" style="margin-top:8px"><dt>${esc(t('caught'))}</dt><dd data-h="caught"></dd><dt>${esc(t('repelled'))}</dt><dd data-h="repelled"></dd><dt>${esc(t('spottedL'))}</dt><dd data-h="spotted"></dd></dl></section>
+      <section class="win stack">${controlsHTML()}</section>`;
+    sideR.innerHTML = `
+      <section class="win"><h2>${esc(t('score'))}</h2><div class="big" data-h="score"></div>
+        <dl class="kv" style="margin-top:6px"><dt>${esc(t('brotzeit'))}</dt><dd data-h="bz"></dd><dt>${esc(t('honour'))}</dt><dd class="hearts" data-h="hearts"></dd></dl></section>${placeBox}`;
+    mstrip.innerHTML = `<span>${esc(t('night'))} <b data-h="nightNo"></b></span><span data-h="clock"></span><span data-h="weather"></span>
+      <span><b data-h="score"></b> ${esc(t('m_score'))}</span><span>${esc(t('m_bz'))} <b data-h="bz"></b></span><span class="hearts" data-h="hearts"></span>
+      <span data-h="${ph === 'place' ? 'placeCount' : 'poleShort'}"></span>${ph === 'place' ? `<span class="hint">${esc(t('placeShort'))}</span><span class="err" data-h="placeMsg" role="status"></span>` : ''}`;
+    mstrip.hidden = false;
+  } else {
+    const best = store.data.best;
+    sideL.innerHTML = `<section class="win"><h2>${esc(CONFIG.village.name)}</h2><p class="small">${esc(t('tagline'))}</p>
+      <p class="small" style="margin:0">${esc(best ? t('best', { score: fmtNum(best.score), nights: best.nights, seed: best.seed }) : t('noBest'))}</p></section>`;
+    sideR.innerHTML = `<section class="win stack">${run ? `<dl class="kv"><dt>${esc(t('score'))}</dt><dd data-h="score"></dd><dt>${esc(t('brotzeit'))}</dt><dd data-h="bz"></dd><dt>${esc(t('honour'))}</dt><dd class="hearts" data-h="hearts"></dd></dl>` : ''}${controlsHTML()}</section>`;
+    mstrip.innerHTML = '';
+    mstrip.hidden = true;
+  }
+  mbar.innerHTML = controlsHTML();
+  hudEls = {};
+  for (const el of $$('[data-h]', $('#stage'))) (hudEls[el.dataset.h] = hudEls[el.dataset.h] || []).push(el);
+  updateHud(true);
+  if (ph === 'place') updatePlacePanel();
+  if (window.innerWidth < 900) layout();
+}
+function setH(key, html, isText) { const arr = hudEls[key]; if (!arr) return; for (const el of arr) { if (isText) { if (el.textContent !== html) el.textContent = html; } else if (el.innerHTML !== html) el.innerHTML = html; } }
+function updatePlacePanel() {
+  if (G.phase !== 'place') return;
+  const run = G.run, count = guardCount(run);
+  setH('placeCount', t('placeCount', { k: run.posts.length, max: count }), true);
+  setH('placeMsg', G.msgT > 0 ? G.msg : '', true);
+  updateHud(true);
+}
+function updateHud(force) {
+  const run = G.run, N = G.N, ph = G.phase;
+  if (!run) return;
+  setH('score', fmtNum(run.score), true);
+  setH('bz', fmtNum(run.brotzeit), true);
+  setH('hearts', heartsHTML(run.hearts));
+  if (!(ph === 'night' || ph === 'place' || ph === 'theft') || !N || !N.plan) return;
+  const n = N.plan.n;
+  setH('nightNo', n + '/' + CONFIG.nights.length, true);
+  setH('clock', ph === 'place' ? nightClock(0).text : nightClock(N.t / CONFIG.night.seconds).text, true);
+  setH('date', nightDate(n), true);
+  setH('weather', t('w_' + N.wKey), true);
+  setH('whint', n === CONFIG.nights.length ? t('freinacht') + ' ' + t('wh_' + N.wKey) : t('wh_' + N.wKey), true);
+  const gl = N.guards.map(g => {
+    const segs = Math.round(g.alert * 10);
+    let bar = ''; for (let i = 0; i < 10; i++) bar += `<b class="${i < segs ? 'on' : ''}"></b>`;
+    const st = ph === 'place' ? t('awake') : t(g.state);
+    return `<li><span>${esc(CONFIG.posts[g.post].name[lang])}</span><span class="st ${g.state === 'asleep' ? 'sleep' : ''}">${esc(st)}</span><span class="bar ${g.state !== 'awake' ? 'low' : ''}" aria-hidden="true">${bar}</span></li>`;
+  }).join('');
+  setH('guards', gl);
+  if (ph === 'place') {
+    const cfg = CONFIG.nights[n - 1];
+    const vs = N.plan.rivals.map(r => CONFIG.rivals[r].name);
+    const vtxt = vs.length > 1 ? vs.slice(0, -1).join(', ') + ' ' + t('and') + ' ' + vs[vs.length - 1] : vs[0];
+    setH('scouts', t('scouts', { r: cfg.raiders, v: vtxt }), true);
+    return;
+  }
+  const lift = Math.min(1, N.lift || 0);
+  setH('poleTxt', N.hand && lift > 0 ? t('poleHand') + ' · ' + fmtPct(lift) : lift > 0 ? t('poleWobbles', { p: fmtPct(lift) }) : t('poleStands'), true);
+  setH('poleShort', t('pole') + ' ' + fmtPct(lift) + ' · ' + t('grip') + ' ' + fmtPct(N.grip), true);
+  setH('gripTxt', fmtPct(N.grip), true);
+  for (const el of hudEls.gripMeter || []) { el.firstElementChild.style.width = (N.grip * 100).toFixed(1) + '%'; el.classList.toggle('ok', !N.gripOut); }
+  for (const el of hudEls.poleMeter || []) { el.firstElementChild.style.width = (lift * 100).toFixed(1) + '%'; el.classList.toggle('ok', !!N.hand); }
+  setH('caught', fmtNum(N.caught), true); setH('repelled', fmtNum(N.repelled), true); setH('spotted', fmtNum(N.spotted), true);
+  const max = CONFIG.horn.cooldown * (1 - run.up.horn * CONFIG.upgrade.horn);
+  setH('hornTxt', N.hornCd > 0 ? t('hornWait', { s: Math.ceil(N.hornCd) }) : t('horn'), true);
+  for (const el of hudEls.hornCd || []) el.style.width = ((1 - (N.hornCd || 0) / max) * 100).toFixed(1) + '%';
+  for (const el of hudEls.horn || []) el.classList.toggle('wait', N.hornCd > 0);
+}
+
+/* ---------- screens ---------- */
+function statRow(label, val, cls) { return `<li class="${cls || ''}"><span>${esc(label)}</span><span>${esc(val)}</span></li>`; }
+function showScreen(kind) {
+  currentScreen = kind;
+  const run = G.run;
+  let h = '';
+  ovwin.classList.toggle('wide', kind === 'shop');
+  overlay.classList.toggle('aside', kind === 'result' || kind === 'over');
+  if (kind === 'title') {
+    const saved = store.data.run, best = store.data.best;
+    const hashSeed = G.hashSeed;
+    h = `<h2 class="ovtitle">${esc(CONFIG.title)}</h2><p><strong>${esc(t('tagline'))}</strong></p><p class="small">${esc(t('intro', V()))}</p>
+      <p class="small">${esc(best ? t('best', { score: fmtNum(best.score), nights: best.nights, seed: best.seed }) : t('noBest'))}</p>
+      <div class="stack">
+        ${hashSeed ? `<button type="button" class="btn primary" data-act="challenge">${esc(t('challenge', { seed: hashSeed }))}</button>` : ''}
+        ${saved && saved.night ? `<button type="button" class="btn ${hashSeed ? '' : 'primary'}" data-act="continue">${esc(t('continueRun', { n: saved.night }))} · ${esc(saved.seed)}</button>` : ''}
+        <div class="row"><button type="button" class="btn ${!hashSeed && !(saved && saved.night) ? 'primary' : ''}" data-act="new">${esc(t('newGame'))}</button><button type="button" class="btn" data-act="daily">${esc(t('daily'))}</button></div>
+        <form class="seedform" data-form="seed" novalidate><label>${esc(t('seedLabel'))}<input name="seed" maxlength="12" autocomplete="off" spellcheck="false" aria-describedby="seedErr"></label><button type="submit" class="btn">${esc(t('playSeed'))}</button></form>
+        <p class="err" id="seedErr" role="alert"></p>
+        <button type="button" class="btn" data-act="help">${esc(t('howTo'))}</button>
+      </div>`;
+  } else if (kind === 'result') {
+    const R = G.lastResult;
+    if (R.kind === 'won') {
+      h = `<h2 class="ovtitle">${esc(t('wonTitle'))}</h2><p>${esc(t('wonText', V({ date: nightDate(R.n) })))}</p><ul class="statlist">
+        ${statRow(t('st_caught', { n: R.caught, p: CONFIG.scoring.caught }), '+' + fmtNum(R.caught * CONFIG.scoring.caught))}
+        ${statRow(t('st_repelled', { n: R.repelled, p: CONFIG.scoring.repelled }), '+' + fmtNum(R.repelled * CONFIG.scoring.repelled))}
+        ${statRow(t('st_night', { n: R.n }), '+' + fmtNum(CONFIG.scoring.night * R.n))}
+        ${R.clean ? statRow(t('st_clean'), '+' + fmtNum(CONFIG.scoring.clean)) : ''}
+        ${statRow(t('st_brotzeit'), '+' + fmtNum(R.bz))}
+        ${statRow(t('st_total'), fmtNum(R.pts), 'total')}</ul>`;
+    } else {
+      h = `<h2 class="ovtitle" style="color:var(--rot)">${esc(t('theftTitle'))}</h2><p>${esc(t('theftText', { v: CONFIG.rivals[R.rival].name }))}</p>
+        <p class="hearts">${heartsHTML(run.hearts)} <span class="small">${esc(t('theftCost', { b: fmtNum(R.ransom) }))}</span></p><ul class="statlist">
+        ${statRow(t('st_caught', { n: R.caught, p: CONFIG.scoring.caught }), '+' + fmtNum(R.caught * CONFIG.scoring.caught))}
+        ${statRow(t('st_repelled', { n: R.repelled, p: CONFIG.scoring.repelled }), '+' + fmtNum(R.repelled * CONFIG.scoring.repelled))}
+        ${statRow(t('st_total'), fmtNum(R.pts), 'total')}</ul>`;
+    }
+    h += `<div class="stack"><button type="button" class="btn primary" data-act="toshop">${esc(t('toShop'))}</button></div>`;
+  } else if (kind === 'shop') {
+    const items = CONFIG.shop.map(it => {
+      const lvl = run.up[it.id], max = it.cost.length, maxed = lvl >= max, cost = maxed ? 0 : it.cost[lvl], poor = !maxed && run.brotzeit < cost;
+      const label = maxed ? t('maxed') : poor ? t('tooPoor') + ' · ' + cost : t('buy', { c: cost });
+      return `<article class="item"><h3><span>${esc(t('it_' + it.id))}</span><span class="lvl">${esc(t('level', { l: lvl, m: max }))}</span></h3><p>${esc(t('id_' + it.id))}</p>
+        <button type="button" class="btn ${!maxed && !poor ? 'primary' : ''}" data-act="buy" data-id="${it.id}" ${maxed || poor ? 'disabled' : ''}>${esc(label)}</button></article>`;
+    }).join('');
+    h = `<h2 class="ovtitle">${esc(t('shopTitle'))}</h2><p class="small">${esc(t('shopIntro'))}</p>
+      <p class="purse" data-h="purse">${esc(t('purse', { b: fmtNum(run.brotzeit) }))} <span class="hearts" style="margin-left:12px">${heartsHTML(run.hearts)}</span></p>
+      <div class="shopgrid">${items}</div><p class="small">${esc(t('seedNow', { seed: run.seed }))}</p>
+      <div class="row"><button type="button" class="btn primary" data-act="next">${esc(t('nextNight', { n: run.night }))}</button></div>`;
+  } else if (kind === 'over') {
+    const F = G.finalInfo;
+    h = `<h2 class="ovtitle" ${F.won ? '' : 'style="color:var(--rot)"'}>${esc(F.won ? t('winTitle') : t('loseTitle'))}</h2>
+      <p>${esc(F.won ? t('winText', V()) : t('loseText', { n: F.lastN }))}</p>
+      ${F.isBest ? `<p class="purse">${esc(t('newBest'))}</p>` : ''}
+      <ul class="statlist">${statRow(t('nightsHeld', { k: F.held }), '')}
+      ${F.won ? statRow(t('st_hearts', { n: run.hearts, p: CONFIG.scoring.heart }), '+' + fmtNum(F.heartBonus)) : ''}
+      ${statRow(t('st_final'), fmtNum(F.score), 'total')}</ul>
+      <p class="small">${esc(t('seedNow', { seed: F.seed }))}</p>
+      <div class="stack"><button type="button" class="btn primary" data-act="share">${esc(t('share'))}</button><div data-h="shareOut" aria-live="polite"></div>
+      <div class="row"><button type="button" class="btn" data-act="replay">${esc(t('replaySeed'))}</button><button type="button" class="btn" data-act="again">${esc(t('again'))}</button></div>
+      <div class="row"><button type="button" class="btn" data-act="print">${esc(t('printLog'))}</button><button type="button" class="btn" data-act="title">${esc(t('toTitle'))}</button></div></div>`;
+  } else if (kind === 'pause') {
+    h = `<h2 class="ovtitle">${esc(t('pauseTitle'))}</h2><p>${esc(t('pauseText'))}</p>
+      <div class="stack"><button type="button" class="btn primary" data-act="resume">${esc(t('resume'))} <span class="k">P</span></button>
+      <div class="row"><button type="button" class="btn" data-act="help">${esc(t('howTo'))}</button><button type="button" class="btn" data-act="giveup">${esc(t('giveUp'))}</button></div></div>`;
+  }
+  ovwin.innerHTML = h;
+  ovwin.setAttribute('aria-label', kind);
+  overlay.hidden = false;
+  renderPanels();
+  const first = ovwin.querySelector('.btn.primary:not([disabled])') || ovwin.querySelector('button:not([disabled])');
+  if (first && !helpDlg.open) first.focus({ preventScroll: true });
+}
+function hideScreen() { overlay.hidden = true; currentScreen = null; ovwin.innerHTML = ''; }
+
+/* ---------- help and print ---------- */
+function buildHelp() {
+  const rows = t('helpControls');
+  helpDlg.innerHTML = `<h2 id="helpTitle">${esc(t('helpTitle'))}</h2><p>${esc(t('helpIntro', V()))}</p>
+    <ul>${t('helpRules').map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+    <table><thead><tr>${rows[0].map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.slice(1).map(r => `<tr>${r.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table>
+    <p class="small">${esc(t('helpFacts'))}</p>
+    <form method="dialog"><button class="btn primary" value="close">${esc(t('close'))} <span class="k">Esc</span></button></form>`;
+}
+function toggleHelp() {
+  if (helpDlg.open) { helpDlg.close(); return; }
+  if (G.phase === 'night' && !G.paused) togglePause(true);
+  buildHelp();
+  try { helpDlg.showModal(); } catch (e) { helpDlg.setAttribute('open', ''); }
+  const b = helpDlg.querySelector('button'); if (b) b.focus();
+}
+helpDlg.addEventListener('close', () => helpBtn.focus());
+function buildPrint() {
+  const run = G.run;
+  const ps = $('#printsheet');
+  if (!run) { ps.innerHTML = ''; return; }
+  const rows = run.log.map(l => `<tr><td class="n">${l.n}</td><td>${esc(nightDate(l.n))}</td><td>${esc(t('w_' + l.weather))}</td><td class="n">${l.caught}</td><td class="n">${l.repelled}</td><td>${esc(l.stolen ? t('pr_stolen') : t('pr_held'))}</td><td class="n">${esc(fmtNum(l.score))}</td></tr>`).join('');
+  ps.innerHTML = `<h1>${esc(t('printTitle', V()))}</h1><p>${esc(t('printSub', { seed: run.seed, date: todayStr() }))}</p>
+    ${run.log.length ? `<table><thead><tr>${['pc_night', 'pc_date', 'pc_weather', 'pc_caught', 'pc_repelled', 'pc_result', 'pc_score'].map(k => `<th>${esc(t(k))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody>
+    <tfoot><tr><th colspan="6">${esc(t('st_final'))}</th><td class="n">${esc(fmtNum(run.score))}</td></tr></tfoot></table>` : `<p>${esc(t('printEmpty'))}</p>`}
+    <h2>${esc(t('printRules'))}</h2><ul>${t('helpRules').map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+    <p class="foot">${esc(t('helpFacts'))} · ${esc(CONFIG.title)} · Opus 5.5 · Ten Worlds</p>`;
+}
+
+/* ---------- actions ---------- */
+function setHashSeed(seed) { try { history.replaceState(null, '', '#seed=' + encodeURIComponent(seed)); } catch (e) { /* file:// or sandbox */ } }
+function startRun(seed) {
+  G.run = newRun(seed);
+  G.hashSeed = null;
+  setHashSeed(seed);
+  saveRun();
+  enterPlacement();
+}
+function titleScene() {
+  const posts = CONFIG.defaultPosts.slice(0, CONFIG.guards.start), alerts = [1, 1, 0];
+  return {
+    t: 0, W: CONFIG.weather.clear, wKey: 'clear', raiders: [], texts: [], fx: [], rain: [], player: null, dog: null, innOpen: true, ambientT: 3, nextId: 1,
+    guards: posts.map((pi, i) => { const p = CONFIG.posts[pi], c = tileCenter(p.x, p.y); return { post: pi, x: c.x, y: c.y, alert: alerts[i], state: alerts[i] > 0 ? 'awake' : 'asleep', dir: 'down' }; })
+  };
+}
+function goTitle() {
+  G.phase = 'title'; G.paused = false; G.run = null; G.N = titleScene();
+  dijkstra(poleTargets, unitCost, poleField);
+  Sound.setMode('title');
+  showScreen('title');
+}
+function updateAmbient(dt) {
+  const N = G.N;
+  if (!N) return;
+  for (const x of N.texts || []) { x.t += dt; x.y -= dt * 10; }
+  if (N.texts) N.texts = N.texts.filter(x => x.t < x.life);
+  if (G.msgT > 0) { G.msgT -= dt; if (G.msgT <= 0) updatePlacePanel(); }
+  if (G.phase !== 'title') return;
+  N.ambientT -= dt;
+  if (N.ambientT <= 0 && N.raiders.length < 2) {
+    N.ambientT = 7;
+    const keys = Object.keys(CONFIG.spawns), k = keys[Math.floor(Math.random() * keys.length)];
+    spawnRaider(N, { spawn: k, speed: 18 });
+  }
+  for (const r of N.raiders) {
+    r.glint -= dt; if (r.glint < -0.15) r.glint = 2 + Math.random() * 3;
+    r.anim += dt * 6;
+    if (r.state === 'sneak') { if (followField(r, poleField, r.speed, dt)) { r.state = 'flee'; r.tgt = null; } }
+    else if (followField(r, exitField, r.speed * 1.4, dt)) r.gone = true;
+  }
+  N.raiders = N.raiders.filter(r => !r.gone);
+}
+function togglePause(force) {
+  if (G.phase !== 'night') return;
+  G.paused = force === true ? true : !G.paused;
+  G.keys.clear(); G.pointer = null;
+  if (G.paused) { showScreen('pause'); Sound.setMode(null); }
+  else { hideScreen(); renderPanels(); Sound.setMode('night'); $('#app').focus({ preventScroll: true }); }
+}
+function toggleMute() {
+  Sound.muted = !Sound.muted;
+  Sound.init(); Sound.applyMute();
+  store.data.muted = Sound.muted; store.save();
+  for (const b of $$('[data-act="mute"]')) { b.setAttribute('aria-pressed', String(Sound.muted)); b.innerHTML = `${esc(t(Sound.muted ? 'soundOff' : 'soundOn'))} <span class="k">M</span>`; }
+}
+function buy(id) {
+  const run = G.run, it = CONFIG.shop.find(s => s.id === id);
+  if (!run || !it) return;
+  const lvl = run.up[id];
+  if (lvl >= it.cost.length) return;
+  const cost = it.cost[lvl];
+  if (run.brotzeit < cost) { Sound.sfx('denied'); return; }
+  run.brotzeit -= cost; run.up[id]++;
+  Sound.sfx('buy');
+  saveRun();
+  showScreen('shop');
+  const again = ovwin.querySelector(`[data-act="buy"][data-id="${id}"]:not([disabled])`);
+  if (again) again.focus();
+  announce(t('bought', { item: t('it_' + id) }));
+}
+function shareLink(seed) {
+  const base = /^https?:/.test(location.protocol) ? location.href.split('#')[0] : CONFIG.shareUrl;
+  return base + '#seed=' + encodeURIComponent(seed);
+}
+async function doShare() {
+  const F = G.finalInfo;
+  if (!F) return;
+  const text = t('shareText', V({ k: F.held, s: fmtNum(F.score), seed: F.seed })), url = shareLink(F.seed);
+  const out = (msg, box) => { const el = ovwin.querySelector('[data-h="shareOut"]'); if (el) el.innerHTML = `<p class="small">${esc(msg)}</p>${box ? `<textarea class="sharebox" readonly aria-label="${esc(t('share'))}">${esc(box)}</textarea>` : ''}`; const ta = el && el.querySelector('textarea'); if (ta) { ta.focus(); ta.select(); } };
+  try { if (navigator.share) { await navigator.share({ title: CONFIG.title, text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); out(t('copied')); return; } catch (e) { /* no clipboard */ }
+  out(t('shareFallback'), text + ' ' + url);
+}
+function act(name, el) {
+  Sound.init();
+  switch (name) {
+    case 'new': startRun(randomSeed()); break;
+    case 'daily': startRun(dailySeed()); break;
+    case 'challenge': startRun(G.hashSeed); break;
+    case 'continue': { const s = store.data.run; if (s && s.seed) { G.run = Object.assign(newRun(s.seed), s); G.run.up = Object.assign(newRun(s.seed).up, s.up || {}); enterPlacement(); } break; }
+    case 'start': if (G.phase === 'place') { hideScreen(); startNight(); renderPanels(); $('#app').focus({ preventScroll: true }); } break;
+    case 'horn': hornBlow(); break;
+    case 'pause': togglePause(); break;
+    case 'resume': togglePause(); break;
+    case 'mute': toggleMute(); break;
+    case 'toshop': {
+      G.phase = 'shop';
+      if (G.N) { G.N.raiders = []; G.N.texts = []; G.N.fx = []; for (const g of G.N.guards) { g.alert = 1; g.state = 'awake'; } G.N.lift = 0; G.N.theft = null; }
+      showScreen('shop'); break;
+    }
+    case 'buy': buy(el.dataset.id); break;
+    case 'next': enterPlacement(); break;
+    case 'share': doShare(); break;
+    case 'replay': startRun(G.finalInfo ? G.finalInfo.seed : randomSeed()); break;
+    case 'again': startRun(randomSeed()); break;
+    case 'print': buildPrint(); window.print(); break;
+    case 'giveup': store.data.run = null; store.save(); goTitle(); break;
+    case 'title': goTitle(); break;
+    case 'help': toggleHelp(); break;
+  }
+}
+$('#stage').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b && !b.disabled) act(b.dataset.act, b);
+});
+$('#stage').addEventListener('submit', e => {
+  const f = e.target.closest('[data-form="seed"]');
+  if (!f) return;
+  e.preventDefault();
+  const inp = f.querySelector('input'), val = inp.value.trim().toUpperCase();
+  const err = $('#seedErr');
+  if (!SEED_RE.test(val)) { err.textContent = t('seedError'); inp.setAttribute('aria-invalid', 'true'); inp.focus(); return; }
+  inp.removeAttribute('aria-invalid'); err.textContent = '';
+  Sound.init();
+  startRun(val);
+});
+
+/* ---------- keyboard ---------- */
+const MOVE_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'];
+window.addEventListener('keydown', e => {
+  Sound.init();
+  if (e.key === '?') { e.preventDefault(); toggleHelp(); return; }
+  if (helpDlg.open) return;
+  const tag = (e.target && e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea') return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (MOVE_KEYS.includes(k)) {
+    if (G.phase === 'night' && !G.paused) { G.keys.add(k); e.preventDefault(); }
+    else if (G.phase === 'place' && G.view.camMode && k.startsWith('Arrow')) {
+      e.preventDefault();
+      G.cam.x += k === 'ArrowLeft' ? -24 : k === 'ArrowRight' ? 24 : 0; G.cam.y += k === 'ArrowUp' ? -24 : k === 'ArrowDown' ? 24 : 0; clampCam();
+    }
+    return;
+  }
+  if (k === ' ') { if (G.phase === 'night' && !G.paused) { e.preventDefault(); hornBlow(); } return; }
+  if (k === 'p') { togglePause(); return; }
+  if (k === 'm') { toggleMute(); return; }
+  if (G.phase === 'place') {
+    if (/^[1-9]$/.test(k)) { togglePost(Number(k) - 1); return; }
+    if (k === 'Enter' && tag !== 'button' && tag !== 'a') { e.preventDefault(); act('start'); }
+  }
+});
+window.addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; G.keys.delete(k); });
+window.addEventListener('blur', () => { G.keys.clear(); G.pointer = null; });
+
+/* ---------- pointer on the map ---------- */
+function toWorld(e) {
+  const r = cv.getBoundingClientRect(), v = G.view;
+  const cx = Math.round(G.cam.x / 2) * 2, cy = Math.round(G.cam.y / 2) * 2;
+  return { x: (e.clientX - r.left) / r.width * v.w + cx, y: (e.clientY - r.top) / r.height * v.h + cy };
+}
+function hitPost(wx, wy) {
+  let best = -1, bd = 14;
+  CONFIG.posts.forEach((p, i) => { const c = tileCenter(p.x, p.y), d = dist(wx, wy, c.x, c.y - 6); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+cv.addEventListener('pointerdown', e => {
+  Sound.init();
+  try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  const w = toWorld(e);
+  if (G.phase === 'place') {
+    const p = hitPost(w.x, w.y);
+    if (p >= 0) togglePost(p);
+    else if (G.view.camMode) G.cam.drag = { x: e.clientX, y: e.clientY, cx: G.cam.x, cy: G.cam.y };
+  } else if (G.phase === 'night' && !G.paused) {
+    G.pointer = { down: true, wx: w.x, wy: w.y };
+    e.preventDefault();
+  }
+});
+cv.addEventListener('pointermove', e => {
+  const w = toWorld(e);
+  if (G.phase === 'place') {
+    G.hoverPost = hitPost(w.x, w.y);
+    cv.style.cursor = G.hoverPost >= 0 ? 'pointer' : G.view.camMode ? 'grab' : 'default';
+    if (G.cam.drag) { const s = G.view.cssScale; G.cam.x = G.cam.drag.cx - (e.clientX - G.cam.drag.x) / s; G.cam.y = G.cam.drag.cy - (e.clientY - G.cam.drag.y) / s; clampCam(); }
+  } else { cv.style.cursor = G.phase === 'night' ? 'crosshair' : 'default'; }
+  if (G.pointer && G.pointer.down) { G.pointer.wx = w.x; G.pointer.wy = w.y; }
+});
+const endPointer = () => { G.pointer = null; G.cam.drag = null; };
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('pointerleave', () => { G.hoverPost = -1; });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- language ---------- */
+function setLang(l) {
+  if (!CONFIG.i18n[l]) l = CONFIG.defaultLang;
+  lang = l;
+  document.documentElement.lang = l;
+  for (const b of $$('.langsw button')) b.setAttribute('aria-pressed', String(b.dataset.lang === l));
+  const md = $('meta[name="description"]'); if (md) md.setAttribute('content', t('description'));
+  cv.setAttribute('aria-label', t('canvas', V()));
+  store.data.lang = l; store.save();
+  buildHelp();
+  buildPrint();
+  if (currentScreen) showScreen(currentScreen); else renderPanels();
+}
+for (const b of $$('.langsw button')) b.addEventListener('click', () => setLang(b.dataset.lang));
+helpBtn.addEventListener('click', () => { Sound.init(); toggleHelp(); });
+
+/* ---------- loop ---------- */
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
+  lastT = now;
+  if (!document.hidden) {
+    G.clock += dt;
+    if (!G.paused) {
+      if (G.phase === 'night') updateNight(dt);
+      else if (G.phase === 'theft') updateTheft(dt);
+      else updateAmbient(dt);
+    }
+    updateCamera(dt);
+    render(dt);
+    hudT -= dt;
+    if (hudT <= 0) { hudT = 0.12; updateHud(); }
+  }
+  requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (G.phase === 'night' && !G.paused) togglePause(true); G.keys.clear(); }
+});
+window.addEventListener('beforeprint', buildPrint);
+
+/* ---------- boot ---------- */
+function boot() {
+  store.load();
+  if (CONFIG.shell === false) document.body.classList.add('no-shell');
+  Sound.muted = !!store.data.muted;
+  const m = /#seed=([^&]+)/.exec(location.hash);
+  if (m) { const s = decodeURIComponent(m[1]).toUpperCase(); if (SEED_RE.test(s)) G.hashSeed = s; }
+  buildSprites();
+  buildMap();
+  prerenderWorld();
+  buildFields();
+  layout();
+  try { const ro = new ResizeObserver(() => layout()); ro.observe($('#stage')); ro.observe($('#cwrap')); } catch (e) { window.addEventListener('resize', layout); }
+  lang = store.data.lang && CONFIG.i18n[store.data.lang] ? store.data.lang : CONFIG.defaultLang;
+  goTitle();
+  setLang(lang);
+  requestAnimationFrame(frame);
+}
+boot();
+</script>
+</body>
+</html>

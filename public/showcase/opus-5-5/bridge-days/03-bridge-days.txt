@@ -1,0 +1,195 @@
+# 03 · Bridge Days
+*Four days of leave, nine days off. Find the bridges, plan the year, take it home in one file.*
+
+**Track:** T · Public tool · **Place:** Bayern (statewide) · **Style:** K22 Typography first · **Hero technique:** DOM/CSS · **Layout:** app · **Theme:** Light
+
+Build a complete, polished, single-file web product called **Bridge Days**. Aim for 1,000 to 3,000
+lines. It must feel like a finished product that real people use, not a demo.
+
+## The product
+Bridge Days is a leave planner for employees in Bavaria. It computes all Bavarian public holidays
+for a year, finds the "Brückentage" (bridge days) where a few days of leave give a long stretch
+off, and builds a leave plan for the user's leave budget. In the first 10 seconds the user sees
+2027, a giant headline such as "30 Urlaubstage → 72 freie Tage", the ranked bridge-day list and a
+full-year calendar with the best plan already inked in. Main task: plan next year's leave around
+the holidays and import the plan into a calendar with one `.ics` file.
+
+## Who uses it
+Full-time and part-time employees in Bavaria who must submit their leave requests for next year in
+December or January. Today they count weekdays in a paper calendar, and most holiday websites
+ignore Bavarian specials (Fronleichnam, Mariä Himmelfahrt, the Augsburg holiday) and part-time
+work weeks. This tool does the count, the ranking and the optimisation, and gives a file and a
+print sheet that the user can hand to the team lead.
+
+## Features (build all of them)
+1. **Holiday engine.** Compute Easter Sunday with the Gauss/Meeus (anonymous Gregorian)
+   algorithm. Bavarian holidays: Neujahr 1.1., Heilige Drei Könige 6.1., Karfreitag (E−2),
+   Ostermontag (E+1), Tag der Arbeit 1.5., Christi Himmelfahrt (E+39), Pfingstmontag (E+50),
+   Fronleichnam (E+60), Mariä Himmelfahrt 15.8. (toggle, default on: only in communities with a
+   mostly Catholic population), Tag der Deutschen Einheit 3.10., Allerheiligen 1.11., 1. and 2.
+   Weihnachtstag. Augsburger Friedensfest 8.8. is a toggle (default off, city of Augsburg only).
+   Extra toggle "24.12. und 31.12. frei" (company rule, default off). Years 2026 to 2030, default
+   2027. Easter check values: 2026-04-05, 2027-03-28, 2028-04-16, 2029-04-01, 2030-04-21.
+2. **Work week.** Weekday chips Mo to Sa (default Mo–Fr = 5 days). Leave cost of a day = 1 if it
+   is a work weekday and not a holiday, else 0. Inputs: annual leave days (1 to 60, default 30)
+   and reserve days kept free for later (0 to leave, default 0).
+3. **Bridge-day ranking.** Enumerate every leave block of consecutive work days (cost 1 to 9).
+   Extend it over adjacent non-work days to get the free stretch. Keep blocks whose stretch holds
+   at least one public holiday and whose start and end touch free days or holidays. Rank by
+   efficiency = free days ÷ leave days, then by free days. Show the top 12 as rows:
+   "2 Tage Urlaub → 5 Tage frei · ×2,5", dates, the holiday names, and an "Einplanen" button.
+4. **Optimiser.** Pick non-overlapping blocks (cost ≤ 15 each) whose free stretches do not
+   overlap, with total cost ≤ budget − reserve, that maximise total free days in stretches with
+   leave. Use weighted-interval dynamic programming over (block, budget). A strategy switch sets
+   the minimum stretch length: Kurz 3, Ausgewogen 5 (default), Lang 9 days. Button "Optimal
+   planen" replaces the plan; the hero numbers count up.
+5. **Year calendar.** Twelve month grids, Monday first, with typographic day numerals: holidays in
+   signal red with a name on hover and focus, weekends muted, leave days as solid ink blocks,
+   free stretches underlined, school holidays as a fine hatch (toggle). Click or Enter toggles a
+   leave day on a work day. Arrow keys move day by day (±1, ±7).
+6. **Plan summary.** Leave used / budget, free days, average efficiency, a list of stretches
+   with dates, leave days and free days, and an over-budget warning in text.
+7. **Export.** `.ics` (RFC 5545, CRLF, `VALUE=DATE`, exclusive DTEND, UID, DTSTAMP) with one
+   event per stretch; a print sheet (A4 portrait: year calendar, stretch table, disclaimer).
+8. **Persistence and sharing.** Save state in `localStorage`. The URL hash holds year, budget,
+   reserve, work days, toggles, language and the leave days (compact day-of-year ranges in base
+   36). "Link kopieren" copies the URL.
+
+## Content and data
+- CONFIG keys: `shell`, `brand` (title, tagline), `years` {min 2026, max 2030, default 2027},
+  `defaults` (leave 30, reserve 0, workdays [1,2,3,4,5], toggles), `holidays` (fixed list with
+  date, DE/EN name, `optional` flag; Easter offsets; the note on each toggle), `rules`
+  (maxBlockCost 9, maxOptBlock 15, rankLimit 12, "rules for 2026–2030"), `schoolHolidays`
+  (Bavaria 2027, marked **illustrative**: Winter 08.02.–12.02., Ostern 22.03.–02.04., Pfingsten
+  18.05.–28.05., Sommer 02.08.–13.09., Herbst 02.11.–05.11., Weihnachten 24.12.–31.12.), `ics`
+  (product id, summary template), `strings` {de, en}.
+- Languages: German first, English switch; every UI string exists in DE and EN.
+- Data source: computed from rules; school holidays are embedded illustrative sample data.
+- Disclaimers: "Ohne Gewähr · keine Rechtsberatung. Feiertage nach Bayerischem
+  Feiertagsgesetz; Mariä Himmelfahrt und Friedensfest gelten nur örtlich. Schulferien illustrativ."
+
+## Screens and states
+- First load: 2027, optimal plan applied, hero numbers shown, no empty state.
+- Main view (desktop): hero band on top, then three columns: settings (left), year calendar
+  (centre, scrolls inside `main`), ranking and plan (right).
+- Empty plan: "Noch kein Urlaub geplant" with the optimiser button.
+- Over budget: red text line and the hero number in red.
+- Help overlay with the controls table. Print state: calendar plus table, no controls.
+- Mobile (390×844): hero shrinks to one line of numerals; a bottom tab bar switches
+  Kalender / Chancen / Einstellungen; months stack in one column.
+
+## Controls
+| Action | Mouse | Touch | Keyboard |
+|---|---|---|---|
+| Change year | ‹ › buttons | tap | ← / → (outside calendar) |
+| Optimise | "Optimal planen" | tap | O |
+| Toggle leave day | click day | tap day | Enter / Space on focused day |
+| Move in calendar | — | — | Arrow keys |
+| Add bridge block | "Einplanen" | tap | Enter on row |
+| Clear plan | "Leeren" | tap | C |
+| Export .ics | button | tap | E |
+| Print | button | tap | P |
+| Language | DE/EN | tap | L |
+| Help | ? | tap | ? / Esc |
+
+## Design guide
+- **Art direction:** Typography first, after Swiss timetables and condensed sports-page
+  numerals. The numbers are the picture: huge condensed bold figures, tight leading, hard rules.
+  No illustrations, no photos, no gradients. The calendar is a typeset table of numerals; colour
+  marks meaning only.
+- **Palette:** `--limette #eef6b0` page; `--blatt #f8fbdc` panels; `--tinte #15170b` text;
+  `--moos #4f5620` muted text (≥ 4.5:1); `--feiertag #c8241a` holidays; `--urlaub #2a2ad0`
+  leave; `--brücke #15170b` rules; `--ferien #b9c46a` hatch.
+- **Typography:** display "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed",
+  sans-serif, weight 700 to 800, hero numerals clamp(64px, 11vw, 168px), line-height 0.85,
+  letter-spacing −0.02em. Body system-ui stack 15px. Numbers use `font-variant-numeric:
+  tabular-nums`. Labels uppercase, 11px, letter-spacing 0.12em.
+- **Shapes and surfaces:** radius 2px, 1px and 3px solid ink rules, no shadows, 8px grid.
+- **Texture and rendering:** CSS only; school holidays use `repeating-linear-gradient` hatch.
+- **Iconography:** typographic glyphs only (‹ › → × ↓).
+- **Motion:** 180ms cubic-bezier(.2,.8,.2,1); number count-up 600ms; leave blocks ink in month by
+  month with a 30ms stagger. Reduced motion: instant.
+- **Sound:** silent.
+- **Voice:** short, factual, friendly. "Optimal planen", "Plan gespeichert", "Noch kein Urlaub
+  geplant".
+- **Shell skin:** thin ink rule rows, condensed uppercase labels on lime.
+- **Signature moment:** the hero "30 → 72" counts up while the leave blocks ink in.
+- **Avoid:** stock calendar widgets, rounded pastel cards, icons in place of numbers, invented
+  holidays, Buß- und Bettag as a holiday (it is not one in Bavaria).
+
+## Page shell (required: identical structure on every page of this collection)
+This page belongs to a series. Build this shell exactly. Restyle it in this project's design
+language (the "Shell skin" in the design guide), but keep the structure, order, text and sizes.
+The shell is removable: `CONFIG.shell = false` hides the header and footer shell, so the page
+can be handed to a client without them.
+
+- `<body data-project="03" data-slug="bridge-days" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="app">`
+- First element: a skip link "Skip to content" to `#app`, visible only on focus.
+- **Layout `app`:** `body` is a CSS grid with rows `auto 1fr auto` and `height: 100dvh`. The
+  product lives in `<main id="app">` and fills the middle row. The document does not scroll on
+  desktop; the product may scroll inside `main`.
+- **Shell header** `<header class="shell-header">`, one thin row, 32 to 44px tall:
+  - Left: `<a class="shell-home" href="https://mehditalebi.dev">` with "←", a small logo mark and the
+    text "mehditalebi.dev".
+  - After it: `<a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>` and
+    `<span class="shell-index">03 / 10</span>`. Under 600px wide, hide the collection name.
+  - Right: `<span class="shell-title">Bridge Days</span>`, a DE/EN switch if the page is bilingual,
+    and a `?` button (`<button class="shell-help" aria-label="Help">`) that opens the help overlay.
+- **Shell footer** `<footer class="shell-footer">`, 32 to 56px tall (it may wrap to 2 lines
+  under 600px), small text, items in this order, separated by "·":
+  1. "Nº 03 · Bridge Days"
+  2. "Built by Claude Opus 5.5 from one prompt"
+  3. "Style: Typography first"
+  4. "Ohne Gewähr"
+  5. `<a href="03-bridge-days.txt">Prompt</a>`
+  6. `<a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a>`
+  7. "© 2026 Mehdi Talebi"
+- Help overlay: a modal dialog with what the page does, the controls table, and a close button.
+  `Esc` and the `?` key toggle it. Focus moves into it and returns to the `?` button on close.
+- Also set: `<html lang>` to the active language, `<title>Bridge Days · Opus 5.5 · Ten Worlds</title>`,
+  a `<meta name="description">`, `<meta name="theme-color">` with the page background, a
+  viewport meta with `viewport-fit=cover`, and an inline SVG favicon as a data URI that matches
+  the logo mark.
+
+## Technical rules
+- Deliver one file, `03-bridge-days.html`. All HTML, CSS and JavaScript are inline.
+- `const CONFIG = { … }` is the first thing in the script. It holds all content, all DE/EN
+  strings, all rule constants and all sample data. No content is hard-coded elsewhere.
+- Network: the page must work fully with no network. Load no CDNs, libraries, web fonts,
+  images, audio files or analytics. Draw everything with SVG, Canvas, CSS or raw WebGL.
+  Synthesize sound with the Web Audio API. Only if this brief names it, the page may fetch live
+  data from one of these keyless public APIs: Open-Meteo (api.open-meteo.com), Bright Sky / DWD
+  (api.brightsky.dev), Energy-Charts (api.energy-charts.info), Nager.Date (date.nager.at).
+  Use a 6-second timeout. On any failure (offline, CORS, `file://`, bad data), use the embedded
+  sample data and show the chip "Sample data". With live data, show the source and fetch time.
+- Use system font stacks only, as given in the design guide.
+- Use `Intl` with locale `de-DE` (or `en-GB` in English mode) and time zone `Europe/Berlin` for
+  all numbers, money, dates and times.
+- No cookies and no tracking. Wrap every `localStorage` and `history` call in try/catch.
+- Audio (only if the page has sound): start the AudioContext on the first pointer or key event,
+  and give a visible mute toggle.
+- Use `requestAnimationFrame` for animation. Pause loops when `document.hidden` is true.
+- Honour `prefers-reduced-motion: reduce` in CSS and JavaScript.
+- Accessibility: semantic HTML, real `<button>` and `<label>` elements, `aria-label` on icon
+  buttons, a visible `:focus-visible` style, `aria-live` on changing results, text contrast of
+  at least 4.5:1, form errors in text (not only in color).
+- Responsive: design for 1440×900 and 390×844. Re-arrange the layout for mobile; do not only
+  shrink it. Touch targets are at least 40px.
+- Add a print stylesheet when the page has content worth printing.
+- Original work only: do not copy an existing game, app, website, brand, character or artwork.
+- No "lorem ipsum", no "coming soon", no buttons that do nothing. Sample data must look real.
+
+## Done when
+- 2027 shows Karfreitag 26.03., Ostermontag 29.03., Christi Himmelfahrt 06.05., Pfingstmontag
+  17.05., Fronleichnam 27.05.
+- Turning off Mariä Himmelfahrt removes 15.08. in every year; Friedensfest adds 08.08.
+- With a 4-day week (Mo–Do), Fridays cost nothing and the ranking changes.
+- The optimiser never exceeds budget − reserve, and the hero numbers match the stretch table.
+- The `.ics` file imports into a calendar with one all-day event per stretch.
+- Reloading the shared URL restores the same plan; the print sheet fits A4.
+- The shell matches the "Page shell" section exactly, and `CONFIG.shell = false` removes it.
+- Changing a value in CONFIG (a price, a time, a name) changes it everywhere on the page.
+- No console errors. Works from `file://` with the network turned off.
+- No horizontal overflow at 390×844 and at 1440×900.
+
+Return only the complete HTML file.

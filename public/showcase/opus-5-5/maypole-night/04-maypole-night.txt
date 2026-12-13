@@ -1,0 +1,130 @@
+# 04 · Maypole Night
+*Eight April nights. One maypole. Three villages that want it.*
+
+**Track:** W · Wildcard · **Place:** Oberland · fictional village "Lindachried" near Miesbach · **Style:** A2 16-bit RPG pixels · **Hero technique:** Canvas 2D · **Layout:** app · **Theme:** Dark
+
+Build a complete, polished, single-file web product called **Maypole Night**. Aim for 1,000 to 3,000
+lines. It must feel like a finished product that real people use, not a demo.
+
+## The product
+An original top-down night-watch game about Maibaumstehlen. The young men's club guards the cut maypole for eight nights (23 to 30 April). Rivals win if they move the pole while no guard has a hand on it; a stolen pole is ransomed with beer and a Brotzeit. First, place guards; then patrol with a lantern.
+
+## Who uses it
+Bavarians, Burschenvereine and friends of Bavaria. They share scores and seeds.
+
+## Features (build all of them)
+1. **Guard placement:** before each night, place N guards (start 3, max 7) on 8 named posts.
+2. **Night loop:** 22:00 to 05:00 in 120 s. Move with a lantern. Guards' alertness decays (Maibaum post 1.6× faster); asleep means no light. Walk near a guard to wake him.
+3. **Raiders** spawn from 6 map edges and follow a flow field that avoids lit tiles. Exposure in light spots them. The horn (20 s cooldown) repels all spotted raiders and wakes all guards. Touch a raider to catch him.
+4. **Theft rule:** raiders at the pole build lift progress (faster in groups). A player or awake Maibaum guard within 22 px is a "hand on the pole" and stops it, but pulling thieves drain the player's grip and the guard's alertness; waking a guard has an 8 s cooldown. Full progress means theft: ransom costs 1 of 2 honour hearts and half the Brotzeit.
+5. **Brotzeit shop:** caught 3, repelled 1, night survived 4 + night number, clean night +3. Upgrades: extra guard, lanterns, coffee, pole lantern, horn, farm dog, Haferlschuhe.
+6. **Difficulty and weather** per night in CONFIG (raiders, speed, dozing); seeded weather: clear, moon, fog, rain.
+7. **Seeded runs:** `#seed=` in the URL; a daily seed from the Berlin date. Score: caught 100, repelled 40, night 250 × n.
+8. **Persistence and sharing:** best score, mute, language and the run between nights in `localStorage`; share text plus seed URL by Web Share, clipboard or copy box.
+
+## Content and data
+- CONFIG keys: `shell`, `village`, `rivals`, `posts`, `nights`, `weather`, `scoring`, `shop`, `music`, `i18n`.
+- Names are fictional. The last night is the Freinacht.
+- German default; every string in DE and EN. Embedded data only.
+
+## Screens and states
+Title (village alive), placement, night, theft cutscene, dawn result, shop, game over. Pause when hidden. Mobile: camera follows the player at 2×, minimap, bottom toolbar.
+
+## Controls
+| Action | Mouse | Touch | Keyboard |
+|---|---|---|---|
+| Move | hold on map | hold on map | WASD / arrows |
+| Place guard | click post | tap post | 1–8 |
+| Horn | button | button | Space |
+| Pause / mute / help | buttons | buttons | P / M / ? |
+
+## Design guide
+- **Art direction:** a 16-bit RPG at night: pixel village, onion-dome church, white-blue spiral pole with guild figures, warm lantern pools in ordered-dithered darkness, bevelled windows.
+- **Palette:** `--nacht #1a1230` background, `--tinte #0c0820` darkness, `--laterne #ffcf5a` light, `--glut #ff8a2a` alarm, `--rautenblau #2f6fd0` pole, `--putz #e8e0d0` text, `--tanne #1f3a2a` forest, `--fenster #3a2f6a` window.
+- **Typography:** canvas bitmap font 3×5; HTML "Courier New", "Nimbus Mono PS", monospace; tabular numbers, uppercase labels.
+- **Shapes:** square corners, 2 px bevels, 8 px unit.
+- **Texture:** low-res buffer, integer scale, `image-rendering: pixelated`; Bayer 4×4 light bands.
+- **Motion:** flicker, step frames, falling pole; reduced motion removes flicker and shake.
+- **Sound:** chiptune Ländler in 3/4, night theme, horn, catch, theft and rooster; mute toggle.
+- **Voice:** dry Bavarian humour. "Nacht beginnen" · "Der Baum steht!" · "Gestohlen! Auslöse fällig."
+- **Shell skin:** thin dark bevelled bars, amber links.
+- **Signature moment:** the pole tips and leaves on rivals' shoulders.
+- **Avoid:** existing characters, smooth gradients, blurry scaling, real club names.
+
+## Page shell (required: identical structure on every page of this collection)
+This page belongs to a series. Build this shell exactly. Restyle it in this project's design
+language (the "Shell skin" in the design guide), but keep the structure, order, text and sizes.
+The shell is removable: `CONFIG.shell = false` hides the header and footer shell, so the page
+can be handed to a client without them.
+
+- `<body data-project="04" data-slug="maypole-night" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="app">`
+- First element: a skip link "Skip to content" to `#app`, visible only on focus.
+- **Layout `app`:** `body` is a CSS grid with rows `auto 1fr auto` and `height: 100dvh`. The
+  product lives in `<main id="app">` and fills the middle row. The document does not scroll on
+  desktop; the product may scroll inside `main`.
+- **Layout `site`:** the document scrolls normally. The shell header is the first thing on the
+  page, above the site's own navigation. The shell footer is the last thing, below the site's
+  own footer. The site's own content lives in `<main id="app">`.
+- **Shell header** `<header class="shell-header">`, one thin row, 32 to 44px tall:
+  - Left: `<a class="shell-home" href="https://mehditalebi.dev">` with "←", a small logo mark and the
+    text "mehditalebi.dev".
+  - After it: `<a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>` and
+    `<span class="shell-index">04 / 10</span>`. Under 600px wide, hide the collection name.
+  - Right: `<span class="shell-title">Maypole Night</span>`, a DE/EN switch if the page is bilingual,
+    and a `?` button (`<button class="shell-help" aria-label="Help">`) that opens the help overlay.
+- **Shell footer** `<footer class="shell-footer">`, 32 to 56px tall (it may wrap to 2 lines
+  under 600px), small text, items in this order, separated by "·":
+  1. "Nº 04 · Maypole Night"
+  2. "Built by Claude Opus 5.5 from one prompt"
+  3. "Style: 16-bit RPG pixels"
+  4. Track W: "A Munich side project"
+  5. `<a href="04-maypole-night.txt">Prompt</a>`
+  6. `<a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a>`
+  7. "© 2026 Mehdi Talebi"
+- Help overlay: a modal dialog with what the page does, the controls table, and a close button.
+  `Esc` and the `?` key toggle it. Focus moves into it and returns to the `?` button on close.
+- Also set: `<html lang>` to the active language, `<title>Maypole Night · Opus 5.5 · Ten Worlds</title>`,
+  a `<meta name="description">`, `<meta name="theme-color">` with the page background, a
+  viewport meta with `viewport-fit=cover`, and an inline SVG favicon as a data URI that matches
+  the logo mark.
+
+## Technical rules
+- Deliver one file, `04-maypole-night.html`. All HTML, CSS and JavaScript are inline.
+- `const CONFIG = { … }` is the first thing in the script. It holds all content, all DE/EN
+  strings, all rule constants and all sample data. No content is hard-coded elsewhere.
+- Network: the page must work fully with no network. Load no CDNs, libraries, web fonts,
+  images, audio files or analytics. Draw everything with SVG, Canvas, CSS or raw WebGL.
+  Synthesize sound with the Web Audio API. Only if this brief names it, the page may fetch live
+  data from one of these keyless public APIs: Open-Meteo (api.open-meteo.com), Bright Sky / DWD
+  (api.brightsky.dev), Energy-Charts (api.energy-charts.info), Nager.Date (date.nager.at).
+  Use a 6-second timeout. On any failure (offline, CORS, `file://`, bad data), use the embedded
+  sample data and show the chip "Sample data". With live data, show the source and fetch time.
+- Use system font stacks only, as given in the design guide.
+- Use `Intl` with locale `de-DE` (or `en-GB` in English mode) and time zone `Europe/Berlin` for
+  all numbers, money, dates and times.
+- No cookies and no tracking. Wrap every `localStorage` and `history` call in try/catch.
+- Audio (only if the page has sound): start the AudioContext on the first pointer or key event,
+  and give a visible mute toggle.
+- Use `requestAnimationFrame` for animation. Pause loops when `document.hidden` is true.
+- Honour `prefers-reduced-motion: reduce` in CSS and JavaScript.
+- Accessibility: semantic HTML, real `<button>` and `<label>` elements, `aria-label` on icon
+  buttons, a visible `:focus-visible` style, `aria-live` on changing results, text contrast of
+  at least 4.5:1, form errors in text (not only in color).
+- Responsive: design for 1440×900 and 390×844. Re-arrange the layout for mobile; do not only
+  shrink it. Touch targets are at least 40px.
+- Add a print stylesheet when the page has content worth printing.
+- Original work only: do not copy an existing game, app, website, brand, character or artwork.
+- No "lorem ipsum", no "coming soon", no buttons that do nothing. Sample data must look real.
+
+## Done when
+- Placing a guard on a post lights it; the count limit holds.
+- A raider in a lantern shows "!"; the horn sends him home and adds Brotzeit.
+- A hand on the pole stops lift progress; without one the pole is stolen and a heart is lost.
+- Surviving to 05:00 opens the shop; purchases change radius, speed or guard count.
+- The same seed gives the same spawns and weather; the best score survives a reload.
+- The shell matches the "Page shell" section exactly, and `CONFIG.shell = false` removes it.
+- Changing a value in CONFIG (a price, a time, a name) changes it everywhere on the page.
+- No console errors. Works from `file://` with the network turned off.
+- No horizontal overflow at 390×844 and at 1440×900.
+
+Return only the complete HTML file.

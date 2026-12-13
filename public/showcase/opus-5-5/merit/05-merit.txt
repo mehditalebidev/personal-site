@@ -1,0 +1,180 @@
+# 05 · Merit
+*Move the wind slider and watch which plant sets the price.*
+
+**Track:** E (explorable explanation) · **Place:** Germany (DE-LU bidding zone) · **Style:** B4 Bauhaus · **Hero technique:** SVG · **Layout:** app · **Theme:** Light
+
+Build a complete, polished, single-file web product called **Merit**. Aim for 1,000 to 3,000
+lines. It must feel like a finished product that real people use, not a demo.
+
+## The product
+Merit is an explorable explanation of the merit order (Merit-Order) and of price formation in the
+German–Luxembourg day-ahead market. Every plant type is a Bauhaus rectangle: width = available
+capacity (GW), height = marginal cost (€/MWh), stacked from cheap to expensive. In the first 10
+seconds the user drags the wind slider and sees the stack slide, the red clearing circle move,
+another plant become the price setter and the inframarginal rent change. Main task: understand
+why one plant sets the price for all, why gas sets it so often, and why prices go negative.
+
+## Who uses it
+Students, journalists and energy analysts who must explain the Strompreis to others. Textbook
+charts are static; this one recomputes the clearing price, the price setter and the producer
+surplus at once from six inputs, and replays a simulated day in 15-minute steps.
+
+## Features (build all of them)
+1. **Marginal cost model.** For each unit: MC = fuel price ÷ efficiency + CO2 price × emission
+   factor ÷ efficiency + variable O&M. Each thermal technology has 2 to 3 units with different
+   efficiencies, so the stack has steps. A hover/focus card shows the three cost parts as a
+   stacked bar.
+2. **Supply stack (bids, illustrative).** Price-taking renewables (fixed tariff, small rooftop PV,
+   40 % of solar) at −500 (the SDAC price floor); must-run CHP 7 GW at −40; wind with market
+   premium at −10; solar with market premium at −5; hydro and biomass 6 GW at 10; lignite,
+   hard coal, CCGT, OCGT, oil by MC; storage discharge 9 GW at 1.45 × the cheapest CCGT MC; imports up to the
+   interconnector slider at 1.10 × the cheapest CCGT MC; demand response 2 GW at 600. Nuclear: a
+   dashed empty slot "0 GW since 15 April 2023".
+3. **Demand side.** Inelastic load (slider) plus flexible bids: storage charging 8 GW at ≤ 15 and
+   exports (capacity = interconnector slider) at ≤ 20. Draw demand as a black step line.
+4. **Clearing.** Uniform pay-as-clear price at the first step where supply ≥ demand. Name the
+   price setter (a plant, "storage charging" or "exports"). If supply runs out, show "scarcity ·
+   price cap (illustrative)". Show price, setter, residual load, dispatched GW per technology,
+   inframarginal rent (Σ dispatched GW × 1,000 × (price − cost), cost of renewables = 0) and total
+   cost of the hour, all `aria-live`.
+5. **Six sliders.** Wind 0–60 GW (20), solar 0–55 GW (10), demand 35–85 GW (60), gas 10–150
+   €/MWh_th (35), CO2 0–200 €/t (70), interconnector 0–18 GW (10).
+6. **Story chapters.** 1 What sets the price · 2 Why gas sets it so often · 3 Negative prices on
+   sunny, windy weekends · 4 The role of CO2 (button animates CO2 20 → 160) · 5 A day in 96
+   steps. Each chapter sets a preset and highlights one part of the chart.
+7. **24-hour mode.** Day types (winter workday, sunny windy Sunday in May, Dunkelflaute, summer
+   workday) give 96 quarter-hour profiles of load, wind and solar. A scrubber and Play step
+   through them; a strip of 96 coloured cells shows the price setter of each MTU, a line shows the
+   price; a tally counts MTUs per price setter. Export the day as CSV.
+8. **Glossary drawer** (G): merit order, marginal cost, pay-as-clear, inframarginal rent, residual
+   load, must-run, market premium, EU ETS, emission factor, efficiency, day-ahead, MTU, bidding
+   zone, SDAC, interconnector, Dunkelflaute, Strompreis, TSO.
+9. **Persistence and sharing.** `localStorage` for all inputs; hash `#w=20&s=10&d=60&g=35&c=70&i=10&m=day&day=sunday&t=48`;
+   "Copy link"; print view (A4: chart, readouts, dispatch table).
+
+## Content and data
+- CONFIG keys: `shell`, `locale` ('de-DE'), `meta`, `sliders`, `fuels` (lignite 4, hard coal 11,
+  oil 45 €/MWh_th; EF t/MWh_th: lignite 0.40, coal 0.34, gas 0.202, oil 0.267), `units` (lignite
+  15 GW eff 0.42/0.38/0.35; coal 12 GW 0.45/0.41/0.37; CCGT 20 GW 0.60/0.55/0.50; OCGT 6 GW
+  0.38/0.33; oil 1.5 GW 0.35; VOM 3–8 €/MWh), `bids`, `demandFlex`, `days`, `chapters`,
+  `glossary`, `strings`. All capacities and costs are illustrative.
+- Facts: DE-LU bidding zone; day-ahead closes 12:00 CET, 15-minute MTUs since October 2025;
+  SDAC floor −500 €/MWh; last German nuclear plants closed 15 April 2023; four TSOs 50Hertz,
+  Amprion, TenneT, TransnetBW.
+- English first, German terms in brackets. Labels: "Simulated data", "Illustrative numbers",
+  "Education only · no investment advice".
+
+## Screens and states
+First load: chapter 1, a cleared market at about 90 €/MWh with CCGT as price setter. Desktop:
+story rail left (300px), chart centre with a readout bar on top, control panel right. Mobile
+(390×844): readout, chart (46vh), then tabs Story / Controls / Day. Help overlay; glossary
+drawer; print sheet.
+
+## Controls
+| Action | Mouse | Touch | Keyboard |
+|---|---|---|---|
+| Change an input | Drag slider | Drag slider | Tab, arrows, PgUp/PgDn |
+| Inspect a plant | Hover block | Tap block | Tab to block |
+| Previous / next chapter | Buttons | Buttons | ← / → |
+| Day mode, play, step | Buttons, scrubber | Same | D, Space, , . |
+| Glossary, copy link, reset | Buttons | Buttons | G, C, R |
+| Help | ? button | ? button | ? / Esc |
+
+## Design guide
+- **Art direction:** Bauhaus Dessau 1925–30: primary planes, circle, square and triangle,
+  heavy black rules, asymmetric balance, type set on a grid. The merit order is a composition of
+  flat rectangles on ecru paper; the clearing point is a red circle; the price line is a black bar.
+- **Palette:** `--ecru #efe8d8` background, `--paper #f8f4ea` panels, `--ink #151412` text,
+  `--rot #c8321f` CCGT and clearing, `--gelb #f1b81c` solar, `--blau #1d4f91` wind,
+  `--kohle #2b2a28` lignite, `--grau #6e695f` coal and secondary text, `--stahl #8fa3b4` storage.
+- **Typography:** display Futura, "Century Gothic", "URW Gothic", sans-serif, uppercase with
+  0.08em tracking; body "Helvetica Neue", Arial, sans-serif 15px; numbers with
+  `font-variant-numeric: tabular-nums`; price readout 56px.
+- **Shapes and surfaces:** radius 0, 2px black rules, no shadows, 8px grid.
+- **Texture and rendering:** SVG `<pattern>` hatches for price-taking PV, must-run, imports and
+  rent; undispatched capacity at 30 % opacity.
+- **Iconography:** circle, square, triangle primitives only.
+- **Motion:** blocks tween 320ms `cubic-bezier(.2,.8,.2,1)`; signature: the red circle drops
+  onto the new crossing and the price setter lifts with a black tag. Reduced motion: no tweens.
+- **Sound:** silent.
+- **Voice:** clear, exact, calm. "Next chapter →", "Gas sets the price", "Supply runs out:
+  scarcity price".
+- **Shell skin:** ecru bars, 2px black rules, Futura caps, a red circle logo mark.
+- **Signature moment:** the circle sinks below the zero line and the readout turns blue.
+- **Avoid:** gradients, rounded corners, decorative icons, fake precision, pie charts.
+
+## Page shell (required: identical structure on every page of this collection)
+This page belongs to a series. Build this shell exactly. Restyle it in this project's design
+language (the "Shell skin" in the design guide), but keep the structure, order, text and sizes.
+The shell is removable: `CONFIG.shell = false` hides the header and footer shell, so the page
+can be handed to a client without them.
+
+- `<body data-project="05" data-slug="merit" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="app">`
+- First element: a skip link "Skip to content" to `#app`, visible only on focus.
+- **Layout `app`:** `body` is a CSS grid with rows `auto 1fr auto` and `height: 100dvh`. The
+  product lives in `<main id="app">` and fills the middle row. The document does not scroll on
+  desktop; the product may scroll inside `main`.
+- **Shell header** `<header class="shell-header">`, one thin row, 32 to 44px tall:
+  - Left: `<a class="shell-home" href="https://mehditalebi.dev">` with "←", a small logo mark and the
+    text "mehditalebi.dev".
+  - After it: `<a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>` and
+    `<span class="shell-index">05 / 10</span>`. Under 600px wide, hide the collection name.
+  - Right: `<span class="shell-title">Merit</span>`, a DE/EN switch if the page is bilingual,
+    and a `?` button (`<button class="shell-help" aria-label="Help">`) that opens the help overlay.
+- **Shell footer** `<footer class="shell-footer">`, 32 to 56px tall (it may wrap to 2 lines
+  under 600px), small text, items in this order, separated by "·":
+  1. "Nº 05 · Merit"
+  2. "Built by Claude Opus 5.5 from one prompt"
+  3. "Style: Bauhaus"
+  4. "Ohne Gewähr · Simulated data"
+  5. `<a href="05-merit.txt">Prompt</a>`
+  6. `<a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a>`
+  7. "© 2026 Mehdi Talebi"
+- Help overlay: a modal dialog with what the page does, the controls table, and a close button.
+  `Esc` and the `?` key toggle it. Focus moves into it and returns to the `?` button on close.
+- Also set: `<html lang>` to the active language, `<title>Merit · Opus 5.5 · Ten Worlds</title>`,
+  a `<meta name="description">`, `<meta name="theme-color">` with the page background, a
+  viewport meta with `viewport-fit=cover`, and an inline SVG favicon as a data URI that matches
+  the logo mark.
+
+## Technical rules
+- Deliver one file, `05-merit.html`. All HTML, CSS and JavaScript are inline.
+- `const CONFIG = { … }` is the first thing in the script. It holds all content, all DE/EN
+  strings, all rule constants and all sample data. No content is hard-coded elsewhere.
+- Network: the page must work fully with no network. Load no CDNs, libraries, web fonts,
+  images, audio files or analytics. Draw everything with SVG, Canvas, CSS or raw WebGL.
+  Synthesize sound with the Web Audio API. Only if this brief names it, the page may fetch live
+  data from one of these keyless public APIs: Open-Meteo (api.open-meteo.com), Bright Sky / DWD
+  (api.brightsky.dev), Energy-Charts (api.energy-charts.info), Nager.Date (date.nager.at).
+  Use a 6-second timeout. On any failure (offline, CORS, `file://`, bad data), use the embedded
+  sample data and show the chip "Sample data". With live data, show the source and fetch time.
+- Use system font stacks only, as given in the design guide.
+- Use `Intl` with locale `de-DE` (or `en-GB` in English mode) and time zone `Europe/Berlin` for
+  all numbers, money, dates and times.
+- No cookies and no tracking. Wrap every `localStorage` and `history` call in try/catch.
+- Audio (only if the page has sound): start the AudioContext on the first pointer or key event,
+  and give a visible mute toggle.
+- Use `requestAnimationFrame` for animation. Pause loops when `document.hidden` is true.
+- Honour `prefers-reduced-motion: reduce` in CSS and JavaScript.
+- Accessibility: semantic HTML, real `<button>` and `<label>` elements, `aria-label` on icon
+  buttons, a visible `:focus-visible` style, `aria-live` on changing results, text contrast of
+  at least 4.5:1, form errors in text (not only in color).
+- Responsive: design for 1440×900 and 390×844. Re-arrange the layout for mobile; do not only
+  shrink it. Touch targets are at least 40px.
+- Add a print stylesheet when the page has content worth printing.
+- Original work only: do not copy an existing game, app, website, brand, character or artwork.
+- No "lorem ipsum", no "coming soon", no buttons that do nothing. Sample data must look real.
+
+## Done when
+- Wind 20 → 30 GW at demand 60 GW moves the price setter from gas to coal or lignite.
+- Chapter 3 shows a negative price with must-run or wind setting it.
+- CO2 20 → 160 €/t moves lignite above CCGT in the stack.
+- The day mode "sunny windy Sunday" shows negative prices around noon and an evening peak.
+- The hover card's three cost parts add up to the shown MC.
+- Reloading the shared URL restores the same state; the print sheet fits A4.
+- The shell matches the "Page shell" section exactly, and `CONFIG.shell = false` removes it.
+- Changing a value in CONFIG (a price, a time, a name) changes it everywhere on the page.
+- No console errors. Works from `file://` with the network turned off.
+- No horizontal overflow at 390×844 and at 1440×900.
+
+Return only the complete HTML file.

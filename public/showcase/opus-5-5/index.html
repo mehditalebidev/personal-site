@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Opus 5.5 · Ten Worlds · Mehdi Talebi</title>
+<meta name="description" content="Ten single-file web products about Munich, Bavaria and the European energy sector, each built by Claude Opus 5.5 from one prompt.">
+<meta name="theme-color" content="#f4f1ea">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://mehditalebi.dev/showcase/opus-5-5/">
+<style>
+  :root { --ink:#1d1b18; --paper:#f4f1ea; --muted:#5c574e; --line:#d8d1c3; --accent:#b4441f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color:inherit; }
+  .top { display:flex; gap:1rem; align-items:center; padding:.75rem clamp(1rem,4vw,3rem); border-bottom:1px solid var(--line); font-size:.9rem; }
+  .top a { text-decoration:none; } .top a:hover { text-decoration:underline; }
+  header.intro { padding:clamp(2rem,6vw,5rem) clamp(1rem,4vw,3rem) 2rem; max-width:70rem; }
+  h1 { font-size:clamp(2.2rem,6vw,4.5rem); line-height:1; margin:0 0 1rem; letter-spacing:-.02em; }
+  header.intro p { color:var(--muted); max-width:44rem; margin:.25rem 0; }
+  ul { list-style:none; margin:0; padding:0 clamp(1rem,4vw,3rem) 4rem; display:grid; gap:1.5rem; grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr)); }
+  .card a { display:flex; flex-direction:column; gap:.3rem; text-decoration:none; height:100%; }
+  .card img { width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; border-radius:6px; border:1px solid var(--line); background:#ddd; transition:transform .2s ease; }
+  .card a:hover img, .card a:focus-visible img { transform:translateY(-3px); }
+  .card a:focus-visible { outline:3px solid var(--accent); outline-offset:4px; border-radius:6px; }
+  .nn { font-size:.8rem; color:var(--accent); font-weight:600; letter-spacing:.04em; text-transform:uppercase; margin-top:.4rem; }
+  .card strong { font-size:1.35rem; line-height:1.2; }
+  .hook { color:var(--ink); }
+  .meta { color:var(--muted); font-size:.85rem; }
+  footer { padding:1.5rem clamp(1rem,4vw,3rem); border-top:1px solid var(--line); color:var(--muted); font-size:.85rem; }
+  @media (prefers-reduced-motion: reduce) { .card img { transition:none; } }
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Site"><a href="/">← mehditalebi.dev</a><a href="/projects/">Projects</a></nav>
+<header class="intro">
+  <h1>Opus 5.5 · Ten Worlds</h1>
+  <p>Ten single-file web products: pitch sites for local businesses, public tools for Bavaria, energy-market explainers and two Munich games.</p>
+  <p>Each page was built by Claude Opus 5.5 from one written brief. Every page works offline, sets no cookies and loads no external files. Each footer links to its prompt.</p>
+</header>
+<main><ul>
+    <li class="card">
+      <a href="piped/">
+        <img src="piped/thumb.jpg" alt="" width="720" height="450" loading="lazy">
+        <span class="nn">Nº 01 · Pitch site</span>
+        <strong>Piped</strong>
+        <span class="hook">Build your Torte layer by layer; price, allergens and pickup date update live.</span>
+        <span class="meta">L7 Cake and frosting · München · Haidhausen</span>
+      </a>
+    </li>
+    <li class="card">
+      <a href="gate-closure/">
+        <img src="gate-closure/thumb.jpg" alt="" width="720" height="450" loading="lazy">
+        <span class="nn">Nº 02 · Energy</span>
+        <strong>Gate Closure</strong>
+        <span class="hook">Your wind forecast is wrong. Close the gap before the market closes.</span>
+        <span class="meta">E1 Trading terminal · DE-LU bidding zone</span>
+      </a>
+    </li>
+    <li class="card">
+      <a href="bridge-days/">
+        <img src="bridge-days/thumb.jpg" alt="" width="720" height="450" loading="lazy">
+        <span class="nn">Nº 03 · Public tool</span>
+        <strong>Bridge Days</strong>
+        <span class="hook">Find the bridge days, plan the whole year, import it with one file.</span>
+        <span class="meta">K22 Typography first · Bayern</span>
+      </a>
+    </li>
+    <li class="card">
+      <a href="maypole-night/">
+        <img src="maypole-night/thumb.jpg" alt="" width="720" height="450" loading="lazy">
+        <span class="nn">Nº 04 · Wildcard</span>
+        <strong>Maypole Night</strong>
+        <span class="hook">Guard your village maypole for eight April nights. The neighbours want it.</span>
+        <span class="meta">A2 16-bit RPG pixels · Oberland · near Miesbach</span>
+      </a>
+    </li>
+    <li class="card">
+      <a href="merit/">
+        <img src="merit/thumb.jpg" alt="" width="720" height="450" loading="lazy">
+        <span class="nn">Nº 05 · Energy</span>
+        <strong>Merit</strong>
+        <span class="hook">Move the wind slider and watch which plant sets the price.</span>
+        <span class="meta">B4 Bauhaus · Germany (DE-LU)</span>
+      </a>
+    </li>
+    <li class="card">
+      <a href="picture-palace/">
+        <img src="picture-palace/thumb.jpg" alt="" width="720" height="450" loading="lazy">
+        <span class="nn">Nº 06 · Pitch site</span>
+        <strong>Picture Palace</strong>
+        <span class="hook">Tonight's programme as a 1920s poster, with seat requests and calendar files.</span>
+        <span class="meta">J13 Weimar cabaret · München · Obergiesing</span>
+      </a>
+    </li>
+    <li class="card">
+      <a href="paper-trail/">
+        <img src="paper-trail/thumb.jpg" alt="" width="720" height="450" loading="lazy">
+        <span class="nn">Nº 07 · Public tool</span>
+        <strong>Paper Trail</strong>
+        <span class="hook">Your Munich paperwork route, in the right order, with real deadlines.</span>
+        <span class="meta">K23 Metropolitan · München</span>
+      </a>
+    </li>
+    <li class="card">
+      <a href="chime-tower/">
+        <img src="chime-tower/thumb.jpg" alt="" width="720" height="450" loading="lazy">
+        <span class="nn">Nº 08 · Wildcard</span>
+        <strong>Chime Tower</strong>
+        <span class="hook">Compose a tower show of chimes and dancing figures; share it as a link.</span>
+        <span class="meta">J17 Maypole and guild signs · München · Altstadt</span>
+      </a>
+    </li>
+    <li class="card">
+      <a href="coupling/">
+        <img src="coupling/thumb.jpg" alt="" width="720" height="450" loading="lazy">
+        <span class="nn">Nº 09 · Energy</span>
+        <strong>Coupling</strong>
+        <span class="hook">Scrub through a day of European prices and cross-border flows.</span>
+        <span class="meta">E10 Satellite / GIS ops · Europe</span>
+      </a>
+    </li>
+    <li class="card">
+      <a href="end-grain/">
+        <img src="end-grain/thumb.jpg" alt="" width="720" height="450" loading="lazy">
+        <span class="nn">Nº 10 · Pitch site</span>
+        <strong>End Grain</strong>
+        <span class="hook">Configure a solid-wood shelf; price and cut list update live.</span>
+        <span class="meta">L10 Wood marquetry · Lüneburg</span>
+      </a>
+    </li>
+</ul></main>
+<footer>© 2026 Mehdi Talebi · Source on <a href="https://github.com/mehditalebidev/opus-5-5-showcase">GitHub</a></footer>
+</body>
+</html>

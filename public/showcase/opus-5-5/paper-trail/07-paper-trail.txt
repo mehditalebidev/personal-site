@@ -1,0 +1,208 @@
+# 07 · Paper Trail
+*New in Munich? Here is your paperwork route, station by station, with the real deadlines.*
+
+**Track:** T · Public tool · **Place:** München · citywide · **Style:** K23 Metropolitan · **Hero technique:** DOM/CSS · **Layout:** app · **Theme:** Light
+
+Build a complete, polished, single-file web product called **Paper Trail**. Aim for 1,000 to 3,000
+lines. It must feel like a finished product that real people use, not a demo.
+
+## The product
+Paper Trail is a personal bureaucracy route for people who move to Munich. The user answers six
+short questions (move-in date, citizenship, work status, family, flat contract, extras) and gets a
+transit-map style line of "stations": each station is one office visit or one task, in the correct
+order, with a deadline computed from the move-in date. In the first 10 seconds the user sees a full
+sample route (move-in on the first day of next month, EU citizen, employed, alone, flat contract)
+and the next station highlighted. Main task: know what to do first, by when, and what to bring.
+
+## Who uses it
+New arrivals in Munich (many of them read English better than German) and HR teams that relocate
+staff. Today they collect advice from forums, miss the two-week Anmeldung deadline, or go to the
+Bürgerbüro without the landlord confirmation. This tool gives one ordered route with dates, a
+document list per station, a calendar file and a printable checklist, in German and English.
+
+## Features (build all of them)
+1. **Six questions.** (1) Move-in date (date input, default: first day of next month) plus an
+   optional start date of work or studies (default: move-in date). (2) Citizenship: EU/EEA/CH or
+   non-EU. (3) Status: employed, self-employed, student. (4) Family: alone, with partner, number of
+   children 0 to 6. (5) Flat contract: yes, sublet/temporary, not yet. (6) Extras (checkboxes): need
+   a bank account, bring a car, have a non-EU driving licence, want the Deutschlandticket.
+   Every change recomputes the route at once.
+2. **Route engine.** Each step in CONFIG has an id, a line (housing, money, health, family,
+   mobility), a condition on the answers, an anchor (`move`, `anmeldung`, `start`, `steuerid`) and
+   an offset in days, a deadline type (`legal` or `illustrative`) and a legal reference where one
+   exists. Steps and rules:
+   - Wohnungsgeberbestätigung from the landlord: target the move-in date; the landlord must
+     confirm within 2 weeks (§19 BMG). If "not yet" a flat: a warning station "Find a flat first",
+     because the Anmeldung needs an address.
+   - Anmeldung at a Bürgerbüro of the Kreisverwaltungsreferat (KVR): move-in + 14 days (§17
+     Bundesmeldegesetz), legal. Partner and children can register in the same visit.
+   - Rundfunkbeitrag registration (one fee per flat): move-in + 30 days, illustrative; skip note
+     if a flatmate already pays. Monthly amount from CONFIG.
+   - Health insurance (statutory or private): before the start date, legal for employees and
+     students. Then the social security number arrives by post.
+   - Bank account: Anmeldung + 7 days, illustrative; before the first salary.
+   - Steuer-ID letter from the Bundeszentralamt für Steuern: arrives Anmeldung + 21 days,
+     illustrative. Employees give it to the employer (without it: tax class VI).
+   - Self-employed: "Fragebogen zur steuerlichen Erfassung" to the Finanzamt within 1 month of
+     the start (§138 AO); Gewerbeanmeldung note for trades.
+   - Non-EU: residence permit at the Ausländerbehörde (KVR) before the entry visa ends:
+     move-in + 90 days, illustrative, editable in the questions.
+   - Children: Kindergeld at the Familienkasse after the Steuer-ID arrives; paid back for at most
+     6 months, so deadline move-in + 6 months. Amount per child from CONFIG, illustrative.
+   - Non-EU licence: valid for 6 months after the move; exchange at the Führerscheinstelle by
+     move-in + 6 months. Car: registration at the Kfz-Zulassungsstelle, move-in + 30, illustrative.
+   - Deutschlandticket (MVG): optional, order before the month you start; price from CONFIG.
+   Sort stations by deadline, but a step never comes before a step it depends on.
+3. **Hero: the line map.** A vertical transit-style route drawn with DOM and CSS: one thick track
+   that changes colour per line, round station markers, a label, the office name, the deadline
+   chip ("bis Fr., 15.01.2027 · in 12 Tagen", "überfällig" in red, "erledigt" struck out), and
+   interchange marks where two lines meet. A small tram marker sits at the next open station and
+   glides there when a station is done.
+4. **Station detail.** Selecting a station shows: what, where (office name only, no links), by
+   when, why, the documents to bring as a checklist, and a legal or "illustrative" badge.
+5. **Progress.** Ticking a station marks it done; a progress bar "4 von 11 Stationen" and the
+   filled part of the track grow.
+6. **Exports.** `.ics` with one all-day event per open deadline, each with an alarm 3 days before;
+   a printable A4 checklist; "Copy link" for the share URL.
+7. **Persistence and sharing.** Answers, done stations and language save to `localStorage`. The
+   URL hash holds the answers and done ids (`#m=2027-01-01&c=eu&w=emp&p=0&k=0&h=yes&x=bank&d=wgb`);
+   opening such a link restores the route.
+
+## Content and data
+- CONFIG keys: `shell`, `defaultLang`, `lines` (id, colour, DE/EN name), `steps` (as above, with
+  DE/EN title, office, why, docs list), `rules` (anmeldungDays 14, `rundfunk` 18.36 € per month,
+  year 2025, illustrative; `deutschlandticket` 63 € per month, year 2026; `kindergeld` 259 € per
+  child per month, year 2026, illustrative; `visaDays` 90 illustrative; `steuerIdDays` 21
+  illustrative; `licenceMonths` 6; `kindergeldBackMonths` 6), `strings` (DE/EN), `help`.
+- Sample documents: passport or ID card, Wohnungsgeberbestätigung, completed registration form,
+  marriage and birth certificates (with translation), rental contract, employment contract,
+  Meldebescheinigung, biometric photo, visa, insurance certificate.
+- Languages: German first. Every string exists in DE and EN. If no language is saved and the
+  browser language does not start with "de", open in English, because most users are new arrivals.
+- Data source: embedded rules only. No live data.
+- Disclaimer on screen, in print and in the `.ics`: "Ohne Gewähr · keine Rechtsberatung". Office
+  names are given; no addresses, no links. Illustrative numbers carry the badge "illustrativ".
+
+## Screens and states
+- First load: the sample route, the next station selected, the detail panel filled.
+- Desktop 1440×900: three columns: questions (320px), the line map (flexible, scrolls inside),
+  station detail (380px). Top bar of the map: progress, `.ics`, print, copy link.
+- Mobile 390×844: a bottom tab bar "Fragen / Route / Station"; the route is the default tab;
+  tapping a station opens the Station tab.
+- States: a deadline in the past turns the chip red "überfällig"; all done shows "Endstation
+  erreicht"; an invalid date shows an error in text under the field.
+- Help overlay with the controls table. Print: an A4 checklist with boxes, dates and documents.
+
+## Controls
+| Action | Mouse | Touch | Keyboard |
+|---|---|---|---|
+| Answer a question | click field | tap field | Tab, arrows, Space |
+| Select a station | click station | tap station | ↑ / ↓ in the map |
+| Mark done | click the box | tap the box | Space or X |
+| Export calendar | `.ics` button | `.ics` button | I |
+| Print checklist | Print button | Print button | P |
+| Copy link | Link button | Link button | L |
+| Switch language | DE/EN | DE/EN | — |
+| Help | ? button | ? button | ? / Esc |
+
+## Design guide
+- **Art direction:** A metropolitan city guide: the calm confidence of a good transit diagram
+  and a printed city pocket guide. The route is a schematic line diagram (vertical, 45° free,
+  rounded joints), not a geographic map, and not a copy of any real network plan. Surfaces are
+  white cards on pale turquoise; type is bold, compact, set like signage.
+- **Palette:** `--isarwasser #d7efee` (page), `--bahnsteig #ffffff` (cards), `--asphalt #14232b`
+  (text), `--fahrplan #4a5d66` (secondary text, 6:1 on white), `--wohnen #00877a` (housing line),
+  `--geld #9a5c00` (money line), `--gesund #c4314b` (health line), `--familie #6a46b8` (family
+  line), `--mobil #1667b5` (mobility line).
+- **Typography:** display and body `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  numbers `tabular-nums`. Station names 16px/700; headings 24–32px/800, tight letter-spacing
+  -0.01em; line labels uppercase 11px/700 with 0.08em spacing.
+- **Shapes:** card radius 14px, station markers 22px circles with 4px ring, track 8px wide,
+  spacing unit 8px, soft shadow `0 1px 2px #14232b1a, 0 8px 24px #14232b14`.
+- **Texture:** a faint 24px dot grid on the page; a line-colour stripe on each detail card.
+- **Iconography:** inline SVG pictograms with 2px strokes: house, euro coin, cross, family, tram.
+- **Motion:** 220ms `cubic-bezier(.2,.8,.2,1)`; signature: the tram marker glides to the next
+  station and the track fill grows. Reduced motion: no glide, instant state.
+- **Sound:** silent.
+- **Voice:** direct, friendly, short. "Nächste Station: Anmeldung", "Kalender laden (.ics)",
+  "Dieses Datum stimmt nicht. Format: TT.MM.JJJJ."
+- **Shell skin:** white bar with a hairline, a small round-line logo mark, signage type.
+- **Signature moment:** ticking a station: the tram glides on and the line fills with colour.
+- **Avoid:** real network maps or operator logos, legal advice tone, links to offices, tiny text.
+
+## Page shell (required: identical structure on every page of this collection)
+This page belongs to a series. Build this shell exactly. Restyle it in this project's design
+language (the "Shell skin" in the design guide), but keep the structure, order, text and sizes.
+The shell is removable: `CONFIG.shell = false` hides the header and footer shell, so the page
+can be handed to a client without them.
+
+- `<body data-project="07" data-slug="paper-trail" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="app">`
+- First element: a skip link "Skip to content" to `#app`, visible only on focus.
+- **Layout `app`:** `body` is a CSS grid with rows `auto 1fr auto` and `height: 100dvh`. The
+  product lives in `<main id="app">` and fills the middle row. The document does not scroll on
+  desktop; the product may scroll inside `main`.
+- **Shell header** `<header class="shell-header">`, one thin row, 32 to 44px tall:
+  - Left: `<a class="shell-home" href="https://mehditalebi.dev">` with "←", a small logo mark and the
+    text "mehditalebi.dev".
+  - After it: `<a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>` and
+    `<span class="shell-index">07 / 10</span>`. Under 600px wide, hide the collection name.
+  - Right: `<span class="shell-title">Paper Trail</span>`, a DE/EN switch if the page is bilingual,
+    and a `?` button (`<button class="shell-help" aria-label="Help">`) that opens the help overlay.
+- **Shell footer** `<footer class="shell-footer">`, 32 to 56px tall (it may wrap to 2 lines
+  under 600px), small text, items in this order, separated by "·":
+  1. "Nº 07 · Paper Trail"
+  2. "Built by Claude Opus 5.5 from one prompt"
+  3. "Style: Metropolitan"
+  4. "Ohne Gewähr"
+  5. `<a href="07-paper-trail.txt">Prompt</a>`
+  6. `<a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a>`
+  7. "© 2026 Mehdi Talebi"
+- Help overlay: a modal dialog with what the page does, the controls table, and a close button.
+  `Esc` and the `?` key toggle it. Focus moves into it and returns to the `?` button on close.
+- Also set: `<html lang>` to the active language, `<title>Paper Trail · Opus 5.5 · Ten Worlds</title>`,
+  a `<meta name="description">`, `<meta name="theme-color">` with the page background, a
+  viewport meta with `viewport-fit=cover`, and an inline SVG favicon as a data URI that matches
+  the logo mark.
+
+## Technical rules
+- Deliver one file, `07-paper-trail.html`. All HTML, CSS and JavaScript are inline.
+- `const CONFIG = { … }` is the first thing in the script. It holds all content, all DE/EN
+  strings, all rule constants and all sample data. No content is hard-coded elsewhere.
+- Network: the page must work fully with no network. Load no CDNs, libraries, web fonts,
+  images, audio files or analytics. Draw everything with SVG, Canvas, CSS or raw WebGL.
+  Synthesize sound with the Web Audio API. Only if this brief names it, the page may fetch live
+  data from one of these keyless public APIs: Open-Meteo (api.open-meteo.com), Bright Sky / DWD
+  (api.brightsky.dev), Energy-Charts (api.energy-charts.info), Nager.Date (date.nager.at).
+  Use a 6-second timeout. On any failure (offline, CORS, `file://`, bad data), use the embedded
+  sample data and show the chip "Sample data". With live data, show the source and fetch time.
+- Use system font stacks only, as given in the design guide.
+- Use `Intl` with locale `de-DE` (or `en-GB` in English mode) and time zone `Europe/Berlin` for
+  all numbers, money, dates and times.
+- No cookies and no tracking. Wrap every `localStorage` and `history` call in try/catch.
+- Audio (only if the page has sound): start the AudioContext on the first pointer or key event,
+  and give a visible mute toggle.
+- Use `requestAnimationFrame` for animation. Pause loops when `document.hidden` is true.
+- Honour `prefers-reduced-motion: reduce` in CSS and JavaScript.
+- Accessibility: semantic HTML, real `<button>` and `<label>` elements, `aria-label` on icon
+  buttons, a visible `:focus-visible` style, `aria-live` on changing results, text contrast of
+  at least 4.5:1, form errors in text (not only in color).
+- Responsive: design for 1440×900 and 390×844. Re-arrange the layout for mobile; do not only
+  shrink it. Touch targets are at least 40px.
+- Add a print stylesheet when the page has content worth printing.
+- Original work only: do not copy an existing game, app, website, brand, character or artwork.
+- No "lorem ipsum", no "coming soon", no buttons that do nothing. Sample data must look real.
+
+## Done when
+- Move-in 01.02.2027 gives the Anmeldung deadline 15.02.2027 (§17 BMG, 14 days).
+- Non-EU adds the Ausländerbehörde station; EU removes it. Children add Kindergeld after the
+  Steuer-ID station.
+- "Not yet" a flat shows the "Find a flat first" warning before the Anmeldung.
+- Ticking a station moves the tram and updates "x von y Stationen".
+- The `.ics` imports with one all-day event per open deadline and a 3-day alarm.
+- Reloading the shared URL restores the answers and the done stations; print fits A4.
+- The shell matches the "Page shell" section exactly, and `CONFIG.shell = false` removes it.
+- Changing a value in CONFIG (a price, a time, a name) changes it everywhere on the page.
+- No console errors. Works from `file://` with the network turned off.
+- No horizontal overflow at 390×844 and at 1440×900.
+
+Return only the complete HTML file.

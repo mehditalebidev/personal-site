@@ -1,0 +1,134 @@
+# 08 · Chime Tower
+*Compose a tower show of chimes and dancing figures; share it as a link.*
+
+**Track:** W · Wildcard · **Place:** München · Altstadt (Marienplatz) · **Style:** J17 Maypole and guild signs · **Hero technique:** SVG · **Layout:** app · **Theme:** Light
+
+Build a complete, polished, single-file web product called **Chime Tower**. Aim for 1,000 to 3,000
+lines. It must feel like a finished product that real people use, not a demo.
+
+## The product
+A creative toy inspired by Munich's tradition of mechanical tower clocks with bells and dancing figures in the Altstadt. The tower and all figures are ORIGINAL: do not recreate the real Rathaus-Glockenspiel, its building, its figures or its tunes. The user composes a tower show on a step sequencer: bells tuned to a scale, plus one lane per painted wooden figure on a rotating platform. Play strikes the hour on the clock first, then runs the show at the tower. Main task: compose a short show and send it to a friend as a link.
+
+## Who uses it
+Munich families, tourists who saw the tower clocks on Marienplatz, and music-loving kids. Today they can only watch a show; here they write one. The sequencer is simple enough for a child, and the link, save slots and hourly mode give reasons to come back.
+
+## Features (build all of them)
+1. **Bell sequencer:** 9 bell rows (8 scale degrees plus a low Bourdon bell), 8 to 32 steps (default 16). A click toggles a note. Scales in CONFIG: G-Dur, D-Dur, F-Dur, G-Pentatonik. Bells are synthesized with Web Audio: additive partials of a church bell (hum 0.5, prime 1, tierce 1.2, quint 1.5, nominal 2, upper 2.51, 3.0, 4.07) with longer decay on lower partials, plus a short FM strike transient, through a generated reverb. Visible mute toggle.
+2. **Figure lanes:** one lane per figure. A click cycles the figure's allowed moves: turn, bow, dance, raise tankard, ring hammer. A platform lane rotates the turntable one slot forward or back. Figures stand on an ellipse; depth sets scale and order.
+3. **Playback:** tempo 60 to 200 steps per minute (default 120), loop on/off, hour strike mode full/one/off. Full strike counts the Europe/Berlin hour (1 to 12) on the Bourdon bell every 0.75 s while the clock hammer swings. A Web Audio lookahead scheduler keeps time; a playhead runs through the grid.
+4. **Presets:** 4 shows composed for this page (no real tunes): "Morgengruß", "Brauertanz", "Glockenregen", "Zunftreigen". The last two need unlocked items and show the goal that unlocks them.
+5. **Progression:** 8 composing goals unlock bells and figures, for example 8 notes played, a 5-step ascending run, two figures dancing on one step, a 3-bell chord, a full platform turn, a repeated 4-step motif, saving or sharing a show. Each unlock hangs a new wrought-iron guild sign on the maypole beside the tower.
+6. **Editing:** undo and redo (100 steps), clear, show title, show length.
+7. **Hourly mode:** "Jede volle Stunde spielen" plays the current show at each full hour on the Europe/Berlin clock while the page is open, with a countdown to the next show.
+8. **Persistence and sharing:** the whole show (title, tempo, length, scale, loop, strike mode, all lanes) is encoded in the URL hash as base64url JSON; a share button copies the link. 4 named localStorage save slots with de-DE date. Progress, mute and language persist.
+
+## Content and data
+- CONFIG keys: `shell`, `defaultLang`, `storageKey`, `shareUrl`, `seq` (steps, tempo limits, strike interval), `scales`, `bells`, `figures` (name, guild, colours, prop, allowed moves, unlocked), `moves`, `goals` (id, rule, reward), `presets`, `slots`, `i18n`.
+- Figures (all fictional, guild-sign style): Brauerin with tankard, Schmied with hammer (unlocked at start); Bäcker with Brezn, Gärtnerin with flowers, Kaminkehrer with ladder, Türmer with horn (unlockable). Start with bells 1 to 5.
+- German default; every UI string in DE and EN. Embedded data only. No disclaimers needed.
+
+## Screens and states
+First load: the tower plays nothing but the clock shows the live Berlin time and "Morgengruß" is loaded in the grid. Main view: tower stage and composer. Help overlay. Toasts for unlocks and share. Audio locked until the first gesture. Print: a show sheet with title, settings, a step table and the share link. Mobile: tower on top (about 40%), below it tabs "Glocken · Figuren · Shows · Ziele" and a fixed transport bar; the grid scrolls horizontally inside its panel with sticky row labels.
+
+## Controls
+| Action | Mouse | Touch | Keyboard |
+|---|---|---|---|
+| Play / stop | Play button | Play button | Space |
+| Move in grid / toggle | click cell | tap cell | arrows / Enter |
+| Undo / redo | buttons | buttons | Ctrl+Z / Ctrl+Y |
+| Tempo | slider | slider | + / − |
+| Loop / mute / hourly | toggles | toggles | L / M / H |
+| Share link | button | button | S |
+| Help | ? button | ? button | ? / Esc |
+
+## Design guide
+- **Art direction:** a Bavarian maypole and guild-sign world. Painted wooden figures as flat cut-outs with a dark brown outline, rosy cheeks and enamel colours; wrought-iron scroll brackets; blue-white spiral stripes. The tower is an original slender plastered tower with a copper-green spire, an open belfry with visible bells sized by pitch, a clock face, and a balcony turntable for the figures. Generic gabled roofs in the distance.
+- **Palette:** `--himmel #d9e8f6` background, `--rautenblau #1f5fa8` primary, `--kalk #fbf8f1` panels, `--eisen #24272e` ironwork and text, `--kupfer #3f8f7c` spire, `--ocker #c98a2b` wood, `--zinnober #c23b22` accent, `--gold #d9a514` bell glow.
+- **Typography:** display Palatino, "Palatino Linotype", "Book Antiqua", serif; body system-ui, sans-serif; numbers tabular. Headings in small caps with 0.04em spacing.
+- **Shapes:** 6 px radius panels, 2 px iron borders, soft 0 3px 0 shadows; 8 px unit.
+- **Texture and rendering:** SVG with spiral stripe patterns, `feTurbulence` wood grain on figures, iron scrolls as stroked paths.
+- **Iconography:** inline SVG strokes in iron.
+- **Motion:** bells swing on strike, figures animate with spring easing, the platform eases with cubic-in-out; reduced motion keeps bell glow but no swing.
+- **Sound:** synthesized bells, hour strike, soft wood clack on unlock; mute toggle.
+- **Voice:** warm, a little proud. "Vorführung starten" · "Ziel erreicht: Tanzpaar" · "Noch keine Töne. Setz die erste Glocke."
+- **Shell skin:** thin kalk bars with an iron rule and a blue-white stripe edge.
+- **Signature moment:** the hour strikes, then the platform turns and the figures dance to your melody.
+- **Avoid:** copies of the Rathaus-Glockenspiel, real tunes, dark backgrounds, glossy 3D.
+
+## Page shell (required: identical structure on every page of this collection)
+This page belongs to a series. Build this shell exactly. Restyle it in this project's design
+language (the "Shell skin" in the design guide), but keep the structure, order, text and sizes.
+The shell is removable: `CONFIG.shell = false` hides the header and footer shell, so the page
+can be handed to a client without them.
+
+- `<body data-project="08" data-slug="chime-tower" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="app">`
+- First element: a skip link "Skip to content" to `#app`, visible only on focus.
+- **Layout `app`:** `body` is a CSS grid with rows `auto 1fr auto` and `height: 100dvh`. The
+  product lives in `<main id="app">` and fills the middle row. The document does not scroll on
+  desktop; the product may scroll inside `main`.
+- **Layout `site`:** the document scrolls normally. The shell header is the first thing on the
+  page, above the site's own navigation. The shell footer is the last thing, below the site's
+  own footer. The site's own content lives in `<main id="app">`.
+- **Shell header** `<header class="shell-header">`, one thin row, 32 to 44px tall:
+  - Left: `<a class="shell-home" href="https://mehditalebi.dev">` with "←", a small logo mark and the
+    text "mehditalebi.dev".
+  - After it: `<a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>` and
+    `<span class="shell-index">08 / 10</span>`. Under 600px wide, hide the collection name.
+  - Right: `<span class="shell-title">Chime Tower</span>`, a DE/EN switch if the page is bilingual,
+    and a `?` button (`<button class="shell-help" aria-label="Help">`) that opens the help overlay.
+- **Shell footer** `<footer class="shell-footer">`, 32 to 56px tall (it may wrap to 2 lines
+  under 600px), small text, items in this order, separated by "·":
+  1. "Nº 08 · Chime Tower"
+  2. "Built by Claude Opus 5.5 from one prompt"
+  3. "Style: Maypole and guild signs"
+  4. Track W: "A Munich side project"
+  5. `<a href="08-chime-tower.txt">Prompt</a>`
+  6. `<a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a>`
+  7. "© 2026 Mehdi Talebi"
+- Help overlay: a modal dialog with what the page does, the controls table, and a close button.
+  `Esc` and the `?` key toggle it. Focus moves into it and returns to the `?` button on close.
+- Also set: `<html lang>` to the active language, `<title>Chime Tower · Opus 5.5 · Ten Worlds</title>`,
+  a `<meta name="description">`, `<meta name="theme-color">` with the page background, a
+  viewport meta with `viewport-fit=cover`, and an inline SVG favicon as a data URI that matches
+  the logo mark.
+
+## Technical rules
+- Deliver one file, `08-chime-tower.html`. All HTML, CSS and JavaScript are inline.
+- `const CONFIG = { … }` is the first thing in the script. It holds all content, all DE/EN
+  strings, all rule constants and all sample data. No content is hard-coded elsewhere.
+- Network: the page must work fully with no network. Load no CDNs, libraries, web fonts,
+  images, audio files or analytics. Draw everything with SVG, Canvas, CSS or raw WebGL.
+  Synthesize sound with the Web Audio API. Only if this brief names it, the page may fetch live
+  data from one of these keyless public APIs: Open-Meteo (api.open-meteo.com), Bright Sky / DWD
+  (api.brightsky.dev), Energy-Charts (api.energy-charts.info), Nager.Date (date.nager.at).
+  Use a 6-second timeout. On any failure (offline, CORS, `file://`, bad data), use the embedded
+  sample data and show the chip "Sample data". With live data, show the source and fetch time.
+- Use system font stacks only, as given in the design guide.
+- Use `Intl` with locale `de-DE` (or `en-GB` in English mode) and time zone `Europe/Berlin` for
+  all numbers, money, dates and times.
+- No cookies and no tracking. Wrap every `localStorage` and `history` call in try/catch.
+- Audio (only if the page has sound): start the AudioContext on the first pointer or key event,
+  and give a visible mute toggle.
+- Use `requestAnimationFrame` for animation. Pause loops when `document.hidden` is true.
+- Honour `prefers-reduced-motion: reduce` in CSS and JavaScript.
+- Accessibility: semantic HTML, real `<button>` and `<label>` elements, `aria-label` on icon
+  buttons, a visible `:focus-visible` style, `aria-live` on changing results, text contrast of
+  at least 4.5:1, form errors in text (not only in color).
+- Responsive: design for 1440×900 and 390×844. Re-arrange the layout for mobile; do not only
+  shrink it. Touch targets are at least 40px.
+- Add a print stylesheet when the page has content worth printing.
+- Original work only: do not copy an existing game, app, website, brand, character or artwork.
+- No "lorem ipsum", no "coming soon", no buttons that do nothing. Sample data must look real.
+
+## Done when
+- Toggling a cell and pressing Space plays the hour strike, then the melody, with a moving playhead.
+- A dance step makes that figure hop; a platform step turns the turntable by one slot.
+- Undo restores the previous grid; reload with the copied link restores the exact show.
+- Completing a goal shows a toast, adds a sign to the maypole and unlocks its row.
+- A save slot keeps a show across reloads; hourly mode shows the next full Berlin hour.
+- The shell matches the "Page shell" section exactly, and `CONFIG.shell = false` removes it.
+- Changing a value in CONFIG (a price, a time, a name) changes it everywhere on the page.
+- No console errors. Works from `file://` with the network turned off.
+- No horizontal overflow at 390×844 and at 1440×900.
+
+Return only the complete HTML file.

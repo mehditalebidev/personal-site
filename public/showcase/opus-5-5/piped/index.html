@@ -1,0 +1,1501 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Piped · Opus 5.5 · Ten Worlds</title>
+<meta name="description" content="Konditorei Hagebutte in München-Haidhausen: Torte online zusammenstellen, Preis, Allergene und frühesten Abholtermin sofort sehen, Anfrage per E-Mail senden.">
+<meta name="theme-color" content="#fbe3e6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='50' rx='26' ry='8' fill='%23f2d7a0'/%3E%3Cpath d='M10 30v18a22 7 0 0 0 44 0V30z' fill='%23fff1cf'/%3E%3Cellipse cx='32' cy='30' rx='22' ry='7' fill='%23f6b8c6'/%3E%3Ccircle cx='32' cy='18' r='8' fill='%23a8204a'/%3E%3Cpath d='M32 10c2-5 6-6 8-6' stroke='%237f9f6a' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --rosenzucker:#fbe3e6; --rosenzucker-2:#f7d3d9; --fondant:#fffaf5; --kakao:#3b2119; --kakao-soft:#6e4a40;
+  --himbeere:#a8204a; --himbeere-dk:#7e1636; --marzipan:#f2d7a0; --pistazie:#7f9f6a; --pistazie-dk:#4d6b3c;
+  --buttercreme:#fff1cf; --hagebutte:#d4442a; --zuckerguss:#ffffff;
+  --display:"Snell Roundhand","Segoe Script","Brush Script MT",cursive;
+  --body:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --num:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:22px; --u:8px;
+  --shadow:0 1px 0 #fff inset,0 2px 0 #f3c6cf,0 18px 36px -20px rgba(126,22,54,.35);
+  --ease-bounce:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--kakao);font:17px/1.55 var(--body);background-color:var(--rosenzucker);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg opacity='.5'%3E%3Crect x='20' y='30' width='3' height='11' rx='1.5' fill='%23e7849b' transform='rotate(35 21 35)'/%3E%3Crect x='140' y='18' width='3' height='11' rx='1.5' fill='%23b9cfa9' transform='rotate(-20 141 23)'/%3E%3Crect x='212' y='90' width='3' height='11' rx='1.5' fill='%23f2c36b' transform='rotate(70 213 95)'/%3E%3Crect x='80' y='120' width='3' height='11' rx='1.5' fill='%23ffffff' transform='rotate(-55 81 125)'/%3E%3Crect x='30' y='200' width='3' height='11' rx='1.5' fill='%23b9cfa9' transform='rotate(12 31 205)'/%3E%3Crect x='170' y='196' width='3' height='11' rx='1.5' fill='%23e7849b' transform='rotate(-75 171 201)'/%3E%3Ccircle cx='112' cy='60' r='2' fill='%23ffffff'/%3E%3Ccircle cx='238' cy='230' r='2' fill='%23f2c36b'/%3E%3Ccircle cx='60' cy='86' r='1.6' fill='%23e7849b'/%3E%3C/g%3E%3C/svg%3E");}
+a{color:var(--himbeere-dk)}
+a:hover{color:var(--himbeere)}
+:focus-visible{outline:3px solid var(--himbeere);outline-offset:3px;border-radius:6px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--kakao);color:#fff;padding:10px 16px;border-radius:12px;text-decoration:none}
+.skip:focus{top:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.num,.price,time{font-family:var(--num);font-variant-numeric:tabular-nums}
+
+/* ---------- shell ---------- */
+.shell-header{position:relative;z-index:20;display:flex;align-items:center;gap:12px;height:40px;padding:0 max(14px,env(safe-area-inset-left));
+  background:var(--fondant);font:13px/1 var(--num);color:var(--kakao-soft);border-bottom:1px solid #f3c6cf}
+.shell-header::after,.shell-footer::before{content:"";position:absolute;left:0;right:0;height:7px;
+  background:radial-gradient(circle at 5px 0,#f6b8c6 4px,transparent 4.5px) 0 0/10px 7px repeat-x}
+.shell-header::after{bottom:-7px}
+.shell-header a{color:var(--kakao);text-decoration:none}
+.shell-header a:hover{color:var(--himbeere)}
+.shell-home{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.shell-home svg{width:18px;height:18px}
+.shell-collection{white-space:nowrap}
+.shell-index{font-variant-numeric:tabular-nums;color:var(--kakao-soft)}
+.shell-spacer{flex:1}
+.shell-title{font:22px/1 var(--display);color:var(--himbeere-dk);white-space:nowrap}
+.lang-switch{display:flex;border:1.5px solid #ecb3c0;border-radius:999px;overflow:hidden}
+.lang-switch button{border:0;background:transparent;padding:4px 9px;font:12px/1 var(--num);min-height:26px}
+.lang-switch button[aria-pressed="true"]{background:var(--himbeere);color:#fff}
+.shell-help{width:28px;height:28px;border-radius:50%;border:1.5px solid #ecb3c0;background:#fff;font:700 14px/1 var(--num)}
+.shell-help:hover{background:var(--himbeere);color:#fff}
+.shell-footer{position:relative;margin-top:7px;padding:14px max(16px,env(safe-area-inset-left)) calc(14px + env(safe-area-inset-bottom));
+  background:var(--fondant);font:12.5px/1.6 var(--num);color:var(--kakao-soft);text-align:center}
+.shell-footer::before{top:-7px;transform:scaleY(-1)}
+.shell-footer a{color:var(--himbeere-dk)}
+.shell-footer .sep{margin:0 .45em;color:#d49aa8}
+body.no-shell .shell-header,body.no-shell .shell-footer{display:none}
+
+/* ---------- site nav ---------- */
+.site-nav{position:sticky;top:0;z-index:15;background:rgba(251,227,230,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.site-nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--kakao);flex-shrink:0}
+.brand svg{width:38px;height:38px}
+.brand b{font:400 34px/1 var(--display);color:var(--himbeere-dk);font-weight:400}
+.brand small{display:block;font:11px/1.2 var(--num);letter-spacing:.14em;text-transform:uppercase;color:var(--kakao-soft)}
+.nav-links{display:flex;gap:4px;list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{display:block;padding:10px 12px;border-radius:999px;text-decoration:none;color:var(--kakao);font:15px/1.2 var(--num);white-space:nowrap}
+.nav-links a:hover{background:#fff}
+.status-pill{min-width:0;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#fff;font:14px/1.2 var(--num);white-space:nowrap;box-shadow:0 2px 0 #f3c6cf}
+.status-pill .dot{width:10px;height:10px;border-radius:50%;background:#b7a5a0;box-shadow:0 0 0 3px rgba(0,0,0,.05)}
+.status-pill.open .dot{background:var(--pistazie);box-shadow:0 0 0 3px rgba(127,159,106,.25)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+
+/* ---------- sections ---------- */
+main{display:block}
+section{scroll-margin-top:80px}
+.sec{padding:72px 0 24px;position:relative}
+.sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:28px}
+.sec-head h2{margin:0;font:400 clamp(40px,5vw,60px)/1.05 var(--display);color:var(--himbeere-dk)}
+.sec-head p{margin:6px 0 0;max-width:60ch;color:var(--kakao-soft)}
+.kicker{font:12px/1.2 var(--num);letter-spacing:.18em;text-transform:uppercase;color:var(--kakao-soft);margin:0 0 4px}
+.piped-rule{height:26px;margin:40px 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='26'%3E%3Cpath d='M1 24C1 12 9 3 15 2c6 1 14 10 14 22z' fill='%23fffaf5' stroke='%23efb4c2' stroke-width='1.4'/%3E%3Cpath d='M15 4v18M9 7l3 15M21 7l-3 15' stroke='%23f3c6cf' stroke-width='1.2' fill='none'/%3E%3C/svg%3E") 0 0/30px 26px repeat-x}
+.panel{background:var(--fondant);border-radius:var(--r);box-shadow:var(--shadow);padding:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:999px;border:2px solid var(--himbeere);background:var(--himbeere);color:#fff;font:600 15px/1.1 var(--num);text-decoration:none;box-shadow:0 3px 0 var(--himbeere-dk);transition:transform .12s,box-shadow .12s}
+.btn:hover{color:#fff;background:var(--himbeere-dk)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--himbeere-dk)}
+.btn.ghost{background:#fff;color:var(--himbeere-dk);box-shadow:0 3px 0 #ecb3c0;border-color:#ecb3c0}
+.btn.ghost:hover{background:var(--buttercreme)}
+.btn kbd,.kbd{font:11px/1 var(--num);padding:3px 6px;border-radius:6px;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4)}
+.btn.ghost kbd{background:var(--rosenzucker);border-color:#ecb3c0}
+
+/* ---------- hero / configurator ---------- */
+.hero{padding-top:36px}
+.hero-intro{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;margin-bottom:24px}
+.hero h1{margin:0;font:400 clamp(46px,5.2vw,74px)/1 var(--display);color:var(--himbeere-dk)}
+.hero .lede{margin:12px 0 0;max-width:58ch;font-size:19px}
+.config{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:28px;align-items:start}
+.stage-col{position:sticky;top:84px;display:grid;gap:18px}
+.stage{position:relative;padding:12px 12px 4px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 35%,#fff 0%,#fff6f2 45%,#fde9ec 100%)}
+.stage svg{display:block;width:100%;height:auto}
+.stage .cut-legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin:0 0 10px;font:13px/1.3 var(--num);color:var(--kakao-soft)}
+.cut-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.stage-badge{position:absolute;top:16px;left:18px;font:12px/1.2 var(--num);letter-spacing:.12em;text-transform:uppercase;color:var(--kakao-soft)}
+.stage-servings{position:absolute;top:12px;right:16px;text-align:right;font:13px/1.2 var(--num);color:var(--kakao-soft)}
+.stage-servings b{display:block;font:400 34px/1 var(--display);color:var(--himbeere-dk)}
+.tier.drop{animation:drop .46s var(--ease-bounce) both;animation-delay:var(--d,0ms)}
+.deco.pop{animation:pop .4s var(--ease-bounce) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:50% 100%}
+.cutface.flash{animation:flash .5s ease-out}
+@keyframes drop{from{transform:translateY(-70px);opacity:0}60%{opacity:1}}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+@keyframes flash{from{filter:brightness(1.25)}}
+
+.summary{display:grid;gap:16px}
+.price-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.price-big{font:700 44px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--kakao);letter-spacing:-.02em}
+.price-note{font:13px/1.3 var(--num);color:var(--kakao-soft)}
+.breakdown{list-style:none;margin:0;padding:0;font:14px/1.4 var(--num)}
+.breakdown li{display:flex;gap:8px;padding:4px 0}
+.breakdown li span:first-child{flex:0 1 auto;min-width:0}
+.breakdown li::after{content:none}
+.breakdown .lead{flex:1;border-bottom:1.5px dotted #e2b2bd;transform:translateY(-5px);min-width:12px}
+.breakdown li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pickup{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--buttercreme);box-shadow:inset 0 0 0 1.5px #f0dca6}
+.pickup svg{flex-shrink:0;width:40px;height:40px}
+.pickup b{display:block;font:700 18px/1.25 var(--num)}
+.pickup span{display:block;margin-top:3px;font:13px/1.4 var(--num);color:var(--kakao-soft)}
+.allergen-box h3{margin:0 0 8px;font:600 14px/1.2 var(--num);letter-spacing:.06em;text-transform:uppercase}
+.allergens{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
+.allergens li{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px #f1d5db;font:11px/1.15 var(--num);text-align:center;color:#6b5650;transition:background .2s,color .2s}
+.allergens li .al{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--rosenzucker);font:700 12px/1 var(--num);color:var(--kakao-soft)}
+.allergens li.on{background:var(--himbeere);color:#fff;box-shadow:none}
+.allergens li.on .al{background:#fff;color:var(--himbeere-dk)}
+.allergen-note{margin:8px 0 0;font:12.5px/1.4 var(--num);color:var(--kakao-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+
+.options{display:grid;gap:16px}
+.options fieldset{border:0;margin:0;padding:20px 22px 22px;background:var(--fondant);border-radius:var(--r);box-shadow:var(--shadow)}
+.options legend{float:left;width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 12px;padding:0;font:400 30px/1.1 var(--display);color:var(--himbeere-dk)}
+.options legend small{font:12.5px/1.2 var(--num);color:var(--kakao-soft)}
+.opts{clear:both;display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative;display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 14px 8px 9px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px #f1d0d7;cursor:pointer;font:14.5px/1.2 var(--num);transition:box-shadow .15s,background .15s}
+.opt:hover{box-shadow:inset 0 0 0 1.5px var(--himbeere)}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt .sw{width:26px;height:26px;border-radius:50%;flex-shrink:0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 0 0 2px #fff,0 0 0 3px #efd2d8}
+.opt .meta{font-size:12px;color:var(--kakao-soft);white-space:nowrap}
+.opt:has(input:checked){background:var(--buttercreme);box-shadow:inset 0 0 0 2.5px var(--himbeere)}
+.opt:has(input:checked) .sw{box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 0 0 2px #fff,0 0 0 4px var(--himbeere)}
+.opt:has(input:focus-visible){outline:3px solid var(--himbeere);outline-offset:2px}
+.opt:has(input:disabled){opacity:.5;cursor:not-allowed}
+#optSize{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.opt.size{flex-direction:column;align-items:flex-start;gap:2px;border-radius:16px;padding:10px 12px;min-width:0}
+.opt.size b{font:700 15px/1.2 var(--num)}
+.opt.size svg{width:58px;height:30px;margin-bottom:2px}
+.inscr{clear:both;display:grid;gap:6px}
+.inscr input{width:100%;min-height:48px;padding:10px 16px;border-radius:14px;border:2px solid #efc4cd;background:#fff;font:400 26px/1.2 var(--display);color:var(--himbeere-dk)}
+.inscr input:focus{outline:none;border-color:var(--himbeere)}
+.inscr .hint{display:flex;justify-content:space-between;font:12.5px/1.3 var(--num);color:var(--kakao-soft)}
+
+/* ---------- counter ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
+.filters .lbl{font:13px/1.2 var(--num);color:var(--kakao-soft);margin-right:4px}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:0;background:#fff;box-shadow:inset 0 0 0 1.5px #efc4cd;font:14px/1.2 var(--num)}
+.chip[aria-pressed="true"]{background:var(--kakao);color:#fff;box-shadow:none}
+.chip[aria-pressed="true"]::before{content:"✓ "}
+.counter-meta{font:14px/1.3 var(--num);color:var(--kakao-soft);margin:0 0 16px}
+.cakes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;list-style:none;margin:0;padding:0}
+.cake{display:flex;flex-direction:column;background:var(--fondant);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px 18px;position:relative}
+.cake svg{width:100%;height:96px;margin-bottom:6px}
+.cake h3{margin:0;font:600 18px/1.25 var(--body)}
+.cake p{margin:4px 0 10px;font-size:14.5px;color:var(--kakao-soft);flex:1}
+.cake .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cake .price{font:700 19px/1 var(--num)}
+.cake .als{display:flex;gap:3px;flex-wrap:wrap}
+.cake .als abbr{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--rosenzucker);font:700 11px/1 var(--num);text-decoration:none;color:var(--kakao-soft)}
+.badge{position:absolute;top:12px;right:12px;padding:4px 10px;border-radius:999px;background:var(--pistazie-dk);color:#fff;font:600 11px/1.2 var(--num);letter-spacing:.04em}
+.badge.house{background:var(--himbeere)}
+.empty{padding:28px;text-align:center;border-radius:var(--r);background:var(--fondant);box-shadow:var(--shadow)}
+.empty p{margin:0 0 12px;font-size:18px}
+.offday{margin:18px 0 0;font:14px/1.5 var(--num);color:var(--kakao-soft)}
+
+/* ---------- hours ---------- */
+.hours-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.status-big{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+.status-big .dot{width:18px;height:18px;border-radius:50%;background:#b7a5a0;flex-shrink:0}
+.status-big.open .dot{background:var(--pistazie);box-shadow:0 0 0 6px rgba(127,159,106,.22)}
+.status-big b{display:block;font:700 22px/1.2 var(--num)}
+.status-big span{font:15px/1.3 var(--num);color:var(--kakao-soft)}
+table{border-collapse:collapse;width:100%}
+.week td,.week th{padding:9px 6px;border-bottom:1.5px dotted #ebc1ca;text-align:left;font:15px/1.3 var(--num)}
+.week th{font-weight:600}
+.week td{text-align:right;font-variant-numeric:tabular-nums}
+.week tr.today th,.week tr.today td{color:var(--himbeere-dk);font-weight:700}
+.week tr.today th::before{content:"▸ "}
+.special{list-style:none;margin:0;padding:0}
+.special li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1.5px dotted #ebc1ca;font:15px/1.3 var(--num)}
+.special li span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.special .closed{color:var(--himbeere-dk)}
+.hours-note{font:13.5px/1.5 var(--num);color:var(--kakao-soft);margin:14px 0 0}
+
+/* ---------- price list ---------- */
+.pricelist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.pricelist h3{margin:0 0 10px;font:400 30px/1.1 var(--display);color:var(--himbeere-dk)}
+.pricelist h4{margin:16px 0 6px;font:600 13px/1.2 var(--num);letter-spacing:.08em;text-transform:uppercase;color:var(--kakao-soft)}
+.pl{list-style:none;margin:0;padding:0}
+.pl li{display:flex;align-items:baseline;gap:6px;padding:4px 0;font:15px/1.35 var(--body)}
+.pl li .n{min-width:0}
+.pl li .n sup{font:10px/1 var(--num);color:var(--kakao-soft);margin-left:3px}
+.pl li .lead{flex:1;border-bottom:1.5px dotted #dfaab7;min-width:10px;transform:translateY(-4px)}
+.pl li .p{font:600 15px/1.2 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend-al{font:12.5px/1.6 var(--num);color:var(--kakao-soft);margin:18px 0 0}
+.print-head{display:none}
+
+/* ---------- form ---------- */
+.form-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+.field{display:grid;gap:6px;align-content:start}
+.field.actions{display:flex}
+.field.full{grid-column:1/-1}
+.field label{font:600 14px/1.2 var(--num)}
+.field label .opt-l{font-weight:400;color:var(--kakao-soft)}
+.field input,.field select,.field textarea{width:100%;min-height:46px;padding:10px 14px;border-radius:14px;border:2px solid #efc4cd;background:#fff;font:16px/1.3 var(--num);color:var(--kakao)}
+.field textarea{min-height:92px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--himbeere);box-shadow:0 0 0 4px rgba(168,32,74,.14)}
+.field[data-invalid] input,.field[data-invalid] select,.field[data-invalid] textarea{border-color:var(--hagebutte);background:#fff6f4}
+.err{min-height:0;font:600 13px/1.3 var(--num);color:#a3261a}
+.err:empty{display:none}
+.err::before{content:"⚠ "}
+.check{display:flex;gap:10px;align-items:flex-start;font:14px/1.4 var(--num)}
+.check input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--himbeere);flex-shrink:0}
+.notice{padding:12px 16px;border-radius:14px;background:var(--buttercreme);font:14px/1.45 var(--num);box-shadow:inset 0 0 0 1.5px #f0dca6}
+.order-sum h3{margin:0 0 10px;font:400 32px/1.1 var(--display);color:var(--himbeere-dk)}
+.order-sum dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font:14.5px/1.4 var(--num)}
+.order-sum dt{color:var(--kakao-soft)}
+.order-sum dd{margin:0}
+.confirm{margin-top:18px;padding:18px 20px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 2px var(--pistazie)}
+.confirm[hidden]{display:none}
+.confirm h4{margin:0 0 6px;font:700 17px/1.3 var(--num);color:var(--pistazie-dk)}
+.confirm p{margin:0 0 10px;font:14.5px/1.5 var(--num)}
+
+/* ---------- visit / legal ---------- */
+.visit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:stretch}
+.visit address{font-style:normal;font-size:18px;line-height:1.6}
+.visit svg{width:100%;height:auto;display:block}
+.legal{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.legal h2{margin:0 0 8px;font:400 40px/1.1 var(--display);color:var(--himbeere-dk)}
+.legal h3{margin:14px 0 4px;font:600 15px/1.3 var(--num)}
+.legal p{margin:0 0 8px;font-size:15px}
+.sample{display:inline-block;margin:0 0 12px;padding:5px 12px;border-radius:999px;background:var(--hagebutte);color:#fff;font:700 12px/1.2 var(--num);letter-spacing:.04em}
+.site-footer{margin-top:64px;padding:36px 0 28px;background:var(--rosenzucker-2)}
+.site-footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:flex-start;font:14px/1.6 var(--num)}
+.site-footer b{font:400 30px/1 var(--display);color:var(--himbeere-dk)}
+
+/* ---------- misc ---------- */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 40px));opacity:0;visibility:hidden;z-index:60;padding:12px 20px;border-radius:999px;background:var(--kakao);color:#fff;font:14px/1.3 var(--num);transition:transform .3s var(--ease-bounce);max-width:calc(100vw - 32px)}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+.mbar{display:none}
+dialog{border:0;padding:0;border-radius:24px;max-width:min(640px,calc(100vw - 24px));width:100%;background:var(--fondant);color:var(--kakao);box-shadow:0 30px 80px -20px rgba(59,33,25,.45)}
+dialog::backdrop{background:rgba(59,33,25,.35)}
+.dlg{padding:28px 28px 24px;max-height:calc(100dvh - 48px);overflow:auto}
+.dlg h2{margin:0 0 8px;font:400 44px/1 var(--display);color:var(--himbeere-dk)}
+.dlg p{margin:0 0 14px;font-size:15.5px}
+.dlg table th,.dlg table td{padding:7px 6px;border-bottom:1.5px dotted #ebc1ca;text-align:left;font:14px/1.3 var(--num)}
+.dlg kbd{font:12px/1 var(--num);padding:3px 7px;border-radius:6px;background:#fff;border:1.5px solid #ecb3c0}
+.dlg .close-row{display:flex;justify-content:flex-end;margin-top:18px}
+
+@media (max-width:1100px){
+  .pricelist{grid-template-columns:1fr 1fr}
+}
+@media (max-width:900px){
+  .wrap{padding:0 18px}
+  .config{display:flex;flex-direction:column;gap:18px}
+  .stage-col{display:contents}
+  .stage{order:1;position:sticky;top:64px;z-index:6;padding:6px 8px 2px;box-shadow:0 1px 0 #fff inset,0 2px 0 #f3c6cf,0 14px 24px -14px rgba(126,22,54,.45)}
+  .stage svg{height:min(220px,26dvh)}
+  .stage .cut-legend{margin:0 0 6px;font-size:12px}
+  .options{order:2}
+  .summary{order:3}
+  .hero-intro{grid-template-columns:1fr}
+  .hours-grid,.form-grid,.visit,.legal{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .site-nav .wrap{justify-content:space-between}
+  .mbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:var(--fondant);box-shadow:0 -8px 24px -10px rgba(126,22,54,.35)}
+  .mbar::before{content:"";position:absolute;left:0;right:0;top:-6px;height:6px;background:radial-gradient(circle at 5px 6px,var(--fondant) 4px,transparent 4.5px) 0 0/10px 6px repeat-x}
+  .mbar .mp{flex:1;min-width:0;font:13px/1.25 var(--num);color:var(--kakao-soft)}
+  .mbar .mp b{display:block;font:700 22px/1.1 var(--num);color:var(--kakao)}
+  .mbar .btn{min-height:44px;padding:8px 16px}
+  body{padding-bottom:76px}
+  .toast{bottom:96px}
+}
+@media (max-width:600px){
+  .shell-collection{display:none}
+  .shell-home .t{display:none}
+  .shell-header{gap:9px}
+  .sec{padding-top:52px}
+  .brand b{font-size:30px}
+  .status-pill{font-size:12.5px;padding:6px 10px}
+  .status-pill .long{display:none}
+  .hero h1{font-size:54px}
+  .hero .lede{font-size:17px}
+  .panel{padding:20px 18px}
+  .options fieldset{padding:16px 14px 18px}
+  .opt{font-size:14px;padding:7px 12px 7px 8px}
+  .brand small{display:none}
+  .site-nav .wrap{gap:10px}
+  .allergens{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .price-big{font-size:38px}
+  .fields{grid-template-columns:1fr}
+  .pricelist{grid-template-columns:1fr}
+  .week td,.week th{font-size:14px}
+  .stage-servings b{font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media print{
+  @page{size:A4;margin:14mm 14mm 16mm}
+  body{background:#fff!important;color:#000;font-size:10.5pt;padding:0}
+  .shell-header,.shell-footer,.site-nav,.skip,.mbar,.toast,dialog,.site-footer,
+  main>section:not(#preise),#preise .no-print,.piped-rule{display:none!important}
+  .sec{padding:0}
+  #preise .sec-head{display:none}
+  .print-head{display:flex!important;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #a8204a;padding-bottom:6px;margin-bottom:12px}
+  .print-head b{font:400 30pt/1 var(--display);color:#7e1636}
+  .print-head span{font:9.5pt/1.4 var(--num);text-align:right}
+  .panel{box-shadow:none;padding:0;background:#fff}
+  .pricelist{grid-template-columns:1fr 1fr 1fr;gap:14pt}
+  .pricelist h3{font-size:18pt;color:#7e1636}
+  .pl li{font-size:9.5pt;padding:1.5pt 0;break-inside:avoid}
+  .pl li .p{font-size:9.5pt}
+  .legend-al{font-size:8pt;color:#333}
+  .wrap{max-width:none;padding:0}
+  a{color:#000;text-decoration:none}
+}
+</style>
+</head>
+<body data-project="01" data-slug="piped" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="site">
+<a class="skip" href="#app">Skip to content</a>
+<header class="shell-header">
+  <a class="shell-home" href="https://mehditalebi.dev"><span aria-hidden="true">←</span><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="50" rx="26" ry="8" fill="#f2d7a0"/><path d="M10 30v18a22 7 0 0 0 44 0V30z" fill="#fff1cf" stroke="#ecb3c0" stroke-width="2"/><ellipse cx="32" cy="30" rx="22" ry="7" fill="#f6b8c6"/><circle cx="32" cy="18" r="8" fill="#a8204a"/></svg><span class="t">mehditalebi.dev</span></a>
+  <a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>
+  <span class="shell-index">01 / 10</span>
+  <span class="shell-spacer"></span>
+  <span class="shell-title">Piped</span>
+  <div class="lang-switch" role="group" aria-label="Sprache / Language">
+    <button type="button" data-lang="de" aria-pressed="true">DE</button><button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+  <button type="button" class="shell-help" aria-label="Help" aria-haspopup="dialog">?</button>
+</header>
+
+<nav class="site-nav" aria-label="Hauptnavigation">
+  <div class="wrap">
+    <a class="brand" href="#torte"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="20" fill="#d4442a"/><ellipse cx="25" cy="29" rx="5" ry="3" fill="#fff" opacity=".45" transform="rotate(-30 25 29)"/><path d="M24 17l8 6 8-6M32 23v-9" stroke="#4d6b3c" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b data-cfg="business.short"></b><small data-i="navSub"></small></span></a>
+    <ul class="nav-links">
+      <li><a href="#torte" data-i="navTorte"></a></li>
+      <li><a href="#vitrine" data-i="navCounter"></a></li>
+      <li><a href="#zeiten" data-i="navHours"></a></li>
+      <li><a href="#preise" data-i="navPrices"></a></li>
+      <li><a href="#anfrage" data-i="navOrder"></a></li>
+      <li><a href="#besuch" data-i="navVisit"></a></li>
+    </ul>
+    <a class="status-pill" href="#zeiten" id="statusPill"><span class="dot"></span><span class="txt"></span></a>
+  </div>
+</nav>
+
+<main id="app">
+  <!-- ===== Hero: Torte configurator ===== -->
+  <section id="torte" class="sec hero" aria-labelledby="h-torte">
+    <div class="wrap">
+      <div class="hero-intro">
+        <div>
+          <p class="kicker" data-i="heroKicker"></p>
+          <h1 id="h-torte" data-i="heroTitle"></h1>
+          <p class="lede" data-i="heroLede"></p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn ghost" id="btnRandom"><span data-i="btnRandom"></span> <kbd>R</kbd></button>
+        </div>
+      </div>
+      <div class="config">
+        <div class="stage-col">
+          <div class="panel stage">
+            <span class="stage-badge" data-i="stageBadge"></span>
+            <div class="stage-servings"><b id="svServ" class="num"></b><span id="svServL"></span></div>
+            <svg id="cake" viewBox="0 0 640 540" role="img" aria-labelledby="cakeTitle"><title id="cakeTitle"></title><g id="cakeRoot"></g></svg>
+            <p class="cut-legend" id="cutLegend"></p>
+          </div>
+          <div class="panel summary" id="summary">
+            <div class="price-row">
+              <div>
+                <p class="kicker" data-i="priceKicker"></p>
+                <div class="price-big" id="priceBig" aria-live="polite"></div>
+              </div>
+              <div class="price-note" id="priceNote"></div>
+            </div>
+            <ul class="breakdown" id="breakdown"></ul>
+            <div class="pickup" aria-live="polite">
+              <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="8" width="32" height="28" rx="6" fill="#fff" stroke="#a8204a" stroke-width="2"/><path d="M4 16h32" stroke="#a8204a" stroke-width="2"/><path d="M12 4v8M28 4v8" stroke="#3b2119" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="26" r="4" fill="#d4442a"/></svg>
+              <div><b id="pickupTxt"></b><span id="pickupWhy"></span></div>
+            </div>
+            <div class="allergen-box">
+              <h3 data-i="allergenTitle"></h3>
+              <ul class="allergens" id="allergens" aria-live="polite"></ul>
+              <p class="allergen-note" data-i="allergenNote"></p>
+            </div>
+            <div class="actions">
+              <a class="btn" href="#anfrage" id="btnOrder" data-i="btnOrder"></a>
+              <button type="button" class="btn ghost" id="btnShare"><span data-i="btnShare"></span> <kbd>S</kbd></button>
+            </div>
+          </div>
+        </div>
+        <form class="options" id="options" onsubmit="return false" aria-label="Torte">
+          <fieldset><legend><span data-i="fsSize"></span><small data-i="fsSizeHint"></small></legend><div class="opts" id="optSize"></div></fieldset>
+          <fieldset><legend><span data-i="fsSponge"></span><small data-i="fsPer8"></small></legend><div class="opts" id="optSponge"></div></fieldset>
+          <fieldset><legend><span data-i="fsFilling"></span><small data-i="fsPer8"></small></legend><div class="opts" id="optFilling"></div></fieldset>
+          <fieldset><legend><span data-i="fsFrosting"></span><small data-i="fsPer8"></small></legend><div class="opts" id="optFrosting"></div></fieldset>
+          <fieldset><legend><span data-i="fsDeco"></span><small id="decoHint"></small></legend><div class="opts" id="optDeco"></div></fieldset>
+          <fieldset><legend><span data-i="fsInscr"></span><small id="inscrPrice"></small></legend>
+            <div class="inscr">
+              <label class="vh" for="inscription" data-i="fsInscr"></label>
+              <input id="inscription" type="text" autocomplete="off" spellcheck="false">
+              <div class="hint"><span data-i="inscrHint"></span><span id="inscrCount" class="num"></span></div>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+      <div class="piped-rule" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ===== Counter ===== -->
+  <section id="vitrine" class="sec" aria-labelledby="h-vitrine">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="kicker" id="counterKicker"></p><h2 id="h-vitrine" data-i="counterTitle"></h2><p data-i="counterLede"></p></div>
+      </div>
+      <div class="filters" role="group" aria-labelledby="filterLbl"><span class="lbl" id="filterLbl" data-i="filterLbl"></span><span id="filterChips" style="display:contents"></span></div>
+      <p class="counter-meta" id="counterMeta" aria-live="polite"></p>
+      <ul class="cakes" id="cakes"></ul>
+      <div class="empty" id="counterEmpty" hidden><p data-i="counterEmpty"></p><button type="button" class="btn ghost" id="btnClearFilters" data-i="btnClearFilters"></button></div>
+      <p class="offday" id="offday"></p>
+      <div class="piped-rule" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ===== Hours ===== -->
+  <section id="zeiten" class="sec" aria-labelledby="h-zeiten">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="kicker" data-i="hoursKicker"></p><h2 id="h-zeiten" data-i="hoursTitle"></h2></div></div>
+      <div class="hours-grid">
+        <div class="panel">
+          <div class="status-big" id="statusBig" aria-live="polite"><span class="dot"></span><div><b class="sb-main"></b> <span class="sb-sub"></span></div></div>
+          <table class="week"><caption class="vh" data-i="hoursTitle"></caption><tbody id="week"></tbody></table>
+        </div>
+        <div class="panel">
+          <h3 class="kicker" data-i="specialTitle" style="margin-bottom:10px"></h3>
+          <ul class="special" id="special"></ul>
+          <p class="hours-note" data-i="hoursNote"></p>
+        </div>
+      </div>
+      <div class="piped-rule" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ===== Price list (print) ===== -->
+  <section id="preise" class="sec" aria-labelledby="h-preise">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="kicker" data-i="pricesKicker"></p><h2 id="h-preise" data-i="pricesTitle"></h2><p data-i="pricesLede"></p></div>
+        <button type="button" class="btn ghost no-print" id="btnPrint"><span data-i="btnPrint"></span> <kbd>P</kbd></button>
+      </div>
+      <div class="panel">
+        <div class="print-head"><b data-cfg="business.name"></b><span id="printAddr"></span></div>
+        <div class="pricelist" id="pricelist"></div>
+        <p class="legend-al" id="legendAl"></p>
+      </div>
+      <div class="piped-rule" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ===== Order request ===== -->
+  <section id="anfrage" class="sec" aria-labelledby="h-anfrage">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="kicker" data-i="orderKicker"></p><h2 id="h-anfrage" data-i="orderTitle"></h2><p data-i="orderLede"></p></div></div>
+      <div class="form-grid">
+        <form class="panel" id="orderForm" novalidate>
+          <div class="fields">
+            <div class="field"><label for="fName" data-i="fName"></label><input id="fName" name="name" autocomplete="name" aria-describedby="eName"><div class="err" id="eName"></div></div>
+            <div class="field"><label for="fEmail" data-i="fEmail"></label><input id="fEmail" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="eEmail"><div class="err" id="eEmail"></div></div>
+            <div class="field"><label for="fPhone"><span data-i="fPhone"></span> <span class="opt-l" data-i="optional"></span></label><input id="fPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="ePhone"><div class="err" id="ePhone"></div></div>
+            <div class="field"><label for="fOccasion" data-i="fOccasion"></label><select id="fOccasion" name="occasion"></select></div>
+            <div class="field"><label for="fDate" data-i="fDate"></label><input id="fDate" name="date" type="date" aria-describedby="eDate dateHint"><div class="err" id="eDate"></div><small id="dateHint" class="price-note"></small></div>
+            <div class="field"><label for="fTime" data-i="fTime"></label><select id="fTime" name="time" aria-describedby="eTime"></select><div class="err" id="eTime"></div></div>
+            <div class="field full"><label for="fNotes"><span data-i="fNotes"></span> <span class="opt-l" data-i="optional"></span></label><textarea id="fNotes" name="notes" maxlength="600"></textarea></div>
+            <div class="field full"><label class="check"><input type="checkbox" id="fConsent" aria-describedby="eConsent"><span data-ih="fConsent"></span></label><div class="err" id="eConsent"></div></div>
+            <div class="field full"><p class="notice" data-i="requestNotice"></p></div>
+            <div class="field full actions"><button type="submit" class="btn" data-i="btnSend"></button><button type="button" class="btn ghost" id="btnIcsOnly" data-i="btnIcs"></button></div>
+          </div>
+          <div class="err" id="eForm" role="alert"></div>
+          <div class="confirm" id="confirm" hidden tabindex="-1">
+            <h4 data-i="confirmTitle"></h4>
+            <p id="confirmText"></p>
+            <div class="actions"><a class="btn" id="mailLink" data-i="btnMailAgain"></a><button type="button" class="btn ghost" id="btnIcsAgain" data-i="btnIcs"></button></div>
+          </div>
+        </form>
+        <aside class="panel order-sum" aria-labelledby="h-sum">
+          <h3 id="h-sum" data-i="sumTitle"></h3>
+          <dl id="orderSum"></dl>
+          <a href="#torte" class="btn ghost" data-i="btnEdit"></a>
+        </aside>
+      </div>
+      <div class="piped-rule" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ===== Visit ===== -->
+  <section id="besuch" class="sec" aria-labelledby="h-besuch">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="kicker" data-i="visitKicker"></p><h2 id="h-besuch" data-i="visitTitle"></h2></div></div>
+      <div class="visit">
+        <div class="panel">
+          <address id="addr"></address>
+          <p id="transit" style="font-size:15.5px"></p>
+          <p class="price-note" data-i="visitNote"></p>
+        </div>
+        <div class="panel" style="padding:16px"><svg id="shopfront" viewBox="0 0 560 300" role="img" aria-labelledby="shopTitle"><title id="shopTitle"></title></svg></div>
+      </div>
+      <div class="piped-rule" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ===== Legal ===== -->
+  <section id="rechtliches" class="sec" aria-label="Impressum / Datenschutz">
+    <div class="wrap legal">
+      <div class="panel" id="impressum"></div>
+      <div class="panel" id="datenschutz"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div><b data-cfg="business.name"></b><div id="footAddr"></div></div>
+    <div id="footHours"></div>
+    <div><a href="#impressum" data-i="impressum"></a> · <a href="#datenschutz" data-i="privacy"></a><div data-i="footNoCookies"></div></div>
+  </div>
+</footer>
+
+<footer class="shell-footer">
+  <span>Nº 01 · Piped</span><span class="sep">·</span><span>Built by Claude Opus 5.5 from one prompt</span><span class="sep">·</span><span>Style: Cake and frosting</span><span class="sep">·</span><span>Concept demo · fictional business</span><span class="sep">·</span><a href="01-piped.txt">Prompt</a><span class="sep">·</span><a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a><span class="sep">·</span><span>© 2026 Mehdi Talebi</span>
+</footer>
+
+<div class="mbar" id="mbar" aria-hidden="false">
+  <div class="mp"><b id="mbPrice" class="num"></b><span id="mbPickup"></span></div>
+  <a class="btn" href="#anfrage" data-i="btnOrderShort"></a>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="dlg">
+    <h2 id="helpTitle" data-i="helpTitle"></h2>
+    <p data-i="helpText"></p>
+    <table><thead><tr><th data-i="hAction"></th><th data-i="hMouse"></th><th data-i="hKey"></th></tr></thead><tbody id="helpRows"></tbody></table>
+    <p class="price-note" style="margin-top:14px" data-i="helpNote"></p>
+    <div class="close-row"><button type="button" class="btn" id="helpClose" data-i="close"></button></div>
+  </div>
+</dialog>
+
+<script>
+// Edit this block to adapt the page
+const CONFIG = {
+  shell: true,                     // false hides the collection header and footer
+  lang: 'de',                      // default language: 'de' or 'en'
+  storageKey: 'piped.v1',
+  timeZone: 'Europe/Berlin',
+  business: {
+    name: 'Konditorei Hagebutte',
+    short: 'Hagebutte',
+    street: 'Sedanstraße 17', zip: '81667', city: 'München', district: 'Haidhausen', country: 'DE',
+    phone: '+49 89 0000 0000', email: 'info@example.com', url: 'https://example.com/',
+    geo: {lat: 48.1290, lon: 11.5950},
+    priceRange: '€€',
+    owner: 'Erika Musterfrau',
+    vatId: 'DE000000000',
+    chamber: 'Handwerkskammer für München und Oberbayern',
+    transit: {de: 'S-Bahn und Tram Rosenheimer Platz, ca. 5 Minuten zu Fuß. Bus bis Haidhausen Süd.', en: 'S-Bahn and tram stop Rosenheimer Platz, about 5 minutes on foot. Bus to Haidhausen Süd.'}
+  },
+  // Opening hours per weekday (0 = Sunday). Empty list = closed.
+  hours: {
+    0: [['12:00', '18:00']],
+    1: [],
+    2: [['09:00', '18:30']],
+    3: [['09:00', '18:30']],
+    4: [['09:00', '18:30']],
+    5: [['09:00', '18:30']],
+    6: [['08:30', '18:00']]
+  },
+  // Days with special hours (MM-DD), these win over the weekday.
+  specialDays: {
+    '12-24': {hours: [['08:30', '13:00']], name: {de: 'Heiligabend', en: 'Christmas Eve'}},
+    '12-31': {hours: [['08:30', '14:00']], name: {de: 'Silvester', en: "New Year's Eve"}}
+  },
+  // Seasonal rule: in Advent the shop also opens on Mondays.
+  adventMondays: {hours: [['10:00', '18:00']], name: {de: 'Advents-Montag', en: 'Advent Monday'}},
+  // Company holidays (MM-DD ranges, every year). Illustrative.
+  companyHolidays: [{from: '08-10', to: '08-23', name: {de: 'Betriebsurlaub', en: 'Summer break'}}],
+  // Bavarian public holidays: fixed (MM-DD) or offset in days from Easter Sunday.
+  // Mariä Himmelfahrt applies in Munich (majority-Catholic municipality). Augsburger Friedensfest is omitted (Augsburg only).
+  holidays: [
+    {id: 'neujahr', fixed: '01-01', name: {de: 'Neujahr', en: "New Year's Day"}},
+    {id: 'dreikoenig', fixed: '01-06', name: {de: 'Heilige Drei Könige', en: 'Epiphany'}},
+    {id: 'karfreitag', easter: -2, name: {de: 'Karfreitag', en: 'Good Friday'}},
+    {id: 'ostersonntag', easter: 0, name: {de: 'Ostersonntag', en: 'Easter Sunday'}, open: [['12:00', '17:00']]},
+    {id: 'ostermontag', easter: 1, name: {de: 'Ostermontag', en: 'Easter Monday'}},
+    {id: 'maifeiertag', fixed: '05-01', name: {de: 'Tag der Arbeit', en: 'Labour Day'}},
+    {id: 'himmelfahrt', easter: 39, name: {de: 'Christi Himmelfahrt', en: 'Ascension Day'}},
+    {id: 'pfingstsonntag', easter: 49, name: {de: 'Pfingstsonntag', en: 'Whit Sunday'}, open: [['12:00', '17:00']]},
+    {id: 'pfingstmontag', easter: 50, name: {de: 'Pfingstmontag', en: 'Whit Monday'}},
+    {id: 'fronleichnam', easter: 60, name: {de: 'Fronleichnam', en: 'Corpus Christi'}},
+    {id: 'mariae', fixed: '08-15', name: {de: 'Mariä Himmelfahrt', en: 'Assumption Day'}},
+    {id: 'einheit', fixed: '10-03', name: {de: 'Tag der Deutschen Einheit', en: 'German Unity Day'}},
+    {id: 'allerheiligen', fixed: '11-01', name: {de: 'Allerheiligen', en: "All Saints' Day"}},
+    {id: 'weihnacht1', fixed: '12-25', name: {de: '1. Weihnachtstag', en: 'Christmas Day'}},
+    {id: 'weihnacht2', fixed: '12-26', name: {de: '2. Weihnachtstag', en: 'Boxing Day'}}
+  ],
+  order: {
+    cutoffHour: 14,               // orders after this hour count from the next day
+    slotMinutes: 30,              // pickup slots
+    slotMargin: 30,               // no pickup in the first/last N minutes
+    inscriptionMax: 28,
+    inscriptionPrice: 4.5,
+    inscriptionAllergens: ['milk', 'soy'],  // white chocolate plaque
+    maxDecorations: 3,
+    roundTo: 0.5,                 // surcharges per 8 portions, pro rata, rounded up to this step
+    occasions: {de: ['Geburtstag', 'Taufe', 'Kommunion / Konfirmation', 'Hochzeit', 'Jubiläum', 'Einfach so'], en: ['Birthday', 'Christening', 'Communion / Confirmation', 'Wedding', 'Anniversary', 'Just because']},
+    samples: ['Alles Gute, Lena!', 'Zur Taufe, Jakob', 'Happy Birthday Opa', '70 und kein bisschen leise', 'Danke, Frau Huber!', 'Willkommen, Mia']
+  },
+  // 14 EU allergens (Regulation (EU) No 1169/2011, Annex II). Letter = key used on this page.
+  allergens: [
+    {id: 'gluten', k: 'a', de: 'Gluten', en: 'Gluten'},
+    {id: 'crustaceans', k: 'b', de: 'Krebstiere', en: 'Crustaceans'},
+    {id: 'eggs', k: 'c', de: 'Eier', en: 'Eggs'},
+    {id: 'fish', k: 'd', de: 'Fisch', en: 'Fish'},
+    {id: 'peanuts', k: 'e', de: 'Erdnüsse', en: 'Peanuts'},
+    {id: 'soy', k: 'f', de: 'Soja', en: 'Soy'},
+    {id: 'milk', k: 'g', de: 'Milch', en: 'Milk'},
+    {id: 'nuts', k: 'h', de: 'Schalenfrüchte', en: 'Tree nuts'},
+    {id: 'celery', k: 'i', de: 'Sellerie', en: 'Celery'},
+    {id: 'mustard', k: 'j', de: 'Senf', en: 'Mustard'},
+    {id: 'sesame', k: 'k', de: 'Sesam', en: 'Sesame'},
+    {id: 'sulphites', k: 'l', de: 'Sulfite', en: 'Sulphites'},
+    {id: 'lupin', k: 'm', de: 'Lupinen', en: 'Lupin'},
+    {id: 'molluscs', k: 'n', de: 'Weichtiere', en: 'Molluscs'}
+  ],
+  counterFilters: ['gluten', 'milk', 'eggs', 'nuts', 'soy'],
+  // Torte configurator. All prices are illustrative. lead = days of notice.
+  sizes: [
+    {id: 's18', tiers: [18], servings: 8, price: 39, lead: 2, name: {de: 'Ø 18 cm', en: 'Ø 18 cm'}},
+    {id: 's22', tiers: [22], servings: 12, price: 52, lead: 2, name: {de: 'Ø 22 cm', en: 'Ø 22 cm'}},
+    {id: 's26', tiers: [26], servings: 16, price: 66, lead: 3, name: {de: 'Ø 26 cm', en: 'Ø 26 cm'}},
+    {id: 't2', tiers: [26, 18], servings: 26, price: 128, lead: 5, name: {de: '2 Etagen', en: '2 tiers'}},
+    {id: 't3', tiers: [30, 22, 16], servings: 45, price: 215, lead: 7, name: {de: '3 Etagen', en: '3 tiers'}}
+  ],
+  sponges: [
+    {id: 'wiener', add: 0, lead: 0, color: '#f1cf83', pore: '#d9aa55', allergens: ['gluten', 'eggs', 'milk'], name: {de: 'Wiener Boden', en: 'Vanilla sponge'}},
+    {id: 'schoko', add: 2, lead: 0, color: '#6f3c27', pore: '#4f2818', allergens: ['gluten', 'eggs', 'milk', 'soy'], name: {de: 'Schokoboden', en: 'Chocolate sponge'}},
+    {id: 'nuss', add: 3, lead: 0, color: '#c38d58', pore: '#9a6a3c', allergens: ['gluten', 'eggs', 'nuts'], name: {de: 'Haselnussboden', en: 'Hazelnut sponge'}},
+    {id: 'zitrone', add: 2, lead: 0, color: '#f4dd72', pore: '#d6b743', allergens: ['gluten', 'eggs', 'milk'], name: {de: 'Zitronen-Biskuit', en: 'Lemon sponge'}},
+    {id: 'mandel', add: 4.5, lead: 1, color: '#e2bf86', pore: '#c09a5d', allergens: ['eggs', 'nuts'], name: {de: 'Mandelboden, glutenfrei', en: 'Almond sponge, gluten-free'}}
+  ],
+  fillings: [
+    {id: 'vanille', add: 0, lead: 0, color: '#fff0c4', allergens: ['milk', 'eggs'], name: {de: 'Bourbon-Vanillecreme', en: 'Bourbon vanilla cream'}},
+    {id: 'himbeer', add: 3, lead: 0, color: '#e0708a', allergens: ['milk'], name: {de: 'Himbeer-Sahne', en: 'Raspberry cream'}},
+    {id: 'ganache', add: 3.5, lead: 0, color: '#4a2418', allergens: ['milk', 'soy'], name: {de: 'Zartbitter-Ganache', en: 'Dark chocolate ganache'}},
+    {id: 'hagebutte', add: 4, lead: 0, color: '#e2866a', allergens: ['milk', 'eggs'], name: {de: 'Hagebutten-Mascarpone', en: 'Rosehip mascarpone'}, house: true},
+    {id: 'topfen', add: 2.5, lead: 0, color: '#faf0a8', allergens: ['milk', 'eggs'], name: {de: 'Zitronen-Topfencreme', en: 'Lemon quark cream'}}
+  ],
+  frostings: [
+    {id: 'butter', add: 0, lead: 0, color: '#fcecd0', top: '#fff6e4', pipe: '#fff8ea', opacity: 1, allergens: ['milk', 'eggs'], name: {de: 'Vanille-Buttercreme', en: 'Vanilla buttercream'}},
+    {id: 'schokobutter', add: 2, lead: 0, color: '#7b4732', top: '#8a5440', pipe: '#6a3a27', opacity: 1, allergens: ['milk', 'soy'], name: {de: 'Schoko-Buttercreme', en: 'Chocolate buttercream'}},
+    {id: 'sahne', add: 0, lead: 0, color: '#ffffff', top: '#ffffff', pipe: '#ffffff', opacity: 1, allergens: ['milk'], name: {de: 'Schlagsahne', en: 'Whipped cream'}},
+    {id: 'fondant', add: 6, lead: 1, color: '#f6b8c6', top: '#f9c8d3', pipe: '#fff4f6', opacity: 1, allergens: [], name: {de: 'Rosa Fondant', en: 'Pink fondant'}},
+    {id: 'marzipan', add: 5, lead: 1, color: '#f2d7a0', top: '#f6e1b4', pipe: '#fff3d6', opacity: 1, allergens: ['nuts'], name: {de: 'Marzipandecke', en: 'Marzipan cover'}},
+    {id: 'naked', add: 0, lead: 0, color: '#fff7ea', top: '#fffaf0', pipe: '#fff7ea', opacity: .58, allergens: ['milk', 'eggs'], name: {de: 'Semi-naked', en: 'Semi-naked'}}
+  ],
+  // Decorations: price per tier.
+  decorations: [
+    {id: 'streusel', price: 2, lead: 0, allergens: [], color: '#e7849b', name: {de: 'Zuckerstreusel', en: 'Sprinkles'}},
+    {id: 'beeren', price: 4.5, lead: 0, allergens: [], color: '#b8264f', name: {de: 'Frische Beeren', en: 'Fresh berries'}},
+    {id: 'blumen', price: 6, lead: 2, allergens: [], color: '#fbd3dc', name: {de: 'Zuckerblumen', en: 'Sugar flowers'}},
+    {id: 'drip', price: 3.5, lead: 0, allergens: ['milk', 'soy'], color: '#4a2418', name: {de: 'Schoko-Drip', en: 'Chocolate drip'}},
+    {id: 'pistazie', price: 3, lead: 0, allergens: ['nuts'], color: '#8fb36f', name: {de: 'Pistazien', en: 'Pistachios'}},
+    {id: 'gold', price: 5, lead: 0, allergens: [], color: '#d7ae45', name: {de: 'Blattgold', en: 'Gold leaf'}}
+  ],
+  sprinkleColors: ['#e7849b', '#f2c36b', '#9cc48a', '#ffffff', '#b8264f', '#8fb7e0'],
+  defaults: {size: 's22', sponge: 'wiener', filling: 'himbeer', frosting: 'butter', decos: ['beeren', 'streusel'], text: 'Alles Gute, Lena!'},
+  // Today's counter: price per piece. days = weekdays sold (0 = Sunday), months = season. Allergens illustrative.
+  counter: [
+    {id: 'prinz', price: 4.6, days: [0,2,3,4,5,6], allergens: ['gluten', 'eggs', 'milk', 'soy'], look: {top: '#4a2418', layers: ['#f1cf83', '#5a2e1e']}, name: {de: 'Prinzregententorte', en: 'Prinzregententorte'}, desc: {de: 'Sieben Lagen Biskuit, Schokobuttercreme, dunkle Glasur.', en: 'Seven layers of sponge, chocolate buttercream, dark glaze.'}},
+    {id: 'kaesesahne', price: 4.4, days: [0,2,3,4,5,6], allergens: ['gluten', 'eggs', 'milk'], look: {top: '#fff7e2', layers: ['#f1cf83', '#fff3c9', '#fff3c9']}, name: {de: 'Käsesahnetorte', en: 'Cheese cream torte'}, desc: {de: 'Luftige Quark-Sahne mit Zitrone, Mürbeteigboden.', en: 'Light quark cream with lemon on shortcrust.'}},
+    {id: 'schwarzwald', price: 4.8, days: [0,5,6], allergens: ['gluten', 'eggs', 'milk'], look: {top: '#ffffff', layers: ['#5a2e1e', '#fff', '#8e1b2e', '#5a2e1e']}, name: {de: 'Schwarzwälder Kirschtorte', en: 'Black Forest gâteau'}, desc: {de: 'Schokobiskuit, Sauerkirschen, Sahne, Kirschwasser.', en: 'Chocolate sponge, sour cherries, cream, kirsch.'}},
+    {id: 'hagebutte', price: 4.2, days: [0,2,3,4,5,6], allergens: ['gluten', 'eggs', 'milk', 'nuts'], house: true, look: {top: '#e2866a', layers: ['#c38d58', '#e2866a', '#c38d58']}, name: {de: 'Hagebutten-Schnitte', en: 'Rosehip slice'}, desc: {de: 'Unsere Hausspezialität: Haselnussboden, Hagebutten-Mascarpone.', en: 'Our house special: hazelnut sponge, rosehip mascarpone.'}},
+    {id: 'bienenstich', price: 3.9, days: [3,6,0], allergens: ['gluten', 'eggs', 'milk', 'nuts'], look: {top: '#d9a650', layers: ['#f1cf83', '#fff0c4', '#f1cf83']}, name: {de: 'Bienenstich', en: 'Bee sting cake'}, desc: {de: 'Hefeteig, Vanillecreme, karamellisierte Mandeln.', en: 'Yeast dough, vanilla cream, caramelised almonds.'}},
+    {id: 'strudel', price: 4.5, days: [0,2,4,5,6], allergens: ['gluten', 'eggs', 'milk'], look: {top: '#e9c27a', layers: ['#e9c27a', '#d4a24e', '#e9c27a']}, name: {de: 'Apfelstrudel mit Vanillesoße', en: 'Apple strudel with vanilla sauce'}, desc: {de: 'Hauchdünn gezogen, Äpfel aus dem Umland.', en: 'Hand-stretched pastry, regional apples.'}},
+    {id: 'himbeertopfen', price: 4.4, days: [2,3,4,5,6], allergens: ['gluten', 'eggs', 'milk'], look: {top: '#e0708a', layers: ['#f1cf83', '#fff3c9', '#e0708a']}, name: {de: 'Himbeer-Topfen-Torte', en: 'Raspberry quark torte'}, desc: {de: 'Topfencreme, Himbeeren, heller Biskuit.', en: 'Quark cream, raspberries, light sponge.'}},
+    {id: 'mandelorange', price: 3.8, days: [0,2,3,4,5,6], allergens: ['eggs', 'nuts'], badge: 'gf', look: {top: '#f0a53e', layers: ['#e2bf86', '#e2bf86']}, name: {de: 'Mandel-Orangen-Kuchen', en: 'Almond orange cake'}, desc: {de: 'Ohne Mehl gebacken, saftig, mit Orangensirup.', en: 'Baked without flour, moist, with orange syrup.'}},
+    {id: 'veganschoko', price: 3.9, days: [0,2,3,4,5,6], allergens: ['gluten', 'soy'], badge: 'vegan', look: {top: '#3d1f15', layers: ['#5a2e1e', '#7b4732', '#5a2e1e']}, name: {de: 'Veganer Schokokuchen', en: 'Vegan chocolate cake'}, desc: {de: 'Dunkle Schokolade, Hafermilch, ohne Ei.', en: 'Dark chocolate, oat milk, no egg.'}},
+    {id: 'datschi', price: 3.6, days: [0,2,3,4,5,6], months: [7,8,9], allergens: ['gluten', 'milk'], look: {top: '#6a3b6e', layers: ['#e9c27a']}, name: {de: 'Zwetschgendatschi', en: 'Plum sheet cake'}, desc: {de: 'Hefeteig, Hauszwetschgen, Butterstreusel.', en: 'Yeast dough, damson plums, butter crumble.'}},
+    {id: 'erdbeer', price: 4.5, days: [0,2,3,4,5,6], months: [5,6,7], allergens: ['gluten', 'eggs', 'milk'], look: {top: '#d23a4e', layers: ['#f1cf83', '#fff', '#f1cf83']}, name: {de: 'Erdbeer-Sahneschnitte', en: 'Strawberry cream slice'}, desc: {de: 'Erdbeeren aus dem Münchner Umland, Sahne.', en: 'Strawberries from around Munich, cream.'}},
+    {id: 'lebkuchen', price: 4.9, days: [0,1,2,3,4,5,6], months: [11,12], allergens: ['gluten', 'eggs', 'milk', 'nuts', 'soy'], look: {top: '#5a2e1e', layers: ['#9a5a32', '#fff0c4', '#9a5a32']}, name: {de: 'Lebkuchen-Sahnetorte', en: 'Gingerbread cream torte'}, desc: {de: 'Gewürzbiskuit, Zimtsahne, Schokoglasur.', en: 'Spiced sponge, cinnamon cream, chocolate glaze.'}}
+  ],
+  i18n: {
+    de: {
+      navSub: 'Konditorei · Haidhausen', navTorte: 'Torte bauen', navCounter: 'Vitrine', navHours: 'Öffnungszeiten', navPrices: 'Preisliste', navOrder: 'Anfrage', navVisit: 'Besuch',
+      heroKicker: 'Torten auf Bestellung · München-Haidhausen', heroTitle: 'Ihre Torte, Schicht für Schicht', heroLede: 'Wählen Sie Größe, Boden, Füllung, Überzug und Deko. Preis, Allergene und der früheste Abholtag stehen sofort fest – und gehen direkt in Ihre Anfrage.',
+      btnRandom: 'Überrasch mich', stageBadge: 'Anschnitt', servings: 'Stücke', priceKicker: 'Ihr Preis, inkl. MwSt.', priceNoteTiers: 'Deko-Preise pro Etage', priceNoteOne: 'Richtpreis · Abholung im Laden',
+      allergenTitle: 'Allergene (14 nach EU-Verordnung)', allergenNote: 'Rot = enthalten. In unserer Backstube können Spuren aller Allergene vorkommen.', on: 'enthalten', off: 'nicht enthalten',
+      btnOrder: 'Diese Torte anfragen', btnOrderShort: 'Anfragen', btnShare: 'Link teilen', shared: 'Link kopiert – Ihre Torte steckt in der Adresse.', sharedFail: 'Link in der Adresszeile – bitte kopieren.',
+      fsSize: 'Größe', fsSizeHint: 'Stücke · Vorlauf', fsSponge: 'Boden', fsFilling: 'Füllung', fsFrosting: 'Überzug', fsPer8: 'Aufpreis je 8 Stücke', fsDeco: 'Deko', decoHint: 'bis zu {n} · Preis je Etage', fsInscr: 'Aufschrift', inscrHint: 'Auf einem Schokoladentäfelchen, von Hand gespritzt.', inscrPrice: '{p} · leer = ohne',
+      daysLead: '{n} Tage', dayLead: '{n} Tag', house: 'Haus', base: 'Grundpreis', inscription: 'Aufschrift', incl: 'inklusive', pickupShort: 'Abholung ab {d}',
+      pickupEarliest: 'Frühestens abholbar: {d}', pickupWhy: 'Vorlauf {n} Tage · Bestellung bis {h} Uhr zählt ab heute · Ruhetage und Feiertage übersprungen',
+      cakeAlt: 'Torte {size}, {sponge} mit {filling}, Überzug {frosting}',
+      counterKicker: 'Heute in der Vitrine · {d}', counterKickerOff: 'Vitrine am {d}', counterTitle: 'Stück für Stück', counterLede: 'Frisch aus der Backstube in der Sedanstraße. Filtern Sie nach Zutaten, die Sie meiden.',
+      filterLbl: 'Ohne:', counterCount: '{n} von {m} Sorten', counterEmpty: 'Keine Torte ohne diese Zutaten – Filter lockern?', btnClearFilters: 'Filter zurücksetzen',
+      offSeason: 'Gerade nicht in der Saison: {list}.', otherDays: 'An anderen Tagen: {list}.', counterClosed: 'Heute ist Ruhetag. So sieht die Vitrine am {d} aus.',
+      perPiece: 'pro Stück', badgeGf: 'glutenfrei', badgeVegan: 'vegan', badgeHouse: 'Hausspezialität',
+      hoursKicker: 'Live, Zeitzone Europe/Berlin', hoursTitle: 'Öffnungszeiten', specialTitle: 'Feiertage & Sonderzeiten', hoursNote: 'Bayerische Feiertage werden automatisch berechnet (inkl. Ostern). Im Advent haben wir auch montags geöffnet.',
+      openNow: 'Jetzt geöffnet', closedNow: 'Jetzt geschlossen', closesIn: 'schließt in {t} ({c} Uhr)', opensAt: 'öffnet {when} um {t} Uhr', today: 'heute', tomorrow: 'morgen', closed: 'geschlossen', closedDay: 'Ruhetag',
+      pricesKicker: 'Zum Ausdrucken, A4', pricesTitle: 'Preisliste', pricesLede: 'Alle Preise in Euro inkl. MwSt. Stand: {d}.', btnPrint: 'Preisliste drucken',
+      plCounter: 'Aus der Vitrine', plTorten: 'Torten auf Bestellung', plSizes: 'Grundpreise', plSponge: 'Böden (je 8 Stücke)', plFilling: 'Füllungen (je 8 Stücke)', plFrosting: 'Überzüge (je 8 Stücke)', plDeco: 'Deko (je Etage)', plHours: 'Öffnungszeiten', plExtras: 'Extras', plSeason: 'Saison', plLegend: 'Allergene: ',
+      orderKicker: 'Ohne Konto, ohne Cookies', orderTitle: 'Torte anfragen', orderLede: 'Ihre Zusammenstellung ist schon eingetragen. Wir prüfen die Anfrage und bestätigen per E-Mail.',
+      fName: 'Name', fEmail: 'E-Mail', fPhone: 'Telefon', optional: '(optional)', fOccasion: 'Anlass', fDate: 'Abholtag', fTime: 'Uhrzeit', fNotes: 'Wünsche, Unverträglichkeiten', fConsent: 'Ich habe die <a href="#datenschutz">Datenschutzhinweise</a> gelesen.',
+      requestNotice: 'Anfrage, keine verbindliche Bestellung – wir bestätigen per E-Mail. Ihr E-Mail-Programm öffnet sich mit dem fertigen Text.', btnSend: 'Anfrage per E-Mail senden', btnIcs: 'Abholtermin (.ics)', btnMailAgain: 'E-Mail erneut öffnen', btnEdit: 'Torte ändern',
+      errName: 'Bitte geben Sie Ihren Namen an (mind. 2 Zeichen).', errEmail: 'Bitte prüfen Sie die E-Mail-Adresse (Beispiel: name@beispiel.de).', errPhone: 'Die Telefonnummer darf nur Ziffern, Leerzeichen, +, / und - enthalten.', errDate: 'Bitte wählen Sie einen Abholtag.', errDateEarly: 'So schnell schaffen wir diese Torte nicht. Frühestens: {d}.', errDateClosed: 'Am {d} ist geschlossen ({why}). Nächster möglicher Tag: {n}.', errTime: 'Bitte wählen Sie eine Uhrzeit.', errConsent: 'Bitte bestätigen Sie die Datenschutzhinweise.', errForm: 'Bitte korrigieren Sie die markierten Felder.',
+      dateHint: 'Frühestens {d}. Geschlossene Tage sind nicht möglich.', dateMoved: 'Abholtag auf {d} verschoben – die neue Torte braucht mehr Vorlauf.',
+      confirmTitle: 'Anfrage vorbereitet', confirmText: 'Ihr E-Mail-Programm sollte sich geöffnet haben. Senden Sie die E-Mail ab – erst unsere Antwort bestätigt die Torte für {d}, {t} Uhr.',
+      sumTitle: 'Ihre Torte', sumSize: 'Größe', sumSponge: 'Boden', sumFilling: 'Füllung', sumFrosting: 'Überzug', sumDeco: 'Deko', sumText: 'Aufschrift', sumPrice: 'Richtpreis', sumAllergens: 'Allergene', sumPickup: 'Abholung', none: 'keine', noneText: 'ohne',
+      mailSubject: 'Torten-Anfrage für {d}', mailIntro: 'Guten Tag,\n\nich möchte folgende Torte anfragen:', mailContact: 'Kontakt', mailOutro: 'Bitte bestätigen Sie die Anfrage.\n\nViele Grüße', mailLink: 'Konfiguration', icsSummary: 'Torte abholen – {b}', icsDesc: 'Anfrage, noch nicht bestätigt.',
+      visitKicker: 'Haidhausen, zwischen Rosenheimer Platz und Wiener Platz', visitTitle: 'Besuchen Sie uns', visitNote: 'Lage und Verbindungen: Beispielangaben.', shopAlt: 'Gezeichnete Ladenfront der Konditorei mit rosa Markise',
+      impressum: 'Impressum', privacy: 'Datenschutz', sample: 'Beispiel – vor Veröffentlichung ersetzen', footNoCookies: 'Keine Cookies. Kein Tracking.',
+      helpTitle: 'So funktioniert’s', helpText: 'Stellen Sie rechts Ihre Torte zusammen. Links wächst sie Schicht für Schicht mit; Preis, Allergene und der früheste Abholtag rechnen live mit. „Diese Torte anfragen“ füllt das Formular vor, das eine E-Mail und eine Kalenderdatei (.ics) erzeugt.',
+      helpNote: 'Ihre Auswahl bleibt nur in diesem Browser gespeichert (localStorage). Diese Seite setzt keine Cookies.', hAction: 'Aktion', hMouse: 'Maus / Touch', hKey: 'Taste', close: 'Schließen',
+      helpRows: [['Option wählen', 'Klicken / Tippen', 'Pfeiltasten in der Gruppe'], ['Zufällige Torte', '„Überrasch mich“', 'R'], ['Link teilen', '„Link teilen“', 'S'], ['Preisliste drucken', '„Preisliste drucken“', 'P'], ['Sprache wechseln', 'DE / EN', 'L'], ['Hilfe', '?', '? / Esc']],
+      legalImpressum: [['Angaben gemäß § 5 DDG', '{name}\nInhaberin: {owner}\n{street}\n{zip} {city}'], ['Kontakt', 'Telefon: {phone}\nE-Mail: {email}'], ['Umsatzsteuer-ID', '{vat}'], ['Berufsbezeichnung und Kammer', 'Konditormeisterin (verliehen in Deutschland)\nZuständige Kammer: {chamber}'], ['Verbraucherstreitbeilegung', 'Wir nehmen nicht an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teil.']],
+      legalPrivacy: [['Kurz gesagt', 'Diese Seite setzt keine Cookies, nutzt kein Tracking, keine Analyse-Werkzeuge und lädt nichts von fremden Servern.'], ['Lokale Speicherung', 'Ihre Torten-Auswahl und die Sprache speichern wir nur in Ihrem Browser (localStorage), damit sie beim nächsten Besuch noch da sind. Die Daten verlassen Ihr Gerät nicht. Sie können sie jederzeit in Ihrem Browser löschen.'], ['Anfrage per E-Mail', 'Das Formular sendet nichts. Es öffnet Ihr eigenes E-Mail-Programm. Erst wenn Sie die E-Mail absenden, erhalten wir Name, Kontakt und Tortenwunsch und nutzen sie nur für Ihre Bestellung (Art. 6 Abs. 1 lit. b DSGVO).'], ['Server-Logs', 'Der Webhoster kann technisch notwendige Zugriffsdaten (z. B. IP-Adresse, Zeitpunkt) kurzzeitig speichern.'], ['Ihre Rechte', 'Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Beschwerde bei einer Aufsichtsbehörde. Verantwortlich: {name}, {email}.']]
+    },
+    en: {
+      navSub: 'Konditorei · Haidhausen', navTorte: 'Build a torte', navCounter: 'Counter', navHours: 'Opening hours', navPrices: 'Price list', navOrder: 'Request', navVisit: 'Visit',
+      heroKicker: 'Tortes to order · Munich-Haidhausen', heroTitle: 'Your torte, layer by layer', heroLede: 'Pick size, sponge, filling, cover and decoration. Price, allergens and the earliest pickup day are clear at once – and go straight into your request.',
+      btnRandom: 'Surprise me', stageBadge: 'Cross-section', servings: 'slices', priceKicker: 'Your price, VAT included', priceNoteTiers: 'Decoration priced per tier', priceNoteOne: 'Guide price · pickup in the shop',
+      allergenTitle: 'Allergens (the 14 EU allergens)', allergenNote: 'Red = contained. Traces of all allergens can occur in our bakery.', on: 'contained', off: 'not contained',
+      btnOrder: 'Request this torte', btnOrderShort: 'Request', btnShare: 'Share link', shared: 'Link copied – your torte is in the address.', sharedFail: 'The link is in the address bar – please copy it.',
+      fsSize: 'Size', fsSizeHint: 'slices · notice', fsSponge: 'Sponge', fsFilling: 'Filling', fsFrosting: 'Cover', fsPer8: 'extra per 8 slices', fsDeco: 'Decoration', decoHint: 'up to {n} · price per tier', fsInscr: 'Inscription', inscrHint: 'On a chocolate plaque, piped by hand.', inscrPrice: '{p} · empty = none',
+      daysLead: '{n} days', dayLead: '{n} day', house: 'House', base: 'Base price', inscription: 'Inscription', incl: 'included', pickupShort: 'Pickup from {d}',
+      pickupEarliest: 'Earliest pickup: {d}', pickupWhy: '{n} days notice · orders until {h}:00 count from today · closed days and holidays skipped',
+      cakeAlt: 'Torte {size}, {sponge} with {filling}, {frosting} cover',
+      counterKicker: 'In the counter today · {d}', counterKickerOff: 'Counter on {d}', counterTitle: 'By the slice', counterLede: 'Fresh from our bakery in Sedanstraße. Filter out what you avoid.',
+      filterLbl: 'Without:', counterCount: '{n} of {m} cakes', counterEmpty: 'No cake without these ingredients – loosen the filter?', btnClearFilters: 'Reset filters',
+      offSeason: 'Out of season now: {list}.', otherDays: 'On other days: {list}.', counterClosed: 'We are closed today. This is the counter on {d}.',
+      perPiece: 'per slice', badgeGf: 'gluten-free', badgeVegan: 'vegan', badgeHouse: 'House special',
+      hoursKicker: 'Live, time zone Europe/Berlin', hoursTitle: 'Opening hours', specialTitle: 'Holidays & special hours', hoursNote: 'Bavarian public holidays are computed automatically (Easter included). During Advent we also open on Mondays.',
+      openNow: 'Open now', closedNow: 'Closed now', closesIn: 'closes in {t} ({c})', opensAt: 'opens {when} at {t}', today: 'today', tomorrow: 'tomorrow', closed: 'closed', closedDay: 'closed',
+      pricesKicker: 'Print-ready, A4', pricesTitle: 'Price list', pricesLede: 'All prices in euro incl. VAT. As of {d}.', btnPrint: 'Print price list',
+      plCounter: 'From the counter', plTorten: 'Tortes to order', plSizes: 'Base prices', plSponge: 'Sponges (per 8 slices)', plFilling: 'Fillings (per 8 slices)', plFrosting: 'Covers (per 8 slices)', plDeco: 'Decoration (per tier)', plHours: 'Opening hours', plExtras: 'Extras', plSeason: 'season', plLegend: 'Allergens: ',
+      orderKicker: 'No account, no cookies', orderTitle: 'Request a torte', orderLede: 'Your torte is already filled in. We check the request and confirm by email.',
+      fName: 'Name', fEmail: 'Email', fPhone: 'Phone', optional: '(optional)', fOccasion: 'Occasion', fDate: 'Pickup day', fTime: 'Time', fNotes: 'Wishes, intolerances', fConsent: 'I have read the <a href="#datenschutz">privacy notice</a>.',
+      requestNotice: 'This is a request, not a binding order – we confirm by email. Your email program opens with the text ready.', btnSend: 'Send request by email', btnIcs: 'Pickup (.ics)', btnMailAgain: 'Open email again', btnEdit: 'Change torte',
+      errName: 'Please enter your name (at least 2 characters).', errEmail: 'Please check the email address (example: name@example.com).', errPhone: 'The phone number may only contain digits, spaces, +, / and -.', errDate: 'Please choose a pickup day.', errDateEarly: 'We cannot make this torte that fast. Earliest: {d}.', errDateClosed: 'We are closed on {d} ({why}). Next possible day: {n}.', errTime: 'Please choose a time.', errConsent: 'Please confirm the privacy notice.', errForm: 'Please correct the marked fields.',
+      dateHint: 'Earliest {d}. Closed days are not possible.', dateMoved: 'Pickup moved to {d} – the new torte needs more notice.',
+      confirmTitle: 'Request prepared', confirmText: 'Your email program should have opened. Send the email – only our reply confirms the torte for {d}, {t}.',
+      sumTitle: 'Your torte', sumSize: 'Size', sumSponge: 'Sponge', sumFilling: 'Filling', sumFrosting: 'Cover', sumDeco: 'Decoration', sumText: 'Inscription', sumPrice: 'Guide price', sumAllergens: 'Allergens', sumPickup: 'Pickup', none: 'none', noneText: 'none',
+      mailSubject: 'Torte request for {d}', mailIntro: 'Hello,\n\nI would like to request this torte:', mailContact: 'Contact', mailOutro: 'Please confirm the request.\n\nKind regards', mailLink: 'Configuration', icsSummary: 'Pick up torte – {b}', icsDesc: 'Request, not confirmed yet.',
+      visitKicker: 'Haidhausen, between Rosenheimer Platz and Wiener Platz', visitTitle: 'Visit us', visitNote: 'Location and connections: sample data.', shopAlt: 'Drawn shop front of the Konditorei with a pink awning',
+      impressum: 'Legal notice', privacy: 'Privacy', sample: 'Sample – replace before publishing', footNoCookies: 'No cookies. No tracking.',
+      helpTitle: 'How it works', helpText: 'Build your torte on the right. On the left it grows layer by layer; price, allergens and the earliest pickup day update live. “Request this torte” fills in the form, which makes an email and a calendar file (.ics).',
+      helpNote: 'Your choice is only stored in this browser (localStorage). This page sets no cookies.', hAction: 'Action', hMouse: 'Mouse / touch', hKey: 'Key', close: 'Close',
+      helpRows: [['Choose an option', 'Click / tap', 'Arrow keys in the group'], ['Random torte', '“Surprise me”', 'R'], ['Share link', '“Share link”', 'S'], ['Print price list', '“Print price list”', 'P'], ['Switch language', 'DE / EN', 'L'], ['Help', '?', '? / Esc']],
+      legalImpressum: [['Information under § 5 DDG', '{name}\nOwner: {owner}\n{street}\n{zip} {city}'], ['Contact', 'Phone: {phone}\nEmail: {email}'], ['VAT ID', '{vat}'], ['Profession and chamber', 'Master confectioner (awarded in Germany)\nChamber: {chamber}'], ['Consumer dispute resolution', 'We do not take part in dispute resolution before a consumer arbitration board.']],
+      legalPrivacy: [['In short', 'This page sets no cookies, uses no tracking, no analytics and loads nothing from other servers.'], ['Local storage', 'Your torte choice and the language are stored only in your browser (localStorage), so they are still there next time. The data does not leave your device. You can delete it in your browser at any time.'], ['Request by email', 'The form sends nothing. It opens your own email program. Only when you send the email do we receive name, contact and torte wish, and we use them only for your order (Art. 6(1)(b) GDPR).'], ['Server logs', 'The web host may briefly store technically necessary access data (e.g. IP address, time).'], ['Your rights', 'Access, correction, deletion, restriction, objection and complaint to a supervisory authority. Controller: {name}, {email}.']]
+    }
+  }
+};
+
+/* ======================================================================
+   Application code. Everything below reads from CONFIG.
+   ====================================================================== */
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const C = CONFIG, B = C.business, TZ = C.timeZone;
+const byId = (list, id) => list.find(x => x.id === id) || list[0];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] ?? ''));
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- storage (try/catch everywhere) ---------- */
+const store = {
+  load() { try { return JSON.parse(localStorage.getItem(C.storageKey)) || {}; } catch (e) { return {}; } },
+  save(v) { try { localStorage.setItem(C.storageKey, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+};
+const saved = store.load();
+let lang = (saved.lang === 'de' || saved.lang === 'en') ? saved.lang : C.lang;
+
+/* ---------- i18n and formats ---------- */
+const t = (k, o) => { const v = C.i18n[lang][k] ?? C.i18n.de[k] ?? k; return o ? fill(v, o) : v; };
+const L = o => (o && typeof o === 'object') ? (o[lang] ?? o.de) : o;
+const loc = () => (lang === 'en' ? 'en-GB' : 'de-DE');
+const money = n => new Intl.NumberFormat(loc(), {style: 'currency', currency: 'EUR'}).format(n);
+const leadTxt = n => t(n === 1 ? 'dayLead' : 'daysLead', {n});
+
+/* ---------- civil dates in Europe/Berlin ---------- */
+// A civil date is a Date at 12:00 UTC, which is the same calendar day in Berlin all year.
+const civ = (y, m, d) => new Date(Date.UTC(y, m - 1, d, 12));
+const addDays = (c, n) => civ(c.getUTCFullYear(), c.getUTCMonth() + 1, c.getUTCDate() + n);
+const ymd = c => c.toISOString().slice(0, 10);
+const mdk = c => ymd(c).slice(5);
+const dow = c => c.getUTCDay();
+const fromYmd = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? civ(+m[1], +m[2], +m[3]) : null; };
+function nowBerlin() {
+  const p = {};
+  for (const x of new Intl.DateTimeFormat('en-GB', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date())) p[x.type] = x.value;
+  return {date: civ(+p.year, +p.month, +p.day), min: (+p.hour % 24) * 60 + +p.minute};
+}
+const fmtD = (c, o) => new Intl.DateTimeFormat(loc(), {timeZone: TZ, ...o}).format(c);
+const dLong = c => fmtD(c, {weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'});
+const dShort = c => fmtD(c, {weekday: 'short', day: '2-digit', month: '2-digit'});
+const toMin = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const span = ([a, b]) => [toMin(a), toMin(b)];
+const dur = m => { const h = Math.floor(m / 60), r = m % 60; return h ? `${h} h ${r} min` : `${r} min`; };
+
+/* ---------- Bavarian holidays (computed) ---------- */
+function easter(y) { // anonymous Gregorian algorithm
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return civ(y, month, day);
+}
+const holCache = {};
+function holidaysOf(y) {
+  if (holCache[y]) return holCache[y];
+  const map = new Map(), e = easter(y);
+  for (const h of C.holidays) map.set(ymd(h.fixed ? civ(y, +h.fixed.slice(0, 2), +h.fixed.slice(3)) : addDays(e, h.easter)), h);
+  return (holCache[y] = map);
+}
+const holidayOn = c => holidaysOf(c.getUTCFullYear()).get(ymd(c));
+function adventStart(y) { // first Advent Sunday = 4th Sunday before 25 Dec
+  const x = civ(y, 12, 25), wd = dow(x);
+  return addDays(addDays(x, -(wd === 0 ? 7 : wd)), -21);
+}
+// Opening intervals for one civil date, with the reason.
+function dayInfo(c) {
+  const k = mdk(c);
+  for (const ch of C.companyHolidays) if (k >= ch.from && k <= ch.to) return {iv: [], why: L(ch.name), kind: 'company'};
+  const h = holidayOn(c);
+  if (h) return h.open ? {iv: h.open.map(span), why: L(h.name), kind: 'holidayOpen'} : {iv: [], why: L(h.name), kind: 'holiday'};
+  const sp = C.specialDays[k];
+  if (sp) return {iv: sp.hours.map(span), why: L(sp.name), kind: 'special'};
+  if (C.adventMondays && dow(c) === 1 && c >= adventStart(c.getUTCFullYear()) && k < '12-24')
+    return {iv: C.adventMondays.hours.map(span), why: L(C.adventMondays.name), kind: 'advent'};
+  const iv = (C.hours[dow(c)] || []).map(span);
+  return {iv, why: iv.length ? '' : t('closedDay'), kind: iv.length ? 'regular' : 'closedDay'};
+}
+function shopStatus() {
+  const n = nowBerlin(), di = dayInfo(n.date);
+  for (const [a, b] of di.iv) if (n.min >= a && n.min < b) return {open: true, left: b - n.min, close: b};
+  for (let i = 0; i < 40; i++) {
+    const c = addDays(n.date, i);
+    for (const [a] of dayInfo(c).iv) if (i > 0 || a > n.min) return {open: false, date: c, i, at: a};
+  }
+  return {open: false};
+}
+function statusText(s) {
+  if (s.open) return [t('openNow'), t('closesIn', {t: dur(s.left), c: hm(s.close)})];
+  if (!s.date) return [t('closedNow'), ''];
+  const when = s.i === 0 ? t('today') : s.i === 1 ? t('tomorrow') : dShort(s.date);
+  return [t('closedNow'), t('opensAt', {when, t: hm(s.at)})];
+}
+
+/* ---------- configurator state ---------- */
+const MAXD = C.order.maxDecorations;
+function sanitize(o) {
+  o = o || {};
+  return {
+    size: byId(C.sizes, o.size).id, sponge: byId(C.sponges, o.sponge).id, filling: byId(C.fillings, o.filling).id,
+    frosting: byId(C.frostings, o.frosting).id,
+    decos: [...new Set((Array.isArray(o.decos) ? o.decos : []).filter(id => C.decorations.some(d => d.id === id)))].slice(0, MAXD),
+    text: String(o.text ?? '').slice(0, C.order.inscriptionMax)
+  };
+}
+const encodeHash = s => '#cfg=' + [s.size, s.sponge, s.filling, s.frosting, s.decos.join('+') || '-', encodeURIComponent(s.text)].join('.');
+function parseHash() {
+  try {
+    const h = location.hash;
+    if (!h.startsWith('#cfg=')) return null;
+    const p = h.slice(5).split('.');
+    if (p.length < 5) return null;
+    return sanitize({size: p[0], sponge: p[1], filling: p[2], frosting: p[3], decos: p[4] === '-' ? [] : p[4].split('+'), text: decodeURIComponent(p.slice(5).join('.'))});
+  } catch (e) { return null; }
+}
+let st = parseHash() || sanitize(saved.cfg || C.defaults);
+let filters = new Set((saved.filters || []).filter(a => C.counterFilters.includes(a)));
+
+function calc() {
+  const size = byId(C.sizes, st.size), sp = byId(C.sponges, st.sponge), fi = byId(C.fillings, st.filling), fr = byId(C.frostings, st.frosting);
+  const decos = st.decos.map(id => byId(C.decorations, id));
+  const units = size.servings / 8, step = C.order.roundTo, tiers = size.tiers.length;
+  const pro = add => (add ? Math.ceil(add * units / step - 1e-9) * step : 0);
+  const lines = [[`${t('base')} · ${L(size.name)}`, size.price], [L(sp.name), pro(sp.add)], [L(fi.name), pro(fi.add)], [L(fr.name), pro(fr.add)]];
+  for (const d of decos) lines.push([L(d.name) + (tiers > 1 ? ` × ${tiers}` : ''), d.price * tiers]);
+  const text = st.text.trim();
+  if (text) lines.push([`${t('inscription')} „${text}“`, C.order.inscriptionPrice]);
+  const total = lines.reduce((s, l) => s + l[1], 0);
+  const al = new Set([...sp.allergens, ...fi.allergens, ...fr.allergens, ...decos.flatMap(d => d.allergens), ...(text ? C.order.inscriptionAllergens : [])]);
+  const lead = size.lead + Math.max(0, sp.lead, fi.lead, fr.lead, ...decos.map(d => d.lead));
+  return {size, sp, fi, fr, decos, lines, total, al, lead, text, earliest: earliestPickup(lead)};
+}
+function earliestPickup(lead) {
+  const n = nowBerlin();
+  const start = n.min >= C.order.cutoffHour * 60 ? addDays(n.date, 1) : n.date;
+  let c = addDays(start, lead), g = 0;
+  while (!dayInfo(c).iv.length && g++ < 120) c = addDays(c, 1);
+  return c;
+}
+const nextOpenFrom = c => { let g = 0; while (!dayInfo(c).iv.length && g++ < 120) c = addDays(c, 1); return c; };
+
+/* ---------- the SVG cake ---------- */
+const SVGW = 640, SVGH = 540, CX = 320, BASE = 400, RY = 0.24, CUT = 20 * Math.PI / 180, TAU = Math.PI * 2;
+const f1 = n => Math.round(n * 10) / 10;
+function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+function along(cx, y, rx, ry, th0, th1, gap) {
+  const pts = []; let last = null; const N = 360;
+  for (let k = 0; k <= N; k++) {
+    const th = th0 + (th1 - th0) * k / N, p = [cx + rx * Math.cos(th), y + ry * Math.sin(th)];
+    if (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) >= gap) { pts.push([p[0], p[1], th]); last = p; }
+  }
+  return pts;
+}
+const inWedge = th => { const a = ((th % TAU) + TAU) % TAU; return a > CUT - 0.14 && a < Math.PI / 2 + 0.14; };
+function shellSVG(x, y, s, col) {
+  return `<g transform="translate(${f1(x)},${f1(y)}) scale(${s})"><path d="M-8 3C-8-6-2-8 0-8C3-8 8-5 8 1C8 5 4 6 0 6C-5 6-8 5-8 3Z" fill="${col}" stroke="rgba(59,33,25,.2)"/><path d="M-4-3Q0-7 5-2M-5 1Q0-4 6 2" fill="none" stroke="rgba(59,33,25,.14)"/><circle cx="-3" cy="-3" r="1.6" fill="#fff" opacity=".75"/></g>`;
+}
+function flowerSVG(x, y, s, col) {
+  let p = '';
+  for (let k = 0; k < 5; k++) p += `<ellipse cx="0" cy="-6.5" rx="4.6" ry="7" fill="${col}" stroke="rgba(168,32,74,.25)" transform="rotate(${k * 72})"/>`;
+  return `<g transform="translate(${f1(x)},${f1(y)}) scale(${s},${s * 0.72})">${p}<circle r="3.6" fill="#f2c36b"/><circle r="1.4" cx="-1" cy="-1" fill="#fff" opacity=".7"/></g>`;
+}
+function berrySVG(x, y, k) {
+  if (k % 3 === 2) return `<g transform="translate(${f1(x)},${f1(y)})"><circle r="5.6" fill="#3d4f8f"/><circle r="5.6" fill="url(#gloss)"/><path d="M-1.5-5.2h3" stroke="#22305e" stroke-width="1.2"/></g>`;
+  let d = '';
+  for (const [a, b] of [[-3, -2], [0, -4], [3, -2], [-3, 2], [0, 0], [3, 2], [0, 4]]) d += `<circle cx="${a}" cy="${b}" r="2.6" fill="#c42a50"/>`;
+  return `<g transform="translate(${f1(x)},${f1(y - 2)})"><circle r="7" fill="#a91d42"/>${d}<circle r="7" fill="url(#gloss)"/></g>`;
+}
+
+function tierSVG(i, n, cx, yb, rx, h, R, rIn, defs) {
+  const ry = rx * RY, yt = yb - h, fr = R.fr, sp = R.sp, fi = R.fi, rand = rng(7919 * (i + 3) + rx | 0);
+  const P = (th, y) => [cx + rx * Math.cos(th), y + ry * Math.sin(th)];
+  const [ex, eyT] = P(CUT, yt), eyB = P(CUT, yb)[1];
+  const naked = fr.opacity < 1, drip = R.decos.some(d => d.id === 'drip');
+  const out = [], top = [], front = [];
+  defs.push(`<linearGradient id="sh${i}" gradientUnits="userSpaceOnUse" x1="${f1(cx - rx)}" x2="${f1(cx + rx)}" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#3b2119" stop-opacity=".07"/><stop offset="1" stop-color="#3b2119" stop-opacity=".26"/></linearGradient>`);
+  const left = `M${f1(cx - rx)} ${f1(yt)}L${f1(cx - rx)} ${f1(yb)}A${f1(rx)} ${f1(ry)} 0 0 0 ${f1(cx)} ${f1(yb + ry)}L${f1(cx)} ${f1(yt + ry)}A${f1(rx)} ${f1(ry)} 0 0 1 ${f1(cx - rx)} ${f1(yt)}Z`;
+  const right = `M${f1(cx + rx)} ${f1(yt)}L${f1(cx + rx)} ${f1(yb)}A${f1(rx)} ${f1(ry)} 0 0 1 ${f1(ex)} ${f1(eyB)}L${f1(ex)} ${f1(eyT)}A${f1(rx)} ${f1(ry)} 0 0 0 ${f1(cx + rx)} ${f1(yt)}Z`;
+  const topPath = `M${f1(cx)} ${f1(yt)}L${f1(cx)} ${f1(yt + ry)}A${f1(rx)} ${f1(ry)} 0 1 1 ${f1(ex)} ${f1(eyT)}Z`;
+
+  // layer stack (fractions of h) used on the cut face and for naked sides
+  const tf = naked ? 0.05 : 0.09, ws = 1.35, wf = 0.72, tot = 3 * ws + 2 * wf, bands = [];
+  let y0 = tf * h;
+  bands.push({c: drip ? '#4a2418' : fr.color, a: 0, b: y0, kind: 'frost'});
+  ['s', 'f', 's', 'f', 's'].forEach(k => { const hh = (k === 's' ? ws : wf) / tot * (h - y0 - 2); bands.push({c: k === 's' ? sp.color : fi.color, a: y0, b: y0 + hh, kind: k}); y0 += hh; });
+
+  // 1. sides
+  if (naked) { out.push(`<path d="${left}" fill="${sp.color}"/><path d="${right}" fill="${sp.color}"/>`);
+    for (const b of bands.filter(b => b.kind === 'f')) {
+      const y = yt + (b.a + b.b) / 2, w = (b.b - b.a) * 0.9;
+      out.push(`<path d="M${f1(cx - rx)} ${f1(y)}A${f1(rx)} ${f1(ry)} 0 0 0 ${f1(cx)} ${f1(y + ry)}M${f1(cx + rx)} ${f1(y)}A${f1(rx)} ${f1(ry)} 0 0 1 ${f1(ex)} ${f1(y + ry * Math.sin(CUT))}" stroke="${fi.color}" stroke-width="${f1(w)}" fill="none"/>`);
+    }
+  }
+  out.push(`<path d="${left}" fill="${fr.color}" opacity="${fr.opacity}"/><path d="${right}" fill="${fr.color}" opacity="${fr.opacity}"/>`);
+  out.push(`<path d="${left}" fill="url(#sh${i})" stroke="rgba(110,50,45,.22)" stroke-width="1.2"/><path d="${right}" fill="url(#sh${i})" stroke="rgba(110,50,45,.22)" stroke-width="1.2"/>`);
+  if (fr.id === 'fondant' || fr.id === 'marzipan') out.push(`<path d="M${f1(cx - rx + 5)} ${f1(yt + 8)}L${f1(cx - rx + 5)} ${f1(yb - 6)}" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>`);
+
+  // 2. cut face, layer by layer
+  const m = (eyT - yt) / (ex - cx), sk = naked ? 2.5 : 7;
+  let cut = '';
+  for (const b of bands) cut += `<path d="M${f1(cx)} ${f1(yt + b.a)}L${f1(ex)} ${f1(eyT + b.a)}L${f1(ex)} ${f1(eyT + b.b + 0.6)}L${f1(cx)} ${f1(yt + b.b + 0.6)}Z" fill="${b.c}"/>`;
+  for (const b of bands.filter(b => b.kind === 's')) {
+    for (let k = 0; k < 16; k++) {
+      const u = 0.06 + rand() * 0.86, v = b.a + 2 + rand() * (b.b - b.a - 4);
+      cut += `<ellipse cx="${f1(cx + u * (ex - cx))}" cy="${f1(yt + u * (eyT - yt) + v)}" rx="${f1(1 + rand() * 1.6)}" ry="${f1(0.7 + rand())}" fill="${sp.pore}" opacity=".55"/>`;
+    }
+  }
+  cut += `<path d="M${f1(ex - sk)} ${f1(eyT - sk * m)}L${f1(ex)} ${f1(eyT)}L${f1(ex)} ${f1(eyB)}L${f1(ex - sk)} ${f1(eyB - sk * m)}Z" fill="${drip ? '#4a2418' : fr.color}" opacity="${naked ? 0.7 : 1}"/>`;
+  cut += `<path d="M${f1(cx)} ${f1(yt)}L${f1(ex)} ${f1(eyT)}L${f1(ex)} ${f1(eyB)}L${f1(cx)} ${f1(yb)}Z" fill="none" stroke="rgba(59,33,25,.18)"/>`;
+  cut += `<path d="M${f1(cx)} ${f1(yt)}L${f1(cx)} ${f1(yb)}" stroke="rgba(59,33,25,.28)" stroke-width="1.5"/>`;
+  out.push(`<g class="cutface">${cut}</g>`);
+
+  // 3. drips over the side
+  if (drip) {
+    const arcs = `M${f1(cx - rx)} ${f1(yt + 3)}A${f1(rx)} ${f1(ry)} 0 0 0 ${f1(cx)} ${f1(yt + ry + 3)}M${f1(cx + rx)} ${f1(yt + 3)}A${f1(rx)} ${f1(ry)} 0 0 1 ${f1(ex)} ${f1(eyT + 3)}`;
+    let d = `<path d="${arcs}" stroke="#4a2418" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+    for (const [x, y] of [...along(cx, yt, rx, ry, Math.PI, Math.PI / 2, 15), ...along(cx, yt, rx, ry, 0, CUT, 15)]) {
+      const len = 8 + rand() * Math.min(30, h * 0.4);
+      d += `<rect x="${f1(x - 3.4)}" y="${f1(y)}" width="6.8" height="${f1(len)}" rx="3.4" fill="#4a2418"/><circle cx="${f1(x)}" cy="${f1(y + len)}" r="4.1" fill="#4a2418"/><circle cx="${f1(x - 1.2)}" cy="${f1(y + len - 1)}" r="1.3" fill="#fff" opacity=".35"/>`;
+    }
+    out.push(`<g class="deco${drip ? ' pdrip' : ''}">${d}</g>`);
+  }
+
+  // 4. top surface
+  out.push(`<path d="${topPath}" fill="${drip ? '#4a2418' : fr.top}" opacity="${naked ? 0.92 : 1}" stroke="rgba(110,50,45,.18)" stroke-width="1.2"/>`);
+  if (drip) out.push(`<ellipse cx="${f1(cx - rx * 0.3)}" cy="${f1(yt - ry * 0.25)}" rx="${f1(rx * 0.35)}" ry="${f1(ry * 0.22)}" fill="#fff" opacity=".12"/>`);
+  else out.push(`<ellipse cx="${f1(cx - rx * 0.25)}" cy="${f1(yt - ry * 0.2)}" rx="${f1(rx * 0.45)}" ry="${f1(ry * 0.3)}" fill="#fff" opacity=".3"/>`);
+
+  // 5. top border (back half now, front half later) and decorations, sorted by depth
+  const pipe = fr.pipe, ring = along(cx, yt, rx * 0.97, ry * 0.97, Math.PI / 2 + 0.06, TAU + CUT - 0.06, 13 * (rx / 200 + 0.4));
+  const items = [];
+  for (const [x, y, th] of ring) items.push({y, svg: shellSVG(x, y, 0.78, pipe), front: Math.sin(th) > 0});
+  const inner = Math.min(0.9, rIn + 0.06);
+  const pts = (count, rOut = 0.88) => {
+    const res = []; let g = 0;
+    while (res.length < count && g++ < count * 30) {
+      const th = rand() * TAU; if (inWedge(th)) continue;
+      const rr = Math.sqrt(inner * inner + rand() * (rOut * rOut - inner * inner));
+      res.push([cx + rr * rx * Math.cos(th), yt + rr * ry * Math.sin(th), th]);
+    }
+    return res;
+  };
+  const area = (1 - inner * inner) * rx / 200;
+  for (const d of R.decos) {
+    if (d.id === 'streusel') for (const [x, y] of pts(Math.round(70 * area))) {
+      const col = C.sprinkleColors[Math.floor(rand() * C.sprinkleColors.length)];
+      items.push({y, svg: `<rect x="${f1(x - 1.2)}" y="${f1(y - 3.5)}" width="2.4" height="7" rx="1.2" fill="${col}" stroke="rgba(0,0,0,.08)" stroke-width=".5" transform="rotate(${Math.round(rand() * 180)} ${f1(x)} ${f1(y)})"/>`});
+    }
+    if (d.id === 'pistazie') for (const [x, y] of pts(Math.round(34 * area))) {
+      items.push({y, svg: `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(2 + rand() * 1.6)}" ry="${f1(1.4 + rand())}" fill="${rand() > 0.5 ? '#8fb36f' : '#6f9a52'}" transform="rotate(${Math.round(rand() * 180)} ${f1(x)} ${f1(y)})"/>`});
+    }
+    if (d.id === 'gold') for (const [x, y] of pts(Math.max(3, Math.round(9 * area)), 0.8)) {
+      let poly = ''; for (let k = 0; k < 6; k++) { const a = k / 6 * TAU, r = 3 + rand() * 4; poly += `${f1(x + r * Math.cos(a))},${f1(y + r * 0.6 * Math.sin(a))} `; }
+      items.push({y, svg: `<polygon points="${poly}" fill="#d7ae45" stroke="#b58a26" stroke-width=".6"/><circle cx="${f1(x - 1)}" cy="${f1(y - 1)}" r="1.1" fill="#fff6c8"/>`});
+    }
+    if (d.id === 'beeren') {
+      const rr = i === n - 1 ? 0.74 : (inner + 1) / 2;
+      along(cx, yt, rx * rr, ry * rr, Math.PI / 2 + 0.2, TAU + CUT - 0.2, 17).forEach(([x, y], k) => items.push({y, svg: berrySVG(x, y, k)}));
+    }
+    if (d.id === 'blumen') {
+      const spots = i === n - 1 ? [[3.7, 0.52, 1.25], [4.2, 0.6, 1], [3.25, 0.62, 0.9]] : [[2.9, (inner + 1) / 2, 0.9], [4.4, (inner + 1) / 2, 0.8]];
+      for (const [th, rr, s] of spots) { const x = cx + rr * rx * Math.cos(th), y = yt + rr * ry * Math.sin(th); items.push({y, svg: flowerSVG(x, y - 4, s * 1.25, d.color)}); }
+    }
+  }
+  if (i === n - 1 && R.text) {
+    const len = [...R.text].length, W = Math.max(96, Math.min(210, len * 10.5 + 36)), ph = 44, py = yt - ry * 0.18;
+    const fs = 24, est = len * fs * 0.42;
+    const tl = est > W - 22 ? ` textLength="${W - 22}" lengthAdjust="spacingAndGlyphs"` : '';
+    items.push({y: py, svg: `<g class="plaque"><ellipse cx="${CX}" cy="${f1(py + 2)}" rx="${f1(W * 0.42)}" ry="5" fill="#3b2119" opacity=".12"/><rect x="${f1(cx - W / 2)}" y="${f1(py - ph)}" width="${W}" height="${ph}" rx="15" fill="#fff8ec" stroke="#e7cfa9" stroke-width="2"/><rect x="${f1(cx - W / 2 + 5)}" y="${f1(py - ph + 5)}" width="${W - 10}" height="${ph - 10}" rx="11" fill="none" stroke="#f2dcc0" stroke-dasharray="2 4"/><text x="${cx}" y="${f1(py - ph / 2 + 8)}" text-anchor="middle" font-size="${fs}" fill="#a8204a" style="font-family:var(--display)"${tl}>${esc(R.text)}</text></g>`});
+  }
+  items.sort((a, b) => a.y - b.y);
+  out.push(items.filter(it => !it.front).map(it => it.svg).join(''));
+  top.push(items.filter(it => it.front).map(it => it.svg).join(''));
+
+  // 6. bottom border
+  for (const [x, y] of [...along(cx, yb, rx * 1.01, ry * 1.01, Math.PI, Math.PI / 2, 15), ...along(cx, yb, rx * 1.01, ry * 1.01, 0, CUT, 15)])
+    front.push(shellSVG(x, y - 2, 1, pipe));
+  return out.join('') + top.join('') + front.join('');
+}
+
+let lastSize = null;
+function drawCake(R, anim) {
+  const tiers = R.size.tiers, n = tiers.length, PX = n === 1 ? 8.4 : 7.4, h = n === 1 ? 96 : 80;
+  const defs = [`<radialGradient id="gloss" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>`];
+  const prx = tiers[0] * PX + 30, pry = prx * RY, footY = BASE + pry + 66;
+  const parts = [];
+  // cake stand
+  parts.push(`<ellipse cx="${CX}" cy="${f1(footY + 10)}" rx="${f1(prx * 0.75)}" ry="14" fill="#a8204a" opacity=".12" filter="url(#blur)"/>`);
+  parts.push(`<ellipse cx="${CX}" cy="${f1(footY)}" rx="92" ry="15" fill="#fff" stroke="#efc4cd" stroke-width="2"/><path d="M${CX - 22} ${f1(BASE + pry + 6)}C${CX - 14} ${f1(footY - 30)} ${CX - 16} ${f1(footY - 14)} ${CX - 40} ${f1(footY - 2)}L${CX + 40} ${f1(footY - 2)}C${CX + 16} ${f1(footY - 14)} ${CX + 14} ${f1(footY - 30)} ${CX + 22} ${f1(BASE + pry + 6)}Z" fill="#fffaf5" stroke="#efc4cd" stroke-width="2"/>`);
+  parts.push(`<path d="M${f1(CX - prx)} ${BASE}L${f1(CX - prx)} ${BASE + 10}A${f1(prx)} ${f1(pry)} 0 0 0 ${f1(CX + prx)} ${BASE + 10}L${f1(CX + prx)} ${BASE}Z" fill="#f8e6ea" stroke="#efc4cd" stroke-width="2"/><ellipse cx="${CX}" cy="${BASE}" rx="${f1(prx)}" ry="${f1(pry)}" fill="#fff" stroke="#efc4cd" stroke-width="2"/><ellipse cx="${CX}" cy="${BASE}" rx="${f1(prx - 12)}" ry="${f1(pry - 3)}" fill="none" stroke="#f6dbe1" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>`);
+  // tiers bottom-up
+  const sizeChanged = anim === 'drop';
+  let yb = BASE;
+  tiers.forEach((d, i) => {
+    const rx = d * PX, upper = tiers[i + 1] ? tiers[i + 1] * PX / rx : 0;
+    parts.push(`<g class="tier${sizeChanged ? ' drop' : ''}" style="--d:${i * 140}ms">${tierSVG(i, n, CX, yb, rx, h, R, upper, defs)}</g>`);
+    yb -= h;
+  });
+  const topRx = tiers[n - 1] * PX, topY = yb - topRx * RY - (R.text ? 64 : 22), botY = footY + 22;
+  const off = Math.round((SVGH - (botY - topY)) / 2 - topY);
+  $('#cakeRoot').innerHTML = `<defs>${defs.join('')}</defs><g transform="translate(0 ${off})">${parts.join('')}</g>`;
+  if (anim === 'flash' && !reduceMotion()) $$('#cakeRoot .cutface').forEach(g => g.classList.add('flash'));
+  if (anim === 'pop' && !reduceMotion()) $$('#cakeRoot .deco').forEach(g => g.classList.add('pop'));
+  $('#cakeTitle').textContent = t('cakeAlt', {size: L(R.size.name), sponge: L(R.sp.name), filling: L(R.fi.name), frosting: L(R.fr.name)}) + (R.text ? ` – „${R.text}“` : '');
+}
+
+/* ---------- options UI ---------- */
+function sizeIcon(s) {
+  const n = s.tiers.length; let y = 28, r = '';
+  s.tiers.forEach((d, i) => { const w = d * 1.7, hh = n === 1 ? 12 : 8; y -= hh; r += `<rect x="${f1(29 - w / 2)}" y="${y}" width="${f1(w)}" height="${hh}" rx="3" fill="${i % 2 ? '#f6b8c6' : '#fff1cf'}" stroke="#a8204a" stroke-width="1.2"/>`; });
+  return `<svg viewBox="0 0 58 30" aria-hidden="true">${r}<path d="M2 28.5h54" stroke="#a8204a" stroke-width="1.5"/></svg>`;
+}
+function swatchStyle(x) {
+  if (x.id === 'naked') return `background:linear-gradient(180deg,#fff7ea 0 30%,#f1cf83 30% 55%,#fff7ea 55% 70%,#f1cf83 70%)`;
+  if (x.id === 'streusel') return `background:radial-gradient(circle at 30% 30%,#e7849b 2px,transparent 2.5px),radial-gradient(circle at 70% 45%,#9cc48a 2px,transparent 2.5px),radial-gradient(circle at 45% 72%,#f2c36b 2px,transparent 2.5px),#fff`;
+  if (x.id === 'gold') return `background:linear-gradient(135deg,#f6e199,#d7ae45 55%,#b58a26)`;
+  return `background:${x.color}`;
+}
+function optGroup(sel, name, list, type, meta) {
+  $(sel).innerHTML = list.map(x => `<label class="opt"><input type="${type}" name="${name}" value="${x.id}"><span class="sw" style="${swatchStyle(x)}"></span><span>${esc(L(x.name))}${x.house ? ` <span class="meta">· ${esc(t('house'))}</span>` : ''}<br><span class="meta">${esc(meta(x))}</span></span></label>`).join('');
+}
+const addMeta = x => (x.add ? '+ ' + money(x.add) : t('incl')) + (x.lead ? ` · +${leadTxt(x.lead)}` : '');
+function buildOptions() {
+  $('#optSize').innerHTML = C.sizes.map(s => `<label class="opt size"><input type="radio" name="size" value="${s.id}">${sizeIcon(s)}<b>${esc(L(s.name))}</b><span class="meta">${s.servings} ${esc(t('servings'))} · ${esc(leadTxt(s.lead))}</span><span class="meta">${money(s.price)}</span></label>`).join('');
+  optGroup('#optSponge', 'sponge', C.sponges, 'radio', addMeta);
+  optGroup('#optFilling', 'filling', C.fillings, 'radio', addMeta);
+  optGroup('#optFrosting', 'frosting', C.frostings, 'radio', addMeta);
+  optGroup('#optDeco', 'deco', C.decorations, 'checkbox', x => '+ ' + money(x.price) + (x.lead ? ` · +${leadTxt(x.lead)}` : ''));
+  $('#decoHint').textContent = t('decoHint', {n: MAXD});
+  $('#inscrPrice').textContent = t('inscrPrice', {p: money(C.order.inscriptionPrice)});
+  const inp = $('#inscription'); inp.maxLength = C.order.inscriptionMax; inp.placeholder = C.order.samples[0];
+  syncOptions();
+}
+function syncOptions() {
+  for (const k of ['size', 'sponge', 'filling', 'frosting']) $$(`input[name="${k}"]`).forEach(i => { i.checked = i.value === st[k]; });
+  const full = st.decos.length >= MAXD;
+  $$('input[name="deco"]').forEach(i => { i.checked = st.decos.includes(i.value); i.disabled = full && !i.checked; });
+  const inp = $('#inscription'); if (inp.value !== st.text) inp.value = st.text;
+  $('#inscrCount').textContent = `${[...st.text].length} / ${C.order.inscriptionMax}`;
+}
+
+/* ---------- summary ---------- */
+function renderSummary(R) {
+  $('#priceBig').textContent = money(R.total);
+  $('#priceNote').textContent = R.size.tiers.length > 1 ? t('priceNoteTiers') : t('priceNoteOne');
+  $('#breakdown').innerHTML = R.lines.map(([l, v]) => `<li><span>${esc(l)}</span><span class="lead" aria-hidden="true"></span><span>${v ? money(v) : esc(t('incl'))}</span></li>`).join('');
+  $('#pickupTxt').textContent = t('pickupEarliest', {d: dLong(R.earliest)});
+  $('#pickupWhy').textContent = t('pickupWhy', {n: R.lead, h: C.order.cutoffHour});
+  $('#allergens').innerHTML = C.allergens.map(a => { const on = R.al.has(a.id); return `<li class="${on ? 'on' : ''}" aria-label="${esc(a[lang])}: ${esc(t(on ? 'on' : 'off'))}"><span class="al" aria-hidden="true">${a.k}</span><span aria-hidden="true">${esc(a[lang])}</span></li>`; }).join('');
+  $('#svServ').textContent = R.size.servings;
+  $('#svServL').textContent = t('servings');
+  $('#cutLegend').innerHTML = [[R.sp.color, R.sp.name], [R.fi.color, R.fi.name], [R.decos.some(d => d.id === 'drip') ? '#4a2418' : R.fr.color, R.fr.name]].map(([c, nm]) => `<span><i style="background:${c}"></i>${esc(L(nm))}</span>`).join('');
+  $('#mbPrice').textContent = money(R.total);
+  $('#mbPickup').textContent = t('pickupShort', {d: dShort(R.earliest)});
+}
+
+/* ---------- counter ---------- */
+function sliceSVG(look) {
+  const A = [26, 40], Bp = [102, 54], E = [138, 32], h = 34, L0 = look.layers;
+  const tf = 6, each = (h - tf) / L0.length;
+  let bands = `<path d="M${A[0]} ${A[1]}L${Bp[0]} ${Bp[1]}L${Bp[0]} ${Bp[1] + tf}L${A[0]} ${A[1] + tf}Z" fill="${look.top}"/>`;
+  L0.forEach((c, k) => { const a = tf + k * each, b = a + each + 0.5; bands += `<path d="M${A[0]} ${A[1] + a}L${Bp[0]} ${Bp[1] + a}L${Bp[0]} ${Bp[1] + b}L${A[0]} ${A[1] + b}Z" fill="${c}"/>`; });
+  return `<svg viewBox="0 0 160 96" aria-hidden="true"><ellipse cx="82" cy="84" rx="72" ry="10" fill="#fff" stroke="#efc4cd" stroke-width="1.5"/>
+    <path d="M${Bp[0]} ${Bp[1]}Q${126} ${48} ${E[0]} ${E[1]}L${E[0]} ${E[1] + h}Q${126} ${48 + h} ${Bp[0]} ${Bp[1] + h}Z" fill="${L0[0]}"/><path d="M${Bp[0]} ${Bp[1]}Q${126} ${48} ${E[0]} ${E[1]}L${E[0]} ${E[1] + h}Q${126} ${48 + h} ${Bp[0]} ${Bp[1] + h}Z" fill="#3b2119" opacity=".18"/>
+    ${bands}<path d="M${A[0]} ${A[1]}L${E[0]} ${E[1]}L${Bp[0]} ${Bp[1]}Z" fill="${look.top}"/><path d="M${A[0]} ${A[1]}L${E[0]} ${E[1]}L${Bp[0]} ${Bp[1]}Z" fill="#fff" opacity=".18"/>
+    <path d="M${A[0]} ${A[1]}L${Bp[0]} ${Bp[1]}L${E[0]} ${E[1]}M${Bp[0]} ${Bp[1]}V${Bp[1] + h}" stroke="rgba(59,33,25,.25)" fill="none"/></svg>`;
+}
+const alAbbr = ids => C.allergens.filter(a => ids.includes(a.id)).map(a => `<abbr title="${esc(a[lang])}">${a.k}</abbr>`).join('');
+const monthName = m => fmtD(civ(2026, m, 15), {month: 'short'});
+const seasonTxt = c => c.months ? `${monthName(c.months[0])}–${monthName(c.months[c.months.length - 1])}` : '';
+function renderCounter() {
+  $('#filterChips').innerHTML = C.counterFilters.map(id => { const a = C.allergens.find(x => x.id === id); return `<button type="button" class="chip" data-f="${id}" aria-pressed="${filters.has(id)}">${esc(a[lang])}</button>`; }).join('');
+  const n = nowBerlin(), closed = !dayInfo(n.date).iv.length, day = closed ? nextOpenFrom(addDays(n.date, 1)) : n.date;
+  const month = day.getUTCMonth() + 1, wd = dow(day);
+  const inSeason = c => !c.months || c.months.includes(month);
+  const todays = C.counter.filter(c => inSeason(c) && c.days.includes(wd));
+  const shown = todays.filter(c => !c.allergens.some(a => filters.has(a)));
+  $('#counterKicker').textContent = closed ? t('counterKickerOff', {d: dShort(day)}) : t('counterKicker', {d: dShort(day)});
+  $('#counterMeta').textContent = t('counterCount', {n: shown.length, m: todays.length});
+  $('#cakes').innerHTML = shown.map(c => {
+    const badge = c.house ? `<span class="badge house">${esc(t('badgeHouse'))}</span>` : c.badge === 'gf' ? `<span class="badge">${esc(t('badgeGf'))}</span>` : c.badge === 'vegan' ? `<span class="badge">${esc(t('badgeVegan'))}</span>` : '';
+    return `<li class="cake">${badge}${sliceSVG(c.look)}<h3>${esc(L(c.name))}</h3><p>${esc(L(c.desc))}</p><div class="row"><span><span class="price">${money(c.price)}</span> <span class="price-note">${esc(t('perPiece'))}</span></span><span class="als" aria-label="${esc(t('sumAllergens'))}">${alAbbr(c.allergens)}</span></div></li>`;
+  }).join('');
+  $('#counterEmpty').hidden = shown.length > 0;
+  const off = C.counter.filter(c => !inSeason(c)).map(c => `${L(c.name)} (${seasonTxt(c)})`);
+  const other = C.counter.filter(c => inSeason(c) && !c.days.includes(wd)).map(c => L(c.name));
+  $('#offday').textContent = [closed ? t('counterClosed', {d: dShort(day)}) : '', other.length ? t('otherDays', {list: other.join(', ')}) : '', off.length ? t('offSeason', {list: off.join(', ')}) : ''].filter(Boolean).join(' ');
+}
+
+/* ---------- opening hours ---------- */
+const ivTxt = iv => iv.length ? iv.map(([a, b]) => `${hm(a)}–${hm(b)}`).join(', ') : t('closed');
+function renderStatus() {
+  const s = shopStatus(), [a, b] = statusText(s);
+  const pill = $('#statusPill'); pill.classList.toggle('open', s.open);
+  pill.querySelector('.txt').innerHTML = `${esc(a)}<span class="long"> · ${esc(b)}</span>`;
+  const big = $('#statusBig'); big.classList.toggle('open', s.open);
+  big.querySelector('.sb-main').textContent = a; big.querySelector('.sb-sub').textContent = b;
+}
+function renderHours() {
+  renderStatus();
+  const n = nowBerlin(), today = dow(n.date), order = [1, 2, 3, 4, 5, 6, 0];
+  const names = d => fmtD(civ(2026, 1, 4 + d), {weekday: 'long'}); // 4 Jan 2026 is a Sunday
+  $('#week').innerHTML = order.map(d => `<tr class="${d === today ? 'today' : ''}"><th scope="row">${esc(names(d))}</th><td>${esc(ivTxt((C.hours[d] || []).map(span)))}</td></tr>`).join('');
+  const list = []; let prevCompany = false;
+  for (let i = 0; i < 90 && list.length < 8; i++) {
+    const c = addDays(n.date, i), di = dayInfo(c);
+    if (di.kind === 'company') { if (!prevCompany) list.push([c, di]); prevCompany = true; continue; }
+    prevCompany = false;
+    if (['holiday', 'holidayOpen', 'special', 'advent'].includes(di.kind)) list.push([c, di]);
+  }
+  $('#special').innerHTML = list.map(([c, di]) => `<li><span>${esc(dShort(c))} · ${esc(di.why)}</span><span class="${di.iv.length ? '' : 'closed'}">${esc(ivTxt(di.iv))}</span></li>`).join('');
+}
+
+/* ---------- price list ---------- */
+function renderPrices() {
+  const pl = (rows) => `<ul class="pl">${rows.map(([n, p, sup]) => `<li><span class="n">${esc(n)}${sup ? `<sup>${esc(sup)}</sup>` : ''}</span><span class="lead"></span><span class="p">${esc(p)}</span></li>`).join('')}</ul>`;
+  const letters = ids => C.allergens.filter(a => ids.includes(a.id)).map(a => a.k).join(',');
+  const pm = x => (x.add ? '+ ' + money(x.add) : t('incl'));
+  const counterRows = C.counter.map(c => [L(c.name) + (c.months ? ` (${t('plSeason')} ${seasonTxt(c)})` : ''), money(c.price), letters(c.allergens)]);
+  const order = [1, 2, 3, 4, 5, 6, 0], wd = d => fmtD(civ(2026, 1, 4 + d), {weekday: 'short'});
+  $('#pricelist').innerHTML =
+    `<div><h3>${esc(t('plCounter'))}</h3>${pl(counterRows)}<h4>${esc(t('plHours'))}</h4>${pl(order.map(d => [wd(d), ivTxt((C.hours[d] || []).map(span))]))}</div>` +
+    `<div><h3>${esc(t('plTorten'))}</h3><h4>${esc(t('plSizes'))}</h4>${pl(C.sizes.map(s => [`${L(s.name)} · ${s.servings} ${t('servings')} · ${leadTxt(s.lead)}`, money(s.price)]))}` +
+    `<h4>${esc(t('plDeco'))}</h4>${pl(C.decorations.map(d => [L(d.name), '+ ' + money(d.price), letters(d.allergens)]))}` +
+    `<h4>${esc(t('plExtras'))}</h4>${pl([[t('inscription'), '+ ' + money(C.order.inscriptionPrice), letters(C.order.inscriptionAllergens)]])}</div>` +
+    `<div><h3>&nbsp;</h3><h4>${esc(t('plSponge'))}</h4>${pl(C.sponges.map(x => [L(x.name), pm(x), letters(x.allergens)]))}` +
+    `<h4>${esc(t('plFilling'))}</h4>${pl(C.fillings.map(x => [L(x.name), pm(x), letters(x.allergens)]))}` +
+    `<h4>${esc(t('plFrosting'))}</h4>${pl(C.frostings.map(x => [L(x.name), pm(x), letters(x.allergens)]))}</div>`;
+  $('#legendAl').textContent = t('plLegend') + C.allergens.map(a => `${a.k} ${a[lang]}`).join(' · ') + '. ' + t('allergenNote').replace(/^[^.]*\.\s*/, '');
+  $('[data-i="pricesLede"]').textContent = t('pricesLede', {d: dLong(nowBerlin().date)});
+  $('#printAddr').innerHTML = `${esc(B.street)} · ${esc(B.zip)} ${esc(B.city)}-${esc(B.district)}<br>${esc(B.phone)} · ${esc(B.email)}`;
+}
+
+/* ---------- order request ---------- */
+let R = null, userDate = null, triedSubmit = false;
+function slotsFor(c) {
+  const out = [], step = C.order.slotMinutes, mg = C.order.slotMargin;
+  for (const [a, b] of dayInfo(c).iv) for (let m = a + mg; m <= b - mg; m += step) out.push(m);
+  return out;
+}
+function renderOccasions() {
+  const sel = $('#fOccasion'), i = Math.max(0, sel.selectedIndex);
+  sel.innerHTML = C.order.occasions[lang].map((o, k) => `<option value="${k}">${esc(o)}</option>`).join('');
+  sel.selectedIndex = i;
+}
+function updateForm(R0, moved) {
+  const e = R0.earliest, dInp = $('#fDate');
+  dInp.min = ymd(e);
+  let chosen = fromYmd(dInp.value) || userDate;
+  let note = t('dateHint', {d: dLong(e)});
+  if (!chosen || chosen < e) {
+    if (chosen && moved) note = t('dateMoved', {d: dLong(e)});
+    chosen = e; dInp.value = ymd(e);
+  }
+  $('#dateHint').textContent = note;
+  fillSlots(chosen);
+  renderOrderSum(R0);
+}
+function fillSlots(c) {
+  const sel = $('#fTime'), prev = sel.value, sl = c && dayInfo(c).iv.length ? slotsFor(c) : [];
+  sel.innerHTML = sl.length ? sl.map(m => `<option value="${hm(m)}">${hm(m)}</option>`).join('') : `<option value="">–</option>`;
+  if (sl.some(m => hm(m) === prev)) sel.value = prev;
+  else { const def = sl.find(m => m >= 11 * 60) ?? sl[0]; if (def != null) sel.value = hm(def); }
+}
+function renderOrderSum(R0) {
+  const c = fromYmd($('#fDate').value) || R0.earliest, tm = $('#fTime').value;
+  const rows = [[t('sumSize'), `${L(R0.size.name)} · ${R0.size.servings} ${t('servings')}`], [t('sumSponge'), L(R0.sp.name)], [t('sumFilling'), L(R0.fi.name)], [t('sumFrosting'), L(R0.fr.name)],
+    [t('sumDeco'), R0.decos.length ? R0.decos.map(d => L(d.name)).join(', ') : t('none')], [t('sumText'), R0.text ? `„${R0.text}“` : t('noneText')],
+    [t('sumAllergens'), C.allergens.filter(a => R0.al.has(a.id)).map(a => a[lang]).join(', ') || t('none')], [t('sumPickup'), `${dLong(c)}${tm ? ', ' + tm : ''}`], [t('sumPrice'), money(R0.total)]];
+  $('#orderSum').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+}
+function setErr(id, msg) {
+  const el = $('#' + id); el.textContent = msg || '';
+  const f = el.closest('.field'); if (f) { if (msg) f.setAttribute('data-invalid', ''); else f.removeAttribute('data-invalid'); }
+  const inp = f && f.querySelector('input,select,textarea'); if (inp) inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  return !msg;
+}
+function validateDate() {
+  const c = fromYmd($('#fDate').value);
+  if (!c) return setErr('eDate', t('errDate'));
+  if (c < R.earliest) return setErr('eDate', t('errDateEarly', {d: dLong(R.earliest)}));
+  const di = dayInfo(c);
+  if (!di.iv.length) return setErr('eDate', t('errDateClosed', {d: dLong(c), why: di.why, n: dLong(nextOpenFrom(c))}));
+  return setErr('eDate', '');
+}
+function validate(all) {
+  let ok = true;
+  const name = $('#fName').value.trim(), mail = $('#fEmail').value.trim(), phone = $('#fPhone').value.trim();
+  if (all) {
+    ok = setErr('eName', name.length >= 2 ? '' : t('errName')) && ok;
+    ok = setErr('eEmail', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail) ? '' : t('errEmail')) && ok;
+    ok = setErr('ePhone', !phone || /^[+0-9][0-9 ()/\-]{4,}$/.test(phone) ? '' : t('errPhone')) && ok;
+    ok = setErr('eConsent', $('#fConsent').checked ? '' : t('errConsent')) && ok;
+  }
+  ok = validateDate() && ok;
+  ok = setErr('eTime', $('#fTime').value ? '' : t('errTime')) && ok;
+  return ok;
+}
+function shareUrl() { return location.href.split('#')[0] + encodeHash(st); }
+function mailHref() {
+  const c = fromYmd($('#fDate').value), tm = $('#fTime').value;
+  const lines = [t('mailIntro'), ''];
+  for (const [k, v] of [...$$('#orderSum dt')].map((dt, i) => [dt.textContent, $$('#orderSum dd')[i].textContent])) lines.push(`${k}: ${v}`);
+  lines.push(`${t('fOccasion')}: ${$('#fOccasion').selectedOptions[0]?.textContent || ''}`);
+  const notes = $('#fNotes').value.trim(); if (notes) lines.push(`${t('fNotes')}: ${notes}`);
+  lines.push('', `${t('mailContact')}: ${$('#fName').value.trim()} · ${$('#fEmail').value.trim()}${$('#fPhone').value.trim() ? ' · ' + $('#fPhone').value.trim() : ''}`);
+  lines.push(`${t('mailLink')}: ${shareUrl()}`, '', t('mailOutro'), $('#fName').value.trim());
+  const subj = t('mailSubject', {d: `${dLong(c)}, ${tm}`});
+  return `mailto:${B.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(lines.join('\n'))}`;
+}
+function icsText() {
+  const c = fromYmd($('#fDate').value), [hh, mm] = $('#fTime').value.split(':').map(Number);
+  const d = ymd(c).replace(/-/g, ''), start = `${d}T${String(hh).padStart(2, '0')}${String(mm).padStart(2, '0')}00`;
+  const endM = hh * 60 + mm + 15, end = `${d}T${hm(endM).replace(':', '')}00`;
+  const icsEsc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const desc = `${t('icsDesc')}\n${R.size.servings} ${t('servings')} · ${L(R.sp.name)} · ${L(R.fi.name)} · ${L(R.fr.name)}${R.text ? ' · „' + R.text + '“' : ''}\n${t('sumPrice')}: ${money(R.total)}\n${B.phone}`;
+  const fold = line => { const out = []; let s = line; while (s.length > 73) { out.push(s.slice(0, 73)); s = ' ' + s.slice(73); } out.push(s); return out.join('\r\n'); };
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Piped//Torte request//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VTIMEZONE', 'TZID:Europe/Berlin', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
+    'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE',
+    'BEGIN:VEVENT', `UID:${start}-${Math.random().toString(36).slice(2, 10)}@${B.email.split('@')[1]}`, `DTSTAMP:${stamp}`,
+    `DTSTART;TZID=Europe/Berlin:${start}`, `DTEND;TZID=Europe/Berlin:${end}`, 'STATUS:TENTATIVE',
+    `SUMMARY:${icsEsc(t('icsSummary', {b: B.name}))}`, `LOCATION:${icsEsc(`${B.name}, ${B.street}, ${B.zip} ${B.city}`)}`, `DESCRIPTION:${icsEsc(desc)}`,
+    'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(t('icsSummary', {b: B.name}))}`, 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+}
+function downloadIcs() {
+  try {
+    const blob = new Blob([icsText()], {type: 'text/calendar;charset=utf-8'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `torte-${$('#fDate').value}.ics`; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  } catch (e) { toast(String(e.message || e)); }
+}
+function onSubmit(ev) {
+  ev.preventDefault(); triedSubmit = true;
+  if (!validate(true)) {
+    $('#eForm').textContent = t('errForm');
+    const bad = $('#orderForm [data-invalid] input, #orderForm [data-invalid] select'); if (bad) bad.focus();
+    return;
+  }
+  $('#eForm').textContent = '';
+  const href = mailHref(), link = $('#mailLink'); link.href = href;
+  const c = fromYmd($('#fDate').value);
+  $('#confirmText').textContent = t('confirmText', {d: dLong(c), t: $('#fTime').value});
+  const box = $('#confirm'); box.hidden = false; box.focus({preventScroll: true});
+  box.scrollIntoView({behavior: reduceMotion() ? 'auto' : 'smooth', block: 'nearest'});
+  downloadIcs();
+  link.click();
+}
+
+/* ---------- visit, legal, footer, JSON-LD ---------- */
+function renderVisit() {
+  $('#addr').innerHTML = `<b>${esc(B.name)}</b><br>${esc(B.street)}<br>${esc(B.zip)} ${esc(B.city)}-${esc(B.district)}<br><a href="tel:${esc(B.phone.replace(/\s/g, ''))}">${esc(B.phone)}</a><br><a href="mailto:${esc(B.email)}">${esc(B.email)}</a>`;
+  $('#transit').textContent = L(B.transit);
+  $('#shopTitle').textContent = t('shopAlt');
+  let wins = '';
+  for (const fl of [0, 1]) for (let k = 0; k < 5; k++) { const x = 70 + k * 88, y = 26 + fl * 66; wins += `<rect x="${x}" y="${y}" width="44" height="50" rx="3" fill="#cfe0ea" stroke="#fff" stroke-width="4"/><path d="M${x + 22} ${y}v50M${x} ${y + 22}h44" stroke="#fff" stroke-width="3"/><rect x="${x - 4}" y="${y + 50}" width="52" height="6" rx="2" fill="#e8cfa0"/>`; }
+  let scallop = ''; for (let k = 0; k < 16; k++) scallop += `<path d="M${40 + k * 30} 200a15 15 0 0 0 30 0" fill="${k % 2 ? '#fff' : '#e7849b'}"/>`;
+  let cakes = ''; [[120, '#f6b8c6'], [170, '#fff1cf'], [220, '#6f3c27'], [372, '#e0708a'], [422, '#f2d7a0']].forEach(([x, c]) => { cakes += `<rect x="${x - 18}" y="244" width="36" height="20" rx="4" fill="${c}" stroke="#fff" stroke-width="2"/><ellipse cx="${x}" cy="244" rx="18" ry="5" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="${x}" cy="238" r="4" fill="#b8264f"/>`; });
+  $('#shopfront').innerHTML = `<title id="shopTitle">${esc(t('shopAlt'))}</title><rect x="20" y="0" width="520" height="292" fill="#f3dfc0"/><rect x="20" y="0" width="520" height="292" fill="none" stroke="#e3c79e" stroke-width="3"/>${wins}
+    <rect x="20" y="150" width="520" height="22" fill="#e9d1aa"/><rect x="190" y="152" width="180" height="18" rx="4" fill="#fffaf5" stroke="#a8204a" stroke-width="1.5"/><text x="280" y="166" text-anchor="middle" font-size="15" fill="#7e1636" style="font-family:var(--display)">${esc(B.name)}</text>
+    <path d="M36 176h488l-12 24H48z" fill="#e7849b"/>${[...Array(16)].map((_, k) => `<path d="M${40 + k * 30} 176h15l-1.5 24h-12z" fill="#fff" opacity="${k % 2 ? 0 : .9}"/>`).join('')}${scallop}
+    <rect x="70" y="214" width="190" height="66" rx="4" fill="#fff6f2" stroke="#fff" stroke-width="5"/><rect x="320" y="214" width="150" height="66" rx="4" fill="#fff6f2" stroke="#fff" stroke-width="5"/>${cakes}
+    <rect x="270" y="210" width="44" height="74" rx="4" fill="#7e1636"/><circle cx="304" cy="250" r="2.5" fill="#f2c36b"/><rect x="276" y="216" width="32" height="26" rx="3" fill="#cfe0ea" opacity=".8"/>
+    <path d="M10 284h540v8H10z" fill="#d7c2a4"/><path d="M480 284c0-30 8-40 20-46 12 6 20 16 20 46z" fill="#7f9f6a"/><rect x="496" y="262" width="8" height="24" fill="#6e4a40"/><circle cx="492" cy="252" r="3" fill="#d4442a"/><circle cx="508" cy="258" r="3" fill="#d4442a"/>`;
+  const vars = {name: B.name, owner: B.owner, street: B.street, zip: B.zip, city: B.city, phone: B.phone, email: B.email, vat: B.vatId, chamber: B.chamber};
+  const sec = (title, id, rows) => `<h2 id="${id}-h">${esc(title)}</h2><span class="sample">${esc(t('sample'))}</span>${rows.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(fill(p, vars)).replace(/\n/g, '<br>')}</p>`).join('')}`;
+  $('#impressum').innerHTML = sec(t('impressum'), 'impressum', t('legalImpressum'));
+  $('#datenschutz').innerHTML = sec(t('privacy'), 'datenschutz', t('legalPrivacy'));
+  $('#footAddr').innerHTML = `${esc(B.street)} · ${esc(B.zip)} ${esc(B.city)}<br>${esc(B.phone)} · <a href="mailto:${esc(B.email)}">${esc(B.email)}</a>`;
+  const order = [1, 2, 3, 4, 5, 6, 0], wd = d => fmtD(civ(2026, 1, 4 + d), {weekday: 'short'});
+  $('#footHours').innerHTML = order.map(d => `${esc(wd(d))} ${esc(ivTxt((C.hours[d] || []).map(span)))}`).join('<br>');
+}
+function jsonLd() {
+  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], groups = {};
+  for (let d = 0; d < 7; d++) for (const [a, b] of (C.hours[d] || [])) (groups[a + '-' + b] ||= {opens: a, closes: b, dayOfWeek: []}).dayOfWeek.push(days[d]);
+  const data = {'@context': 'https://schema.org', '@type': 'Bakery', name: B.name, url: B.url, telephone: B.phone, email: B.email, priceRange: B.priceRange,
+    servesCuisine: 'Konditorei', acceptsReservations: false,
+    address: {'@type': 'PostalAddress', streetAddress: B.street, postalCode: B.zip, addressLocality: B.city, addressRegion: 'Bayern', addressCountry: B.country},
+    geo: {'@type': 'GeoCoordinates', latitude: B.geo.lat, longitude: B.geo.lon},
+    openingHoursSpecification: Object.values(groups).map(g => ({'@type': 'OpeningHoursSpecification', ...g}))};
+  let el = $('#ld-json'); if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.id = 'ld-json'; document.head.appendChild(el); }
+  el.textContent = JSON.stringify(data);
+}
+
+/* ---------- static text, help, toast ---------- */
+function getPath(o, p) { return p.split('.').reduce((a, k) => (a ? a[k] : undefined), o); }
+function applyStatic() {
+  document.documentElement.lang = lang;
+  $$('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  $$('[data-ih]').forEach(el => { el.innerHTML = t(el.dataset.ih); });
+  $$('[data-cfg]').forEach(el => { el.textContent = getPath(C, el.dataset.cfg) ?? ''; });
+  $$('.lang-switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  $('#helpRows').innerHTML = t('helpRows').map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${r[2].split(' / ').map(k => `<kbd>${esc(k)}</kbd>`).join(' / ')}</td></tr>`).join('');
+  document.querySelector('meta[name="description"]').content = t('heroLede');
+}
+let toastT = 0;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2800); }
+const help = $('#help');
+function toggleHelp(force) {
+  const open = force ?? !help.open;
+  if (open && !help.open) { help.showModal(); $('#helpClose').focus(); }
+  else if (!open && help.open) help.close();
+}
+help.addEventListener('close', () => $('.shell-help').focus());
+help.addEventListener('click', e => { if (e.target === help) help.close(); });
+
+/* ---------- render pipeline ---------- */
+function persist() {
+  store.save({lang, cfg: st, filters: [...filters]});
+  try { history.replaceState(null, '', encodeHash(st)); } catch (e) { /* file:// or sandbox */ }
+}
+function render(anim, moved) {
+  R = calc();
+  drawCake(R, anim);
+  renderSummary(R);
+  updateForm(R, moved);
+  if (triedSubmit) validate(false);
+  persist();
+}
+function renderAll(anim) {
+  applyStatic(); buildOptions(); renderOccasions(); render(anim);
+  renderCounter(); renderHours(); renderPrices(); renderVisit(); jsonLd();
+}
+function setLang(l) {
+  if (l === lang || !C.i18n[l]) return;
+  lang = l; renderAll(null);
+}
+function randomize() {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const decos = [...C.decorations].sort(() => Math.random() - 0.5).slice(0, Math.floor(Math.random() * (MAXD + 1))).map(d => d.id);
+  st = sanitize({size: pick(C.sizes).id, sponge: pick(C.sponges).id, filling: pick(C.fillings).id, frosting: pick(C.frostings).id, decos, text: Math.random() < 0.8 ? pick(C.order.samples) : ''});
+  syncOptions(); render('drop', true);
+}
+async function share() {
+  const url = shareUrl();
+  try { await navigator.clipboard.writeText(url); toast(t('shared')); }
+  catch (e) { try { history.replaceState(null, '', encodeHash(st)); } catch (e2) {} toast(t('sharedFail')); }
+}
+
+/* ---------- events ---------- */
+$('#options').addEventListener('change', e => {
+  const i = e.target; if (!i.name) return;
+  let anim = 'flash';
+  if (i.name === 'deco') {
+    st.decos = $$('input[name="deco"]:checked').map(x => x.value).slice(0, MAXD); anim = 'pop';
+  } else if (['size', 'sponge', 'filling', 'frosting'].includes(i.name)) {
+    st[i.name] = i.value; if (i.name === 'size') anim = 'drop';
+  } else return;
+  syncOptions(); render(anim, true);
+});
+$('#inscription').addEventListener('input', e => {
+  st.text = e.target.value.slice(0, C.order.inscriptionMax);
+  $('#inscrCount').textContent = `${[...st.text].length} / ${C.order.inscriptionMax}`;
+  render(null);
+});
+$('#btnRandom').addEventListener('click', randomize);
+$('#btnShare').addEventListener('click', share);
+$('#btnPrint').addEventListener('click', () => window.print());
+$$('.lang-switch button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+$('.shell-help').addEventListener('click', () => toggleHelp(true));
+$('#helpClose').addEventListener('click', () => toggleHelp(false));
+$('#filterChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]'); if (!b) return;
+  const f = b.dataset.f; filters.has(f) ? filters.delete(f) : filters.add(f);
+  renderCounter(); persist();
+  const nb = $(`#filterChips [data-f="${f}"]`); if (nb) nb.focus();
+});
+$('#btnClearFilters').addEventListener('click', () => { filters.clear(); renderCounter(); persist(); });
+$('#orderForm').addEventListener('submit', onSubmit);
+$('#fDate').addEventListener('change', () => { userDate = fromYmd($('#fDate').value); fillSlots(userDate); validateDate(); renderOrderSum(R); });
+$('#fTime').addEventListener('change', () => { renderOrderSum(R); if (triedSubmit) validate(false); });
+for (const id of ['fName', 'fEmail', 'fPhone', 'fConsent']) $('#' + id).addEventListener(id === 'fConsent' ? 'change' : 'input', () => { if (triedSubmit) { validate(true); if (!$('#orderForm [data-invalid]')) $('#eForm').textContent = ''; } });
+const icsOnly = () => { if (validate(false)) downloadIcs(); else { const bad = $('#orderForm [data-invalid] input, #orderForm [data-invalid] select'); if (bad) bad.focus(); } };
+$('#btnIcsOnly').addEventListener('click', icsOnly);
+$('#btnIcsAgain').addEventListener('click', downloadIcs);
+window.addEventListener('hashchange', () => { const p = parseHash(); if (p) { st = p; syncOptions(); render('drop'); } });
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (e.key === '?' && !['input', 'textarea', 'select'].includes(tag)) { e.preventDefault(); toggleHelp(); return; }
+  if (help.open || ['input', 'textarea', 'select'].includes(tag) || e.target.isContentEditable) return;
+  const k = e.key.toLowerCase();
+  if (k === 'r') randomize();
+  else if (k === 's') share();
+  else if (k === 'l') setLang(lang === 'de' ? 'en' : 'de');
+  else if (k === 'p') window.print();
+});
+
+/* ---------- live clock ---------- */
+let lastDay = ymd(nowBerlin().date);
+function tick() {
+  if (document.hidden) return;
+  renderStatus();
+  const d = ymd(nowBerlin().date);
+  if (d !== lastDay || ymd(R.earliest) !== ymd(earliestPickup(R.lead))) { lastDay = d; render(null, true); renderCounter(); renderHours(); renderPrices(); }
+}
+setInterval(tick, 30000);
+document.addEventListener('visibilitychange', tick);
+
+/* ---------- start ---------- */
+if (!C.shell) { document.body.classList.add('no-shell'); $('.site-nav .wrap').appendChild($('.lang-switch')); }
+renderAll(reduceMotion() ? null : 'drop');
+})();
+</script>
+</body>
+</html>

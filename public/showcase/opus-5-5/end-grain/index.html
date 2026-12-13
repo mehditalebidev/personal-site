@@ -1,0 +1,1660 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>End Grain · Opus 5.5 · Ten Worlds</title>
+<meta name="description" content="Tischlerei Fennhorst in Lüneburg: Massivholzregal nach Maß online planen – Zeichnung, Richtpreis, Zuschnittliste und Lieferzeit sofort, Anfrage per E-Mail.">
+<meta name="theme-color" content="#2b1d14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%232b1d14'/%3E%3Cg transform='translate(32 32)'%3E%3Cpath d='M0-26L6-6 0 0z' fill='%23e2cfa6'/%3E%3Cpath d='M0-26L-6-6 0 0z' fill='%23b98a55'/%3E%3Cpath d='M26 0L6 6 0 0z' fill='%23e2cfa6'/%3E%3Cpath d='M26 0L6-6 0 0z' fill='%23b98a55'/%3E%3Cpath d='M0 26L-6 6 0 0z' fill='%23e2cfa6'/%3E%3Cpath d='M0 26L6 6 0 0z' fill='%23b98a55'/%3E%3Cpath d='M-26 0L-6-6 0 0z' fill='%23e2cfa6'/%3E%3Cpath d='M-26 0L-6 6 0 0z' fill='%23b98a55'/%3E%3Ccircle r='3' fill='%23d8a54a'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{
+  --nussbaum:#2b1d14; --furnier:#3a2719; --furnier-2:#452e1e; --furnier-3:#523825;
+  --ahorn:#f3e6cf; --span:#c9a57a; --messing:#d8a54a; --messing-dk:#a97c2c;
+  --kirschrot:#b5583a; --warn-text:#f4b393; --esche:#e2cfa6; --ebenholz:#120c08; --holly:#ecdcb8;
+  --gruen:#8fb87a;
+  --display:"Hoefler Text",Baskerville,"Baskerville Old Face",Garamond,serif;
+  --body:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --num:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --u:8px; --r:4px;
+  --stringing:inset 0 0 0 1px var(--ebenholz),inset 0 0 0 2px var(--holly),inset 0 0 0 3px var(--ebenholz);
+  --shadow:0 18px 40px -22px rgba(0,0,0,.85),0 2px 0 rgba(0,0,0,.35);
+  --ease:cubic-bezier(.22,.8,.3,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:1ms!important;transition-duration:1ms!important}}
+body{margin:0;color:var(--ahorn);font:17px/1.6 var(--body);background-color:var(--nussbaum);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005 0.11' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 0.9 -0.4'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23g)'/%3E%3C/svg%3E");}
+a{color:var(--messing)}
+a:hover{color:var(--esche)}
+:focus-visible{outline:2px solid var(--messing);outline-offset:3px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-80px;z-index:100;background:var(--ahorn);color:var(--nussbaum);padding:10px 16px;text-decoration:none}
+.skip:focus{top:10px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.num,time,.tab{font-family:var(--num);font-variant-numeric:tabular-nums}
+kbd{font:600 11px/1 var(--num);padding:3px 6px;border-radius:3px;background:var(--ebenholz);color:var(--esche);border:1px solid #5c4330}
+.wrap{max-width:1320px;margin:0 auto;padding:0 32px}
+
+/* ---------- shell ---------- */
+.shell-header{position:relative;z-index:30;display:flex;align-items:center;gap:12px;height:40px;padding:0 max(14px,env(safe-area-inset-left));
+  background:var(--ebenholz);font:13px/1 var(--num);color:var(--span);border-bottom:1px solid #000}
+.shell-header::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(var(--holly) 0 1px,var(--ebenholz) 1px)}
+.shell-header a{color:var(--esche);text-decoration:none}
+.shell-header a:hover{color:var(--messing)}
+.shell-home{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.shell-home svg{width:18px;height:18px}
+.shell-collection{white-space:nowrap}
+.shell-index{color:var(--span);font-variant-numeric:tabular-nums}
+.shell-spacer{flex:1}
+.shell-title{font:italic 19px/1 var(--display);color:var(--ahorn);white-space:nowrap;letter-spacing:.02em}
+.lang-switch{display:flex;border:1px solid #6b5038;border-radius:3px;overflow:hidden}
+.lang-switch button{border:0;background:transparent;padding:4px 9px;font:12px/1 var(--num);min-height:26px;color:var(--esche)}
+.lang-switch button[aria-pressed="true"]{background:var(--messing);color:var(--ebenholz)}
+.shell-help{width:28px;height:28px;border-radius:50%;border:1px solid #6b5038;background:transparent;color:var(--esche);font:700 14px/1 var(--num)}
+.shell-help:hover{background:var(--messing);color:var(--ebenholz)}
+.shell-footer{position:relative;padding:14px max(16px,env(safe-area-inset-left)) calc(14px + env(safe-area-inset-bottom));
+  background:var(--ebenholz);font:12.5px/1.6 var(--num);color:var(--span);text-align:center}
+.shell-footer::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(var(--ebenholz) 0 1px,var(--holly) 1px 2px,var(--ebenholz) 2px)}
+.shell-footer a{color:var(--messing)}
+.shell-footer .sep{margin:0 .45em;color:#6b5038}
+body.no-shell .shell-header,body.no-shell .shell-footer{display:none}
+.nav-tools{display:none;gap:8px;align-items:center}
+body.no-shell .nav-tools{display:flex}
+
+/* ---------- site nav ---------- */
+.site-nav{position:sticky;top:0;z-index:20;background:rgba(30,20,13,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid #000;box-shadow:0 1px 0 rgba(236,220,184,.12)}
+.site-nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ahorn);flex-shrink:0}
+.brand svg{width:40px;height:40px}
+.brand b{display:block;font:400 25px/1 var(--display);letter-spacing:.01em}
+.brand small{display:block;margin-top:3px;font:11px/1.2 var(--num);letter-spacing:.16em;text-transform:uppercase;color:var(--span)}
+.nav-links{display:flex;gap:2px;list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{display:block;padding:10px 12px;text-decoration:none;color:var(--esche);font:15px/1.2 var(--num);white-space:nowrap;border-bottom:2px solid transparent}
+.nav-links a:hover{color:var(--ahorn);border-bottom-color:var(--messing)}
+.status-pill{min-width:0;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:3px;background:var(--furnier);box-shadow:var(--stringing);font:14px/1.2 var(--num);white-space:nowrap;text-decoration:none;color:var(--ahorn)}
+.status-pill .dot{flex-shrink:0;width:9px;height:9px;border-radius:50%;background:#8c7a6a}
+.status-pill.open .dot{background:var(--gruen);box-shadow:0 0 0 3px rgba(143,184,122,.22)}
+
+/* ---------- sections and inlay frames ---------- */
+main{display:block}
+section{scroll-margin-top:84px}
+.sec{padding:72px 0 32px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:28px}
+.sec-head h2{margin:0;font:400 clamp(36px,4.4vw,56px)/1.05 var(--display);color:var(--ahorn)}
+.sec-head p{margin:8px 0 0;max-width:62ch;color:var(--span)}
+.kicker{margin:0 0 6px;font:600 12px/1.2 var(--num);letter-spacing:.22em;text-transform:uppercase;color:var(--messing)}
+.banding{height:18px;margin:56px 0 0;border-top:1px solid var(--ebenholz);border-bottom:1px solid var(--ebenholz);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M0 0h8l8 8H8z' fill='%23b98a55'/%3E%3Cpath d='M0 0l8 8H0z' fill='%236a4a32'/%3E%3Cpath d='M8 8h8v8z' fill='%236a4a32'/%3E%3Cpath d='M0 8h8l8 8H8z' fill='%23d8c39a'/%3E%3Cpath d='M0 8l8 8H0z' fill='%238a6136'/%3E%3C/svg%3E") 0 1px/16px 16px repeat-x var(--ebenholz);
+  box-shadow:0 -3px 0 -2px var(--holly),0 3px 0 -2px var(--holly)}
+.panel{position:relative;background:var(--furnier);border-radius:var(--r);box-shadow:var(--stringing),var(--shadow);padding:28px}
+.panel.quiet{background:rgba(58,39,25,.75)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:3px;border:1px solid var(--messing);background:var(--messing);color:var(--ebenholz);font:600 15px/1.1 var(--num);text-decoration:none;transition:background .15s,transform .12s}
+.btn:hover{background:var(--esche);border-color:var(--esche);color:var(--ebenholz)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--esche);border-color:#6b5038}
+.btn.ghost:hover{background:var(--furnier-3);color:var(--ahorn)}
+.btn kbd{background:rgba(0,0,0,.18);border-color:rgba(0,0,0,.25);color:inherit}
+.btn.ghost kbd{background:var(--ebenholz);border-color:#5c4330}
+.btn svg{width:18px;height:18px;flex-shrink:0}
+
+/* ---------- hero ---------- */
+.hero{padding-top:28px}
+.hero-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-bottom:22px}
+.hero h1{margin:0;font:400 clamp(36px,4.2vw,60px)/1.04 var(--display);letter-spacing:-.005em}
+.hero h1 em{color:var(--messing)}
+.hero .lede{margin:10px 0 0;max-width:68ch;font-size:18px;color:var(--esche)}
+.hero-badges{display:flex;flex-direction:column;gap:6px;font:13px/1.3 var(--num);color:var(--span);text-align:right}
+.hero-badges b{color:var(--ahorn);font-weight:600}
+.config{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:28px;align-items:start}
+.stage-col{position:sticky;top:80px;display:grid;gap:14px}
+.stage{position:relative;margin:0;padding:14px;background:
+  radial-gradient(ellipse at 50% 30%,rgba(236,220,184,.07),transparent 65%),
+  linear-gradient(#24180f,#1c130c);border-radius:var(--r);box-shadow:var(--stringing),var(--shadow)}
+.stage svg#drawing{display:block;width:100%;height:auto;max-height:calc(100vh - 400px);min-height:240px}
+.stage figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin:8px 4px 0;font:13px/1.3 var(--num);color:var(--span)}
+.stage figcaption b{color:var(--ahorn);font-weight:600}
+.pricestrip{display:grid;grid-template-columns:auto auto 1fr;gap:20px;align-items:center;padding:14px 18px;background:var(--furnier);border-radius:var(--r);box-shadow:var(--stringing),var(--shadow)}
+.pricestrip .lbl{display:block;font:12px/1.2 var(--num);letter-spacing:.1em;text-transform:uppercase;color:var(--span)}
+.pricestrip .big{display:block;font:600 34px/1.05 var(--num);font-variant-numeric:tabular-nums;color:var(--ahorn);letter-spacing:-.02em}
+.pricestrip .mid{display:block;font:600 22px/1.15 var(--num);font-variant-numeric:tabular-nums}
+.pricestrip small{display:block;font:12.5px/1.3 var(--num);color:var(--span)}
+.pricestrip .btn{justify-self:end}
+.warnings{display:grid;gap:8px}
+.warnings:empty{display:none}
+.warn{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;padding:12px 14px;border-radius:var(--r);background:rgba(181,88,58,.16);border:1px solid var(--kirschrot);font:14.5px/1.45 var(--num);color:var(--warn-text)}
+.warn svg{width:22px;height:22px;margin-top:1px}
+.warn b{color:#ffd7c4}
+.warn .btn{grid-column:2;justify-self:start;min-height:40px;padding:8px 14px;font-size:14px;margin-top:4px}
+.warn.ok{background:rgba(143,184,122,.1);border-color:#58744a;color:#cfe3c2}
+
+/* sag and part animation */
+#scene .part-new{animation:slidein .34s var(--ease) both}
+@keyframes slidein{from{opacity:0;transform:translateY(-160px)}}
+#scene .dimtxt{fill:var(--holly);font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums}
+#scene .dim{color:var(--holly)}
+#scene .dim.span{color:var(--messing)}#scene .dimtxt.span{fill:var(--messing)}
+#scene .dim.bad{color:var(--warn-text)}#scene .dimtxt.bad{fill:var(--warn-text)}
+
+/* ---------- controls ---------- */
+.controls{display:grid;gap:14px}
+.controls fieldset{margin:0;padding:18px 20px 20px;border:0;border-radius:var(--r);background:var(--furnier);box-shadow:var(--stringing),var(--shadow);min-width:0}
+.controls legend{float:left;width:100%;padding:0;margin:0 0 12px;font:600 12px/1.2 var(--num);letter-spacing:.2em;text-transform:uppercase;color:var(--messing)}
+.controls legend + *{clear:both}
+.dim{display:grid;grid-template-columns:92px minmax(0,1fr) 112px;gap:12px;align-items:center;padding:4px 0}
+.dim label{font:15px/1.2 var(--num);color:var(--esche)}
+.dim .numwrap{display:flex;align-items:center;background:var(--ebenholz);border:1px solid #5c4330;border-radius:3px;padding-right:8px}
+.dim input[type=number]{width:100%;min-width:0;min-height:40px;padding:6px 4px 6px 10px;border:0;background:transparent;font:600 16px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--ahorn);-moz-appearance:textfield}
+.dim input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+.dim .unit{font:13px/1 var(--num);color:var(--span)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:2px;background:linear-gradient(90deg,var(--messing) 0 var(--p,50%),#1a110b var(--p,50%));box-shadow:inset 0 0 0 1px #000,0 1px 0 rgba(236,220,184,.12)}
+input[type=range]::-moz-range-track{height:8px;border-radius:2px;background:#1a110b;box-shadow:inset 0 0 0 1px #000}
+input[type=range]::-moz-range-progress{height:8px;background:var(--messing)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:26px;margin-top:-9px;border-radius:2px;background:linear-gradient(90deg,#d2a774,#b98a55 45%,#8a6136);border:1px solid var(--ebenholz);box-shadow:inset 0 0 0 1px rgba(236,220,184,.5),0 2px 4px rgba(0,0,0,.6)}
+input[type=range]::-moz-range-thumb{width:20px;height:24px;border-radius:2px;background:#b98a55;border:1px solid var(--ebenholz)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stepper{display:flex;flex-direction:column;gap:6px}
+.stepper > span{font:15px/1.2 var(--num);color:var(--esche)}
+.stepper .sbox{display:flex;align-items:stretch;background:var(--ebenholz);border:1px solid #5c4330;border-radius:3px;width:max-content}
+.stepper button{width:44px;min-height:44px;border:0;background:transparent;color:var(--esche);font:600 20px/1 var(--num)}
+.stepper button:hover{background:var(--furnier-3)}
+.stepper button:disabled{opacity:.35;cursor:not-allowed}
+.stepper output{display:grid;place-items:center;min-width:44px;font:600 18px/1 var(--num);font-variant-numeric:tabular-nums;border-left:1px solid #3d2b1e;border-right:1px solid #3d2b1e}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.seg > span{width:100%;font:15px/1.2 var(--num);color:var(--esche)}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.choice .face{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid #5c4330;border-radius:3px;background:var(--ebenholz);font:15px/1.2 var(--num);color:var(--esche);transition:border-color .15s,background .15s}
+.choice input:checked + .face{border-color:var(--messing);background:#3d2a1a;color:var(--ahorn);box-shadow:inset 0 0 0 1px var(--messing)}
+.choice input:focus-visible + .face{outline:2px solid var(--messing);outline-offset:2px}
+.choice:hover .face{border-color:#8a6a4c}
+.species-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.species-grid .face{flex-direction:column;align-items:stretch;gap:6px;padding:6px 6px 8px;text-align:center}
+.species-grid svg{display:block;width:100%;height:48px;border-radius:2px;box-shadow:inset 0 0 0 1px #000}
+.species-grid small{display:block;font:12px/1.2 var(--num);color:var(--span)}
+.finish-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.finish-grid .face{flex-direction:column;align-items:flex-start;gap:2px}
+.finish-grid small{font:12px/1.3 var(--num);color:var(--span)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border:1px solid #5c4330;border-radius:3px;background:var(--ebenholz);font:15px/1.25 var(--num);color:var(--esche);cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--messing);margin:0;flex-shrink:0}
+.check small{display:block;font-size:12px;color:var(--span)}
+.delivery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.delivery-grid .face{flex-direction:column;align-items:flex-start;gap:2px}
+.delivery-grid small{font:12px/1.3 var(--num);color:var(--span)}
+.cfg-actions{display:flex;flex-wrap:wrap;gap:8px}
+.breakdown{list-style:none;margin:0;padding:0;font:15px/1.4 var(--num)}
+.breakdown li{display:flex;gap:8px;padding:5px 0}
+.breakdown li .lead{flex:1;border-bottom:1px dotted #6b5038;transform:translateY(-5px);min-width:12px}
+.breakdown li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.breakdown li small{color:var(--span)}
+.breakdown li.sub{border-top:1px solid #5c4330;margin-top:6px;padding-top:9px}
+.breakdown li.total{font-weight:700;font-size:19px;color:var(--ahorn)}
+.breakdown li.total .lead{border-color:var(--messing)}
+.note{margin:10px 0 0;font:13px/1.45 var(--num);color:var(--span)}
+
+/* ---------- cut list ---------- */
+.cut-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.table-box{overflow-x:auto;padding:0}
+table{width:100%;border-collapse:collapse;font:15px/1.4 var(--num)}
+caption{text-align:left}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid #4a3324;vertical-align:middle}
+thead th{font:600 12px/1.2 var(--num);letter-spacing:.14em;text-transform:uppercase;color:var(--messing);background:rgba(18,12,8,.4)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:hover td{background:rgba(236,220,184,.04)}
+.grain-chip{display:inline-block;width:34px;height:14px;margin-right:10px;vertical-align:-2px;border-radius:1px;box-shadow:inset 0 0 0 1px #000}
+.stats{display:grid;gap:0;margin:0}
+.stats div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #4a3324;font:15px/1.3 var(--num)}
+.stats dt{color:var(--span)}
+.stats dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+
+/* ---------- woods ---------- */
+.woods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.wood-card{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.wood-card svg{display:block;width:100%;height:150px}
+.wood-card .body{display:flex;flex-direction:column;gap:6px;flex:1;padding:16px 18px 18px}
+.wood-card h3{margin:0;font:400 26px/1.1 var(--display)}
+.wood-card i{font:13px/1.2 var(--body);color:var(--span)}
+.wood-card p{margin:0;font:14.5px/1.5 var(--body);color:var(--esche);flex:1}
+.wood-card .price{font:600 15px/1.3 var(--num);font-variant-numeric:tabular-nums;color:var(--ahorn)}
+.wood-card .btn{margin-top:8px;min-height:40px;font-size:14px}
+.wood-card.sel{box-shadow:inset 0 0 0 2px var(--messing),var(--shadow)}
+.finishes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.finishes .panel h3{margin:0 0 6px;font:400 24px/1.1 var(--display)}
+.finishes .panel p{margin:0;font-size:15px;color:var(--esche)}
+.finishes .panel .num{display:block;margin-top:10px;font-weight:600}
+.services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.services .panel h3{margin:0 0 6px;font:400 22px/1.15 var(--display)}
+.services .panel p{margin:0;font-size:15px;color:var(--esche)}
+
+/* ---------- hours ---------- */
+.hours-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.live{display:flex;align-items:center;gap:16px;padding:18px 20px;margin-bottom:18px;border-radius:var(--r);background:var(--ebenholz);box-shadow:inset 0 0 0 1px #4a3324}
+.live .dot{width:14px;height:14px;border-radius:50%;background:#8c7a6a;flex-shrink:0}
+.live.open .dot{background:var(--gruen);box-shadow:0 0 0 5px rgba(143,184,122,.18)}
+.live b{display:block;font:600 19px/1.3 var(--num)}
+.live span{display:block;font:14px/1.4 var(--num);color:var(--span)}
+.week td,.week th{padding:10px 12px}
+.week tr.today td,.week tr.today th{background:rgba(216,165,74,.12)}
+.week tr.today th{color:var(--messing)}
+.week th{font:600 15px/1.3 var(--num);text-align:left;letter-spacing:0;text-transform:none;color:var(--ahorn);background:none}
+.week td.note-cell{color:var(--span);font-size:13px}
+.hol-list{list-style:none;margin:0;padding:0;font:15px/1.4 var(--num)}
+.hol-list li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #4a3324}
+.hol-list li span:last-child{color:var(--span);white-space:nowrap;font-variant-numeric:tabular-nums}
+details.allhol{margin-top:14px;font:14px/1.4 var(--num)}
+details.allhol summary{cursor:pointer;color:var(--messing);min-height:40px;display:flex;align-items:center}
+details.allhol ul{columns:2;column-gap:24px;padding-left:18px;color:var(--esche)}
+
+/* ---------- request form ---------- */
+.req-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form .full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font:600 14px/1.2 var(--num);color:var(--esche)}
+.field label small{font-weight:400;color:var(--span)}
+.field input,.field textarea{min-height:44px;padding:10px 12px;border:1px solid #5c4330;border-radius:3px;background:var(--ebenholz);font:16px/1.3 var(--num)}
+.field textarea{min-height:110px;resize:vertical}
+.field input[aria-invalid="true"],.field textarea[aria-invalid="true"]{border-color:var(--kirschrot);box-shadow:0 0 0 1px var(--kirschrot)}
+.err{min-height:0;font:13.5px/1.3 var(--num);color:var(--warn-text)}
+.err:empty{display:none}
+.disclaimer{padding:12px 14px;border-left:3px solid var(--messing);background:rgba(216,165,74,.08);font:14.5px/1.45 var(--num);color:var(--esche)}
+.req-summary h3{margin:0 0 4px;font:400 26px/1.15 var(--display)}
+.req-summary .spec{margin:10px 0 14px;font:14.5px/1.55 var(--num);color:var(--esche)}
+.req-summary .spec b{color:var(--ahorn)}
+.confirm{display:none;margin-top:16px}
+.confirm.show{display:block}
+
+/* ---------- visit and legal ---------- */
+.visit-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:24px}
+.visit-grid address{font-style:normal;line-height:1.7}
+.visit-grid h3{margin:0 0 10px;font:400 24px/1.15 var(--display)}
+.legal{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+.legal h3{margin:0 0 10px;font:400 24px/1.15 var(--display)}
+.legal p{margin:0 0 10px;font-size:15px;color:var(--esche)}
+.sample-tag{display:inline-block;margin-bottom:12px;padding:4px 10px;border:1px dashed var(--messing);border-radius:3px;font:600 12px/1.3 var(--num);letter-spacing:.06em;color:var(--messing)}
+.site-footer{margin-top:64px;padding:32px 0 36px;background:rgba(18,12,8,.55);border-top:1px solid #000;box-shadow:inset 0 1px 0 rgba(236,220,184,.12);font:14px/1.6 var(--num);color:var(--span)}
+.site-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
+.site-footer .brand b{font-size:21px}
+
+/* ---------- help dialog, toast ---------- */
+dialog{max-width:min(640px,calc(100vw - 24px));width:100%;padding:0;border:0;border-radius:var(--r);background:var(--furnier);color:var(--ahorn);box-shadow:var(--stringing),0 30px 80px rgba(0,0,0,.7)}
+dialog::backdrop{background:rgba(10,6,3,.72)}
+.dlg{padding:26px 28px 24px}
+.dlg h2{margin:0 0 8px;font:400 34px/1.1 var(--display)}
+.dlg p{margin:0 0 14px;color:var(--esche)}
+.dlg table{font-size:14px}
+.dlg th,.dlg td{padding:8px 10px}
+.dlg .close{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid #6b5038;background:transparent;color:var(--esche);font:20px/1 var(--num)}
+.dlg .close:hover{background:var(--furnier-3)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,30px);opacity:0;pointer-events:none;padding:12px 18px;border-radius:3px;background:var(--ahorn);color:var(--ebenholz);font:600 15px/1.3 var(--num);box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.print-only{display:none}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .woods{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .visit-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:980px){
+  .config,.cut-grid,.hours-grid,.req-grid{grid-template-columns:minmax(0,1fr)}
+  .stage-col{position:static}
+  .stage svg#drawing{max-height:none}
+  .nav-links{display:none}
+  .site-nav .wrap{justify-content:space-between}
+}
+@media (max-width:600px){
+  .wrap{padding:0 16px}
+  .shell-collection{display:none}
+  .shell-header{gap:8px}
+  .shell-home .txt{display:none}
+  .shell-footer{padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));font-size:12px}
+  .brand svg{width:34px;height:34px}
+  .brand b{font-size:20px}
+  .brand small{font-size:10px;letter-spacing:.1em}
+  .status-pill{padding:7px 10px;font-size:13px;max-width:46vw}
+  .hero{padding-top:24px}
+  .hero-intro{grid-template-columns:1fr}
+  .hero-badges{display:none}
+  .hero .lede{font-size:17px}
+  .stage{padding:8px}
+  .pricestrip{position:sticky;bottom:0;z-index:15;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-radius:0;margin:0 -16px}
+  .pricestrip .lbl{font-size:10.5px;letter-spacing:.06em}
+  .pricestrip .big{font-size:26px}
+  .pricestrip .leadbox{grid-row:2;grid-column:1/-1;font:13px/1.3 var(--num);color:var(--span)}
+  .pricestrip .leadbox .mid{display:inline;font-size:13px;color:var(--ahorn)}
+  .pricestrip .leadbox .lbl,.pricestrip .leadbox small{display:inline;margin-right:6px;font-size:12px;letter-spacing:0;text-transform:none}
+  .pricestrip .btn{grid-row:1;grid-column:2;align-self:center}
+  .pricestrip .leadbox small{margin-left:6px}
+  .status-pill .more{display:none}
+  .dim{grid-template-columns:70px minmax(0,1fr) 96px;gap:8px}
+  .species-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .finish-grid,.delivery-grid{grid-template-columns:1fr}
+  .checks{grid-template-columns:1fr}
+  .row2{grid-template-columns:1fr 1fr;gap:10px}
+  .controls fieldset{padding:16px 14px}
+  .panel{padding:20px 16px}
+  .woods{grid-template-columns:1fr 1fr;gap:12px}
+  .wood-card svg{height:96px}
+  .wood-card .body{padding:12px}
+  .wood-card h3{font-size:22px}
+  .wood-card p{display:none}
+  .finishes,.services,.legal,.visit-grid{grid-template-columns:1fr}
+  .form{grid-template-columns:1fr}
+  th,td{padding:9px 10px;font-size:14px}
+  .cut-table .grain-chip{display:none}
+  .sec{padding-top:52px}
+  details.allhol ul{columns:1}
+  .cfg-actions .btn{flex:1 1 calc(50% - 8px)}
+}
+
+/* ---------- print ---------- */
+@media print{
+  @page{size:A4;margin:12mm 14mm}
+  body{background:#fff!important;color:#000;font:10.5pt/1.45 Georgia,serif}
+  body > *:not(#printArea):not(.defs-svg){display:none!important}
+  #printArea{display:block!important}
+  .pq h1{margin:0;font:400 22pt/1.1 var(--display)}
+  .pq h2{margin:10pt 0 4pt;font:600 10pt/1.2 var(--num);letter-spacing:.12em;text-transform:uppercase}
+  .pq .head{display:flex;justify-content:space-between;gap:20pt;padding-bottom:6pt;border-bottom:2pt solid #000;margin-bottom:6pt}
+  .pq p{margin:0 0 5pt}
+  .pq .head .addr{text-align:right;font:9pt/1.45 var(--num)}
+  .pq table{font:8.8pt/1.25 var(--num);border-collapse:collapse;width:100%}
+  .pq th,.pq td{padding:2.2pt 5pt;border-bottom:.5pt solid #999;color:#000;background:none!important}
+  .pq thead th{font-size:8pt;letter-spacing:.08em;border-bottom:1pt solid #000}
+  .pq td.r,.pq th.r{text-align:right}
+  .pq tr.total td{font-weight:700;border-top:1.5pt solid #000;border-bottom:0}
+  .pq .meta{display:grid;grid-template-columns:1fr 1fr;gap:4pt 20pt;font:9.5pt/1.45 var(--num)}
+  .pq .draw{float:right;width:58mm;margin:0 0 4pt 12pt}
+  .pq .draw svg{width:100%;height:auto}
+  .pq .fine{margin-top:8pt;font:8.5pt/1.45 var(--num);color:#333}
+  .pq .disc{margin-top:8pt;padding:6pt 8pt;border:1pt solid #000;font:9pt/1.4 var(--num)}
+  .pq section{break-inside:avoid}
+}
+</style>
+</head>
+<body data-project="10" data-slug="end-grain" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="site">
+<a class="skip" href="#app">Skip to content</a>
+<svg class="defs-svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="starMark" viewBox="-32 -32 64 64"><g><path d="M0-28L7-7 0 0z" fill="#e2cfa6"/><path d="M0-28L-7-7 0 0z" fill="#b98a55"/><path d="M28 0L7 7 0 0z" fill="#e2cfa6"/><path d="M28 0L7-7 0 0z" fill="#b98a55"/><path d="M0 28L-7 7 0 0z" fill="#e2cfa6"/><path d="M0 28L7 7 0 0z" fill="#b98a55"/><path d="M-28 0L-7-7 0 0z" fill="#e2cfa6"/><path d="M-28 0L-7 7 0 0z" fill="#b98a55"/><path d="M0-15L4-4 0 0z M15 0L4 4 0 0z M0 15L-4 4 0 0z M-15 0L-4-4 0 0z" fill="#6a4a32" transform="rotate(45)"/><circle r="3" fill="#d8a54a"/><circle r="30" fill="none" stroke="#ecdcb8" stroke-width="1.2"/></g></symbol></defs><defs id="woodDefs"></defs></svg>
+
+<header class="shell-header">
+  <a class="shell-home" href="https://mehditalebi.dev"><span aria-hidden="true">←</span><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#starMark" width="64" height="64"/></svg><span class="txt">mehditalebi.dev</span></a>
+  <a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>
+  <span class="shell-index">10 / 10</span>
+  <span class="shell-spacer"></span>
+  <span class="shell-title">End Grain</span>
+  <div class="lang-switch" role="group" aria-label="Sprache / Language"><button type="button" data-lang="de" aria-pressed="true">DE</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  <button type="button" class="shell-help" aria-label="Help">?</button>
+</header>
+
+<nav class="site-nav" aria-label="Hauptnavigation" data-i18n-aria="navLabel">
+  <div class="wrap">
+    <a class="brand" href="#regal">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#starMark" width="64" height="64"/></svg>
+      <span><b data-c="business.name"></b><small data-i18n="brandSub"></small></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#regal" data-i18n="navShelf"></a></li>
+      <li><a href="#zuschnitt" data-i18n="navCut"></a></li>
+      <li><a href="#hoelzer" data-i18n="navWoods"></a></li>
+      <li><a href="#zeiten" data-i18n="navHours"></a></li>
+      <li><a href="#anfrage" data-i18n="navRequest"></a></li>
+      <li><a href="#besuch" data-i18n="navVisit"></a></li>
+    </ul>
+    <a class="status-pill" id="statusPill" href="#zeiten"><span class="dot"></span><span id="statusShort"></span></a>
+    <div class="nav-tools">
+      <div class="lang-switch" role="group" aria-label="Sprache / Language"><button type="button" data-lang="de" aria-pressed="true">DE</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+      <button type="button" class="shell-help nav-help" aria-label="Help">?</button>
+    </div>
+  </div>
+</nav>
+
+<main id="app">
+  <section id="regal" class="hero" aria-labelledby="heroTitle">
+    <div class="wrap">
+      <div class="hero-intro">
+        <div>
+          <p class="kicker" data-i18n="heroKicker"></p>
+          <h1 id="heroTitle" data-i18n-html="heroTitle"></h1>
+          <p class="lede" data-i18n="heroLede"></p>
+        </div>
+        <div class="hero-badges" id="heroBadges"></div>
+      </div>
+
+      <div class="config">
+        <div class="stage-col">
+          <figure class="stage">
+            <svg id="drawing" role="img" aria-labelledby="drawTitle drawDesc" preserveAspectRatio="xMidYMid meet">
+              <title id="drawTitle"></title><desc id="drawDesc"></desc>
+              <g id="scene"></g>
+            </svg>
+            <figcaption id="stageCaption"></figcaption>
+          </figure>
+          <div class="pricestrip" aria-live="polite">
+            <div><span class="lbl" data-i18n="priceLabel"></span><span class="big" id="priceBig"></span></div>
+            <div class="leadbox"><span class="lbl" data-i18n="leadLabel"></span><span class="mid" id="leadBig"></span><small id="leadKw"></small></div>
+            <a class="btn" href="#anfrage" data-i18n="ctaRequest"></a>
+          </div>
+          <div class="warnings" id="warnings" aria-live="polite"></div>
+        </div>
+
+        <form class="controls" id="cfg" novalidate>
+          <fieldset>
+            <legend data-i18n="fsSize"></legend>
+            <div class="dim"><label for="wN" data-i18n="width"></label><input type="range" id="wR" data-k="w"><span class="numwrap"><input type="number" id="wN" data-k="w" inputmode="numeric"><span class="unit">mm</span></span></div>
+            <div class="dim"><label for="hN" data-i18n="height"></label><input type="range" id="hR" data-k="h"><span class="numwrap"><input type="number" id="hN" data-k="h" inputmode="numeric"><span class="unit">mm</span></span></div>
+            <div class="dim"><label for="dN" data-i18n="depth"></label><input type="range" id="dR" data-k="d"><span class="numwrap"><input type="number" id="dN" data-k="d" inputmode="numeric"><span class="unit">mm</span></span></div>
+          </fieldset>
+
+          <fieldset>
+            <legend data-i18n="fsLayout"></legend>
+            <div class="row2">
+              <div class="stepper"><span id="colsLbl" data-i18n="columns"></span>
+                <div class="sbox" role="group" aria-labelledby="colsLbl"><button type="button" data-step="c" data-dir="-1" aria-label="−">−</button><output id="cOut" aria-live="polite"></output><button type="button" data-step="c" data-dir="1" aria-label="+">+</button></div></div>
+              <div class="stepper"><span id="shLbl" data-i18n="shelves"></span>
+                <div class="sbox" role="group" aria-labelledby="shLbl"><button type="button" data-step="s" data-dir="-1" aria-label="−">−</button><output id="sOut" aria-live="polite"></output><button type="button" data-step="s" data-dir="1" aria-label="+">+</button></div></div>
+            </div>
+            <div class="seg" role="radiogroup" aria-labelledby="thLbl" id="thickGroup"><span id="thLbl" data-i18n="thickness"></span></div>
+          </fieldset>
+
+          <fieldset>
+            <legend data-i18n="fsSpecies"></legend>
+            <div class="species-grid" role="radiogroup" aria-label="Holzart" data-i18n-aria="fsSpecies" id="speciesGroup"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend data-i18n="fsFinish"></legend>
+            <div class="finish-grid" role="radiogroup" aria-label="Oberfläche" data-i18n-aria="fsFinish" id="finishGroup"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend data-i18n="fsExtras"></legend>
+            <div class="checks">
+              <label class="check"><input type="checkbox" id="xBack" data-k="back"><span><span data-i18n="optBack"></span><small data-i18n="optBackNote"></small></span></label>
+              <label class="check"><input type="checkbox" id="xPlinth" data-k="plinth"><span><span data-i18n="optPlinth"></span><small data-i18n="optPlinthNote"></small></span></label>
+              <label class="check"><input type="checkbox" id="xWall" data-k="wall"><span><span data-i18n="optWall"></span><small data-i18n="optWallNote"></small></span></label>
+              <label class="check"><input type="checkbox" id="xBooks" data-k="books"><span><span data-i18n="optBooks"></span><small data-i18n="optBooksNote"></small></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend data-i18n="fsDelivery"></legend>
+            <div class="delivery-grid" role="radiogroup" aria-label="Lieferung" data-i18n-aria="fsDelivery" id="deliveryGroup"></div>
+          </fieldset>
+
+          <div class="cfg-actions">
+            <button type="button" class="btn ghost" id="btnShare"><span data-i18n="btnShare"></span> <kbd>S</kbd></button>
+            <button type="button" class="btn ghost" id="btnCsv"><span data-i18n="btnCsv"></span> <kbd>C</kbd></button>
+            <button type="button" class="btn ghost" id="btnPrint"><span data-i18n="btnPrint"></span> <kbd>P</kbd></button>
+            <button type="button" class="btn ghost" id="btnReset"><span data-i18n="btnReset"></span> <kbd>R</kbd></button>
+          </div>
+
+          <div class="panel">
+            <p class="kicker" data-i18n="breakdownTitle"></p>
+            <ul class="breakdown" id="breakdown" aria-live="polite"></ul>
+            <p class="note" data-i18n="priceNote"></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="banding" role="presentation"></div></div>
+
+  <section id="zuschnitt" class="sec" aria-labelledby="cutTitle">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="kicker" data-i18n="cutKicker"></p><h2 id="cutTitle" data-i18n="cutTitle"></h2><p data-i18n="cutLede"></p></div>
+        <button type="button" class="btn" id="btnCsv2"><span data-i18n="btnCsv"></span> <kbd>C</kbd></button>
+      </div>
+      <div class="cut-grid">
+        <div class="panel table-box">
+          <table class="cut-table">
+            <caption class="vh" data-i18n="cutTitle"></caption>
+            <thead><tr><th data-i18n="colPart"></th><th class="r" data-i18n="colCount"></th><th class="r" data-i18n="colL"></th><th class="r" data-i18n="colW"></th><th class="r" data-i18n="colT"></th></tr></thead>
+            <tbody id="cutBody"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <p class="kicker" data-i18n="statsTitle"></p>
+          <dl class="stats" id="stats"></dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="banding" role="presentation"></div></div>
+
+  <section id="hoelzer" class="sec" aria-labelledby="woodTitle">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="kicker" data-i18n="woodKicker"></p><h2 id="woodTitle" data-i18n="woodTitle"></h2><p data-i18n="woodLede"></p></div>
+        <button type="button" class="btn ghost" id="btnPriceList"><span data-i18n="btnPriceList"></span></button>
+      </div>
+      <div class="woods" id="woodCards"></div>
+      <div class="finishes" id="finishCards"></div>
+      <div class="services" id="serviceCards"></div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="banding" role="presentation"></div></div>
+
+  <section id="zeiten" class="sec" aria-labelledby="hoursTitle">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="kicker" data-i18n="hoursKicker"></p><h2 id="hoursTitle" data-i18n="hoursTitle"></h2><p data-i18n="hoursLede"></p></div>
+      </div>
+      <div class="hours-grid">
+        <div class="panel">
+          <div class="live" id="live" aria-live="polite"><span class="dot"></span><div><b id="liveMain"></b><span id="liveSub"></span></div></div>
+          <table class="week"><caption class="vh" data-i18n="hoursTitle"></caption><tbody id="weekBody"></tbody></table>
+        </div>
+        <div class="panel">
+          <p class="kicker" data-i18n="holTitle"></p>
+          <ul class="hol-list" id="holNext"></ul>
+          <p class="note" id="holNote"></p>
+          <details class="allhol"><summary id="holAllSum"></summary><ul id="holAll"></ul></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="banding" role="presentation"></div></div>
+
+  <section id="anfrage" class="sec" aria-labelledby="reqTitle">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="kicker" data-i18n="reqKicker"></p><h2 id="reqTitle" data-i18n="reqTitle"></h2><p data-i18n="reqLede"></p></div>
+      </div>
+      <div class="req-grid">
+        <form class="panel form" id="reqForm" novalidate>
+          <div class="field"><label for="fName"><span data-i18n="fName"></span> *</label><input id="fName" name="name" autocomplete="name" required><span class="err" id="eName"></span></div>
+          <div class="field"><label for="fEmail"><span data-i18n="fEmail"></span> *</label><input id="fEmail" name="email" type="email" autocomplete="email" required><span class="err" id="eEmail"></span></div>
+          <div class="field"><label for="fPhone"><span data-i18n="fPhone"></span> <small data-i18n="optional"></small></label><input id="fPhone" name="phone" type="tel" autocomplete="tel"><span class="err" id="ePhone"></span></div>
+          <div class="field"><label for="fZip"><span data-i18n="fZip"></span> *</label><input id="fZip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5"><span class="err" id="eZip"></span></div>
+          <div class="field full"><label for="fNotes"><span data-i18n="fNotes"></span> <small data-i18n="optional"></small></label><textarea id="fNotes" name="notes" maxlength="800"></textarea></div>
+          <p class="disclaimer full" data-i18n="reqDisclaimer"></p>
+          <div class="full cfg-actions">
+            <button type="submit" class="btn" data-i18n="btnSend"></button>
+            <button type="button" class="btn ghost" id="btnPrint2"><span data-i18n="btnPrint"></span> <kbd>P</kbd></button>
+          </div>
+          <div class="full confirm" id="confirm" role="status"></div>
+        </form>
+        <aside class="panel req-summary" aria-live="polite">
+          <p class="kicker" data-i18n="reqSumKicker"></p>
+          <h3 id="reqSumTitle"></h3>
+          <div class="spec" id="reqSpec"></div>
+          <ul class="breakdown" id="reqTotals"></ul>
+          <p class="note"><a href="#regal" data-i18n="reqEdit"></a></p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="banding" role="presentation"></div></div>
+
+  <section id="besuch" class="sec" aria-labelledby="visitTitle">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="kicker" data-i18n="visitKicker"></p><h2 id="visitTitle" data-i18n="visitTitle"></h2></div></div>
+      <div class="visit-grid">
+        <div class="panel"><h3 data-i18n="visitAddr"></h3><address id="addr"></address></div>
+        <div class="panel"><h3 data-i18n="visitWay"></h3><p id="visitWay" style="margin:0;color:var(--esche)"></p></div>
+        <div class="panel"><h3 data-i18n="visitAbout"></h3><p id="visitAbout" style="margin:0;color:var(--esche)"></p></div>
+      </div>
+      <div class="legal">
+        <div class="panel quiet" id="impressum"><span class="sample-tag" data-i18n="sampleTag"></span><h3 data-i18n="impTitle"></h3><div id="impBody"></div></div>
+        <div class="panel quiet" id="datenschutz"><span class="sample-tag" data-i18n="sampleTag"></span><h3 data-i18n="dsTitle"></h3><div id="dsBody"></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="brand" href="#regal"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#starMark" width="64" height="64"/></svg><span><b data-c="business.name"></b><small data-i18n="brandSub"></small></span></a>
+    <span id="footLine"></span>
+    <span><a href="#impressum" data-i18n="impTitle"></a> · <a href="#datenschutz" data-i18n="dsTitle"></a></span>
+  </div>
+</footer>
+
+<footer class="shell-footer">
+  <span>Nº 10 · End Grain</span><span class="sep">·</span><span>Built by Claude Opus 5.5 from one prompt</span><span class="sep">·</span><span>Style: Wood marquetry</span><span class="sep">·</span><span>Concept demo · fictional business</span><span class="sep">·</span><a href="10-end-grain.txt">Prompt</a><span class="sep">·</span><a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a><span class="sep">·</span><span>© 2026 Mehdi Talebi</span>
+</footer>
+
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="dlg">
+    <button type="button" class="close" id="helpClose" aria-label="Schließen" data-i18n-aria="close">×</button>
+    <h2 id="helpTitle" data-i18n="helpTitle"></h2>
+    <p data-i18n="helpIntro"></p>
+    <table><thead><tr><th data-i18n="hAction"></th><th data-i18n="hMouse"></th><th data-i18n="hTouch"></th><th data-i18n="hKeys"></th></tr></thead><tbody id="helpBody"></tbody></table>
+    <p class="note" data-i18n="helpNote" style="margin-top:14px"></p>
+  </div>
+</dialog>
+
+<div id="printArea" class="print-only"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// Edit this block to adapt the page. All content, prices, rule constants and DE/EN strings live here.
+// Every price, rate, span limit and lead time below is ILLUSTRATIVE sample data for a pitch demo.
+const CONFIG = {
+  shell: true,                    // false hides the collection header and footer (client hand-off)
+  lang: 'de',                     // default language: 'de' or 'en'
+  timeZone: 'Europe/Berlin',
+  business: {
+    name: 'Tischlerei Fennhorst',
+    owner: 'Jördis Fennhorst',
+    title: { de: 'Tischlermeisterin', en: 'master carpenter' },
+    street: 'Am Werkhof 7', zip: '21337', city: 'Lüneburg', region: 'Niedersachsen', country: 'DE',
+    phone: '+49 4131 000 0000', phoneHref: '+4941310000000',
+    email: 'info@example.com', web: 'https://example.com',
+    geo: { lat: 53.247, lng: 10.412 },
+    founded: 1987,
+    vatId: 'DE000000000', register: 'Handwerksrolle Nr. 00000 (Beispiel)',
+    chamber: 'Handwerkskammer Braunschweig-Lüneburg-Stade',
+    priceRange: '€€',
+  },
+  // Weekly hours (1 = Monday … 7 = Sunday). Times are local Europe/Berlin.
+  hours: {
+    1: [['07:30', '16:30']], 2: [['07:30', '16:30']], 3: [['07:30', '16:30']], 4: [['07:30', '16:30']],
+    5: [['07:30', '14:00']], 6: [['10:00', '13:00']], 7: [],
+  },
+  seasonal: { saturdayMonths: [10, 11, 12, 1, 2, 3, 4] },   // showroom opens on Saturdays only Oct–Apr
+  companyHolidays: [ { from: '12-24', to: '01-01', name: { de: 'Betriebsferien zwischen den Jahren', en: 'Christmas break' } } ],
+  // Public holidays in Lower Saxony (Niedersachsen): fixed MM-DD or offset in days from Easter Sunday.
+  holidays: [
+    { fixed: '01-01', name: { de: 'Neujahr', en: "New Year's Day" } },
+    { easter: -2, name: { de: 'Karfreitag', en: 'Good Friday' } },
+    { easter: 1, name: { de: 'Ostermontag', en: 'Easter Monday' } },
+    { fixed: '05-01', name: { de: 'Tag der Arbeit', en: 'Labour Day' } },
+    { easter: 39, name: { de: 'Christi Himmelfahrt', en: 'Ascension Day' } },
+    { easter: 50, name: { de: 'Pfingstmontag', en: 'Whit Monday' } },
+    { fixed: '10-03', name: { de: 'Tag der Deutschen Einheit', en: 'German Unity Day' } },
+    { fixed: '10-31', name: { de: 'Reformationstag', en: 'Reformation Day' } },
+    { fixed: '12-25', name: { de: '1. Weihnachtstag', en: 'Christmas Day' } },
+    { fixed: '12-26', name: { de: '2. Weihnachtstag', en: 'Boxing Day' } },
+  ],
+  limits: {   // mm
+    w: { min: 600, max: 2400, step: 50 }, h: { min: 600, max: 2400, step: 50 }, d: { min: 200, max: 450, step: 10 },
+    c: { min: 1, max: 6 }, s: { min: 0, max: 9 },
+  },
+  defaults: { w: 1200, h: 2000, d: 320, c: 2, s: 4, t: 26, sp: 'oak', f: 'oil', back: true, plinth: true, wall: true, books: true, dl: 'install' },
+  thicknesses: [20, 26, 32],
+  construction: { plinthHeight: 80, plinthSetback: 20, backThickness: 8, backRebate: 10, shelfSetback: 10, cleatWidth: 60 },
+  species: [
+    { id: 'oak',    name: { de: 'Eiche', en: 'Oak' }, latin: 'Quercus robur', priceM2: 95, spanFactor: 1.0, extraWeeks: 0, density: 690,
+      color: { base: '#b98a55', light: '#d2a774', dark: '#8a6136' }, rays: true,
+      text: { de: 'Kräftige Maserung mit Spiegeln, sehr fest. Der Klassiker für Bücherregale, die Generationen halten.', en: 'Bold grain with silver-grain flecks, very strong. The classic for bookcases that last for generations.' } },
+    { id: 'ash',    name: { de: 'Esche', en: 'Ash' }, latin: 'Fraxinus excelsior', priceM2: 80, spanFactor: 1.0, extraWeeks: 0, density: 680,
+      color: { base: '#d8c39a', light: '#e9d9b6', dark: '#a88f63' },
+      text: { de: 'Hell, lebhaft gefladert und zäh. Wirkt leicht und nordisch, auch bei großen Regalwänden.', en: 'Pale, lively figure and tough. Looks light and Nordic, even on large shelf walls.' } },
+    { id: 'walnut', name: { de: 'Nussbaum', en: 'Walnut' }, latin: 'Juglans regia', priceM2: 165, spanFactor: 0.95, extraWeeks: 2, density: 640,
+      color: { base: '#6a4a32', light: '#8a6446', dark: '#3e2a1c' },
+      text: { de: 'Dunkel, warm und edel. Wir wählen jede Bohle einzeln aus – darum zwei Wochen mehr Vorlauf.', en: 'Dark, warm and noble. We select every plank by hand – this adds two weeks of lead time.' } },
+    { id: 'cherry', name: { de: 'Kirsche', en: 'Cherry' }, latin: 'Prunus avium', priceM2: 120, spanFactor: 0.9, extraWeeks: 1, density: 600,
+      color: { base: '#a8603e', light: '#c77d58', dark: '#7a3f25' },
+      text: { de: 'Feine, seidige Struktur, die mit den Jahren rötlich nachdunkelt. Etwas weicher bei langen Böden.', en: 'Fine, silky texture that darkens to a red tone over the years. A little softer on long shelves.' } },
+    { id: 'beech',  name: { de: 'Buche', en: 'Beech' }, latin: 'Fagus sylvatica', priceM2: 65, spanFactor: 1.0, extraWeeks: 0, density: 720,
+      color: { base: '#d3a27a', light: '#e3b994', dark: '#a97a55' }, flecks: true,
+      text: { de: 'Ruhig, gleichmäßig und hart. Die preiswerte Wahl aus heimischen Wäldern.', en: 'Calm, even and hard. The affordable choice from local forests.' } },
+  ],
+  finishes: [
+    { id: 'oil', name: { de: 'Hartwachsöl', en: 'Hard-wax oil' }, perM2: 9, hoursPerM2: 0.15, extraWeeks: 0,
+      text: { de: 'Matt, natürlich, ausbesserbar. Betont die Maserung.', en: 'Matt, natural, easy to repair. Brings out the grain.' } },
+    { id: 'wax', name: { de: 'Bienenwachs', en: 'Beeswax' }, perM2: 7, hoursPerM2: 0.2, extraWeeks: 0,
+      text: { de: 'Seidiger Griff, heller Ton. Pflege einmal im Jahr.', en: 'Silky feel, lighter tone. Re-wax once a year.' } },
+    { id: 'lacquer', name: { de: 'Mattlack', en: 'Matt lacquer' }, perM2: 14, hoursPerM2: 0.3, extraWeeks: 1,
+      text: { de: 'Am robustesten, abwischbar. Eine Woche mehr für Trocknung.', en: 'The most durable, wipe-clean. One extra week to cure.' } },
+  ],
+  delivery: [
+    { id: 'pickup',  price: 0,   name: { de: 'Abholung', en: 'Collection' }, text: { de: 'in der Werkstatt', en: 'at the workshop' } },
+    { id: 'deliver', price: 90,  name: { de: 'Lieferung', en: 'Delivery' }, text: { de: 'bis 30 km, frei Bordsteinkante', en: 'up to 30 km, kerbside' } },
+    { id: 'install', price: 190, name: { de: 'Lieferung + Montage', en: 'Delivery + fitting' }, text: { de: 'bis 30 km, aufgebaut', en: 'up to 30 km, assembled' } },
+  ],
+  rates: {
+    hourly: 68,               // € per workshop hour, net
+    waste: 1.35,              // waste factor on solid wood (offcuts, defects, planing)
+    refThickness: 20,         // species prices are per m² at this thickness
+    backFactor: 0.45,         // back panel (8 mm three-layer board) price = species price × factor, per m²
+    wallHardware: 25,         // French cleat screws and wall plugs, net €
+    baseHours: 6,             // set-up, selection, glue-up
+    hoursPerJoint: 0.4,
+    hoursPerPart: 0.25,
+    vat: 0.19,
+    roundTo: 10,
+  },
+  // Sag rule: maximum unsupported shelf span in mm per board thickness, × species span factor.
+  sag: { 20: 700, 26: 900, 32: 1100 },
+  tipRule: { minHeight: 1600, maxDepth: 300 },     // warn: taller than this and shallower than this, without wall mounting
+  minClearGap: 160,                                // warn: clear compartment height below this (mm)
+  lead: { baseWeeks: 5, queueWeeks: 2, hoursPerExtraWeek: 40 },
+  services: [
+    { name: { de: 'Aufmaß vor Ort', en: 'Measuring on site' }, text: { de: 'Wir kommen mit Zollstock und Laser. Im Umkreis von 25 km kostenlos, wenn Sie bestellen.', en: 'We come with folding rule and laser. Free within 25 km if you order.' } },
+    { name: { de: 'Montage und Kippschutz', en: 'Fitting and anti-tip' }, text: { de: 'Wir richten das Regal aus und befestigen es an der Wand – passend zu Ihrem Mauerwerk.', en: 'We level the shelf and fix it to the wall – matched to your masonry.' } },
+    { name: { de: 'Pflege und Reparatur', en: 'Care and repair' }, text: { de: 'Kratzer, Wasserflecken, neues Öl: Massivholz lässt sich immer wieder auffrischen.', en: 'Scratches, water marks, fresh oil: solid wood can always be restored.' } },
+  ],
+  i18n: {
+    de: {
+      locale: 'de-DE',
+      navLabel: 'Hauptnavigation',
+      brandSub: 'Meisterbetrieb · Lüneburg',
+      navShelf: 'Regal planen', navCut: 'Zuschnitt', navWoods: 'Hölzer', navHours: 'Öffnungszeiten', navRequest: 'Anfrage', navVisit: 'Besuch',
+      heroKicker: 'Massivholzregal nach Maß',
+      heroTitle: 'Ihr Regal, <em>Brett für Brett</em> geplant.',
+      heroLede: 'Stellen Sie Maße, Fächer, Holz und Oberfläche ein. Zeichnung, Richtpreis, Zuschnittliste und Lieferzeit rechnen sofort mit – so, wie wir in der Werkstatt kalkulieren.',
+      badges: ['Seit {year} in Lüneburg', '{n} heimische Hölzer', 'Jedes Stück aus Massivholz'],
+      priceLabel: 'Richtpreis inkl. 19 % MwSt.', leadLabel: 'Lieferzeit', ctaRequest: 'Angebot anfragen',
+      fsSize: 'Maße', width: 'Breite', height: 'Höhe', depth: 'Tiefe',
+      fsLayout: 'Aufteilung', columns: 'Spalten', shelves: 'Böden je Spalte', thickness: 'Brettstärke',
+      fsSpecies: 'Holzart', fsFinish: 'Oberfläche', fsExtras: 'Ausstattung',
+      optBack: 'Rückwand', optBackNote: '8 mm Dreischicht, gleiche Holzart',
+      optPlinth: 'Sockel', optPlinthNote: '80 mm, 20 mm zurückgesetzt',
+      optWall: 'Wandbefestigung', optWallNote: 'Gratleiste, Kippschutz',
+      optBooks: 'Bücher zeigen', optBooksNote: 'nur Zeichnung, nicht im Preis',
+      fsDelivery: 'Lieferung',
+      btnShare: 'Link teilen', btnCsv: 'CSV', btnPrint: 'Angebot drucken', btnReset: 'Zurücksetzen',
+      breakdownTitle: 'Kalkulation', priceNote: 'Richtpreis ohne Aufmaß. Den Festpreis nennen wir nach dem Aufmaß vor Ort. Alle Preise sind Beispielwerte.',
+      bMaterial: 'Massivholz {area} m² × {factor} Verschnitt', bBack: 'Rückwand {area} m²', bLabour: 'Werkstatt {hours} h × {rate}',
+      bFinish: '{finish}, {area} m² Fläche', bHardware: 'Beschläge Wandbefestigung', bDelivery: '{delivery}', bRound: 'Rundung',
+      bNet: 'Netto', bVat: 'MwSt. 19 %', bGross: 'Gesamt',
+      cutKicker: 'Für die Werkstatt', cutTitle: 'Zuschnittliste', cutLede: 'Fertigmaße aller Teile in Millimetern. Die Liste rechnet mit jeder Änderung mit und geht als CSV in jede Tabelle.',
+      colPart: 'Teil', colCount: 'Anz.', colL: 'Länge', colW: 'Breite', colT: 'Stärke',
+      statsTitle: 'Kennzahlen',
+      sArea: 'Massivholz netto', sAreaWaste: 'mit Verschnitt', sBack: 'Rückwand', sParts: 'Teile', sJoints: 'Verbindungen', sHours: 'Arbeitsstunden', sSpan: 'Freie Spannweite', sLimit: 'Grenze bei {t} mm', sWeight: 'Gewicht ca.', sGap: 'Lichte Fachhöhe',
+      parts: { side: 'Seite', top: 'Oberboden', bottom: 'Unterboden', divider: 'Mittelwand', shelf: 'Fachboden', back: 'Rückwand (Dreischicht)', plinthRail: 'Sockelblende', plinthEnd: 'Sockel-Querstück', cleat: 'Gratleiste (Paar)' },
+      woodKicker: 'Hölzer und Oberflächen', woodTitle: 'Fünf Hölzer aus der Region', woodLede: 'Wir verarbeiten luftgetrocknetes Holz aus norddeutschen und mitteleuropäischen Wäldern. Preise je m² bei 20 mm Stärke, netto.',
+      btnPriceList: 'Preisliste drucken', chooseWood: 'Für mein Regal', chosen: 'Gewählt',
+      perM2: '{p} je m² (20 mm)', finishPrice: '{p} je m² · {h} h je m²',
+      hoursKicker: 'Werkstatt und Ausstellung', hoursTitle: 'Öffnungszeiten', hoursLede: 'Feiertage in Niedersachsen werden automatisch berechnet – Ostern inklusive, auch der Reformationstag am 31. Oktober.',
+      holTitle: 'Nächste Schließtage', holAll: 'Alle Feiertage {y}', holNote: 'Samstags ist die Ausstellung nur von Oktober bis April geöffnet.',
+      closedDay: 'geschlossen', satSeason: 'nur Okt.–Apr.', todayMark: 'heute',
+      stOpen: 'Jetzt geöffnet', stClosesIn: 'schließt in {d}', stClosed: 'Jetzt geschlossen', stOpensAt: 'öffnet {when}', stHoliday: 'Heute ist {name}', stCompany: '{name}',
+      stToday: 'heute um {t}', stTomorrow: 'morgen um {t}', stOn: '{day} um {t}',
+      reqKicker: 'Unverbindlich', reqTitle: 'Angebot anfragen', reqLede: 'Ihre Konfiguration geht mit. Wir melden uns innerhalb von zwei Werktagen und vereinbaren ein Aufmaß.',
+      fName: 'Name', fEmail: 'E-Mail', fPhone: 'Telefon', fZip: 'Postleitzahl', fNotes: 'Nachricht', optional: '(optional)',
+      reqDisclaimer: 'Unverbindliche Anfrage – kein Auftrag. Wir prüfen Maße vor Ort. Ihr E-Mail-Programm öffnet sich mit einem fertigen Text; erst wenn Sie dort senden, erreicht uns die Anfrage.',
+      btnSend: 'Anfrage per E-Mail', reqSumKicker: 'Ihre Konfiguration', reqEdit: '↑ Konfiguration ändern',
+      eName: 'Bitte geben Sie Ihren Namen an.', eEmail: 'Bitte eine gültige E-Mail-Adresse angeben.', ePhone: 'Bitte nur Ziffern, Leerzeichen, + und / verwenden.', eZip: 'Bitte eine fünfstellige Postleitzahl angeben.',
+      confirmText: 'Ihr E-Mail-Programm sollte sich jetzt öffnen. Falls nicht, schreiben Sie an {email} – oder drucken Sie das Angebot und bringen Sie es mit.',
+      mailSubject: 'Regal-Anfrage {w} × {h} × {d} mm, {species}',
+      mailIntro: 'Guten Tag,\n\nich interessiere mich für folgendes Regal (unverbindliche Anfrage):',
+      mailOutro: 'Bitte melden Sie sich für ein Aufmaß.\n\nViele Grüße',
+      visitKicker: 'Werkstatt', visitTitle: 'Besuch und Kontakt', visitAddr: 'Adresse', visitWay: 'Anfahrt', visitAbout: 'Über uns',
+      visitWayText: 'Parkplätze direkt am Hof. Für große Stücke fahren Sie bis an das Werkstatttor – wir helfen beim Laden. Bitte melden Sie sich für eine Holzauswahl vorher kurz an.',
+      visitAboutText: 'Seit {year} bauen wir in Lüneburg Möbel aus Massivholz: Regale, Tische, Einbauten. Drei Tischler, eine Auszubildende und eine Werkstatt, in der es nach Leinöl riecht.',
+      sampleTag: 'Beispiel – vor Veröffentlichung ersetzen', impTitle: 'Impressum', dsTitle: 'Datenschutz',
+      imp: ['{name}<br>Inhaberin: {owner}, {title}<br>{street}, {zip} {city}', 'Telefon: {phone}<br>E-Mail: {email}', 'Eingetragen in die {register}. Zuständige Kammer: {chamber}.', 'USt-IdNr.: {vat}', 'Berufsbezeichnung: Tischlermeisterin, verliehen in der Bundesrepublik Deutschland.'],
+      ds: ['Diese Seite setzt keine Cookies und verwendet kein Tracking, keine Analyse-Werkzeuge und keine eingebundenen Dienste Dritter. Schriften und Grafiken sind Teil der Seite.', 'Ihre Regal-Konfiguration und die Spracheinstellung speichern wir nur in Ihrem eigenen Browser (localStorage). Sie verlassen Ihr Gerät nicht. Sie können sie jederzeit über die Browser-Einstellungen löschen.', 'Das Anfrageformular sendet nichts an einen Server. Es öffnet Ihr eigenes E-Mail-Programm. Was Sie dort senden, verarbeiten wir nur zur Bearbeitung Ihrer Anfrage (Art. 6 Abs. 1 lit. b DSGVO).', 'Verantwortlich: {name}, {street}, {zip} {city}, {email}.'],
+      footLine: '{street} · {zip} {city} · {phone}',
+      close: 'Schließen',
+      helpTitle: 'So funktioniert die Seite', helpIntro: 'Planen Sie ein Massivholzregal. Jede Änderung rechnet Zeichnung, Richtpreis, Zuschnittliste und Lieferzeit neu. Die Anfrage öffnet Ihr E-Mail-Programm – es ist kein Kauf.',
+      hAction: 'Aktion', hMouse: 'Maus', hTouch: 'Touch', hKeys: 'Tastatur',
+      helpRows: [
+        ['Maße ändern', 'Regler oder Zahl', 'ziehen', 'Pfeiltasten'], ['Holz, Oberfläche wählen', 'klicken', 'tippen', 'Pfeiltasten in der Gruppe'],
+        ['Trennwand ergänzen', 'Knopf in der Warnung', 'tippen', 'Enter'], ['CSV-Zuschnittliste', 'Knopf', 'tippen', 'C'],
+        ['Link teilen', 'Knopf', 'tippen', 'S'], ['Angebot drucken', 'Knopf', 'tippen', 'P'], ['Zurücksetzen', 'Knopf', 'tippen', 'R'],
+        ['Sprache', 'DE/EN', 'tippen', 'L'], ['Hilfe', '?', 'tippen', '? / Esc'],
+      ],
+      helpNote: 'Ihre Einstellungen bleiben in diesem Browser gespeichert. Der Link enthält die Konfiguration.',
+      warnSpan: '<b>Spannweite {span} mm</b> – über {limit} mm bei {t} mm {species}. Der Boden biegt sich unter Büchern sichtbar durch.',
+      warnSpanFix: 'Trennwand ergänzen', warnSpanFix2: 'Brettstärke {t} mm',
+      warnTip: '<b>Kippgefahr:</b> {h} mm hoch, aber nur {d} mm tief. Bitte mit Wandbefestigung planen.', warnTipFix: 'Wandbefestigung an',
+      warnGap: '<b>Niedrige Fächer:</b> nur {gap} mm lichte Höhe. Weniger Böden oder mehr Höhe einplanen.', warnGapFix: 'Einen Boden weniger',
+      okSpan: 'Statik in Ordnung: {span} mm Spannweite, Grenze {limit} mm.',
+      leadWeeks: '{a}–{b} Wochen', leadKw: 'ca. KW {a}–{b}/{y}', leadKwCross: 'ca. KW {a}/{y1} – KW {b}/{y2}',
+      caption: '{species} · {t} mm · {finish} · Tiefe {d} mm', scale: 'Maßstab: 1,75 m',
+      drawTitle: 'Vorderansicht des Regals', drawDesc: 'Regal {w} mm breit, {h} mm hoch, {c} Spalten mit je {s} Böden, aus {species}.',
+      toastLink: 'Link kopiert', toastLinkFail: 'Link steht in der Adresszeile', toastCsv: 'Zuschnittliste als CSV gespeichert', toastReset: 'Konfiguration zurückgesetzt',
+      csvName: 'zuschnitt-regal', csvHead: ['Teil', 'Anzahl', 'Länge mm', 'Breite mm', 'Stärke mm', 'Holzart', 'Fläche m²'],
+      printQuote: 'Kostenvoranschlag (unverbindlich)', printPrices: 'Preisliste', printDate: 'Datum', printNo: 'Nr.', printConfig: 'Konfiguration', printCut: 'Zuschnittliste', printPrice: 'Preis', printLead: 'Lieferzeit',
+      printDisc: 'Unverbindlicher Richtpreis auf Basis Ihrer Online-Konfiguration. Kein Angebot im Rechtssinn und kein Auftrag. Den Festpreis nennen wir nach dem Aufmaß vor Ort.',
+      printSpecies: 'Hölzer (je m², 20 mm / 26 mm / 32 mm, netto)', printFinishes: 'Oberflächen', printOther: 'Weitere Preise', printHourly: 'Werkstattstunde',
+      specLine: '<b>{w} × {h} × {d} mm</b> (B × H × T)<br>{c} Spalten × {s} Böden · {t} mm {species}<br>{finish} · {extras}<br>{delivery}',
+      extrasNone: 'ohne Extras', and: ', ',
+      weekUnit: 'Wochen', hoursUnit: 'h', yes: 'ja', no: 'nein',
+    },
+    en: {
+      locale: 'en-GB',
+      navLabel: 'Main navigation',
+      brandSub: 'Master workshop · Lüneburg',
+      navShelf: 'Plan a shelf', navCut: 'Cut list', navWoods: 'Woods', navHours: 'Opening hours', navRequest: 'Request', navVisit: 'Visit',
+      heroKicker: 'Made-to-measure solid-wood shelving',
+      heroTitle: 'Your bookcase, planned <em>board by board</em>.',
+      heroLede: 'Set the size, compartments, wood and finish. The drawing, guide price, cut list and lead time update at once – calculated the way we do it in the workshop.',
+      badges: ['In Lüneburg since {year}', '{n} local woods', 'Every part in solid wood'],
+      priceLabel: 'Guide price incl. 19 % VAT', leadLabel: 'Lead time', ctaRequest: 'Request a quote',
+      fsSize: 'Size', width: 'Width', height: 'Height', depth: 'Depth',
+      fsLayout: 'Layout', columns: 'Columns', shelves: 'Shelves per column', thickness: 'Board thickness',
+      fsSpecies: 'Wood', fsFinish: 'Finish', fsExtras: 'Options',
+      optBack: 'Back panel', optBackNote: '8 mm three-layer, same wood',
+      optPlinth: 'Plinth', optPlinthNote: '80 mm, set back 20 mm',
+      optWall: 'Wall mounting', optWallNote: 'French cleat, anti-tip',
+      optBooks: 'Show books', optBooksNote: 'drawing only, not priced',
+      fsDelivery: 'Delivery',
+      btnShare: 'Share link', btnCsv: 'CSV', btnPrint: 'Print quote', btnReset: 'Reset',
+      breakdownTitle: 'Calculation', priceNote: 'Guide price before measuring. We confirm a fixed price after measuring on site. All prices are sample values.',
+      bMaterial: 'Solid wood {area} m² × {factor} waste', bBack: 'Back panel {area} m²', bLabour: 'Workshop {hours} h × {rate}',
+      bFinish: '{finish}, {area} m² surface', bHardware: 'Wall-mounting hardware', bDelivery: '{delivery}', bRound: 'Rounding',
+      bNet: 'Net', bVat: 'VAT 19 %', bGross: 'Total',
+      cutKicker: 'For the workshop', cutTitle: 'Cut list', cutLede: 'Finished sizes of all parts in millimetres. The list updates with every change and exports as CSV to any spreadsheet.',
+      colPart: 'Part', colCount: 'Qty', colL: 'Length', colW: 'Width', colT: 'Thick.',
+      statsTitle: 'Key figures',
+      sArea: 'Solid wood, net', sAreaWaste: 'with waste', sBack: 'Back panel', sParts: 'Parts', sJoints: 'Joints', sHours: 'Workshop hours', sSpan: 'Free span', sLimit: 'Limit at {t} mm', sWeight: 'Weight approx.', sGap: 'Clear compartment height',
+      parts: { side: 'Side', top: 'Top', bottom: 'Bottom', divider: 'Divider', shelf: 'Shelf', back: 'Back panel (three-layer)', plinthRail: 'Plinth rail', plinthEnd: 'Plinth end', cleat: 'French cleat (pair)' },
+      woodKicker: 'Woods and finishes', woodTitle: 'Five woods from the region', woodLede: 'We work with air-dried timber from northern German and central European forests. Prices per m² at 20 mm thickness, net.',
+      btnPriceList: 'Print price list', chooseWood: 'Use for my shelf', chosen: 'Selected',
+      perM2: '{p} per m² (20 mm)', finishPrice: '{p} per m² · {h} h per m²',
+      hoursKicker: 'Workshop and showroom', hoursTitle: 'Opening hours', hoursLede: 'Public holidays in Lower Saxony are computed automatically – Easter included, and Reformation Day on 31 October too.',
+      holTitle: 'Next closing days', holAll: 'All public holidays {y}', holNote: 'On Saturdays the showroom opens only from October to April.',
+      closedDay: 'closed', satSeason: 'Oct–Apr only', todayMark: 'today',
+      stOpen: 'Open now', stClosesIn: 'closes in {d}', stClosed: 'Closed now', stOpensAt: 'opens {when}', stHoliday: 'Today is {name}', stCompany: '{name}',
+      stToday: 'today at {t}', stTomorrow: 'tomorrow at {t}', stOn: '{day} at {t}',
+      reqKicker: 'No obligation', reqTitle: 'Request a quote', reqLede: 'Your configuration comes with it. We reply within two working days and arrange a measuring visit.',
+      fName: 'Name', fEmail: 'Email', fPhone: 'Phone', fZip: 'Postcode', fNotes: 'Message', optional: '(optional)',
+      reqDisclaimer: 'A request with no obligation – not an order. We check all sizes on site. Your email program opens with a ready text; we receive the request only when you send it there.',
+      btnSend: 'Request by email', reqSumKicker: 'Your configuration', reqEdit: '↑ Change configuration',
+      eName: 'Please enter your name.', eEmail: 'Please enter a valid email address.', ePhone: 'Please use only digits, spaces, + and /.', eZip: 'Please enter a five-digit postcode.',
+      confirmText: 'Your email program should open now. If it does not, write to {email} – or print the quote and bring it with you.',
+      mailSubject: 'Shelf request {w} × {h} × {d} mm, {species}',
+      mailIntro: 'Hello,\n\nI am interested in this bookcase (request with no obligation):',
+      mailOutro: 'Please contact me to arrange a measuring visit.\n\nKind regards',
+      visitKicker: 'Workshop', visitTitle: 'Visit and contact', visitAddr: 'Address', visitWay: 'Getting here', visitAbout: 'About us',
+      visitWayText: 'Parking directly in the yard. For large pieces, drive up to the workshop door – we help you load. For a wood selection, please tell us before you come.',
+      visitAboutText: 'Since {year} we have made solid-wood furniture in Lüneburg: shelves, tables, built-ins. Three carpenters, one apprentice and a workshop that smells of linseed oil.',
+      sampleTag: 'Sample – replace before publishing', impTitle: 'Legal notice', dsTitle: 'Privacy',
+      imp: ['{name}<br>Owner: {owner}, {title}<br>{street}, {zip} {city}', 'Phone: {phone}<br>Email: {email}', 'Registered in the {register}. Chamber: {chamber}.', 'VAT ID: {vat}', 'Professional title: Tischlermeisterin (master carpenter), awarded in Germany.'],
+      ds: ['This page sets no cookies and uses no tracking, no analytics and no embedded third-party services. Fonts and graphics are part of the page.', 'We store your shelf configuration and language only in your own browser (localStorage). It does not leave your device. You can delete it at any time in your browser settings.', 'The request form sends nothing to a server. It opens your own email program. We process what you send there only to handle your request (Art. 6(1)(b) GDPR).', 'Controller: {name}, {street}, {zip} {city}, {email}.'],
+      footLine: '{street} · {zip} {city} · {phone}',
+      close: 'Close',
+      helpTitle: 'How this page works', helpIntro: 'Plan a solid-wood bookcase. Every change recalculates the drawing, guide price, cut list and lead time. The request opens your email program – it is not a purchase.',
+      hAction: 'Action', hMouse: 'Mouse', hTouch: 'Touch', hKeys: 'Keyboard',
+      helpRows: [
+        ['Change size', 'slider or number', 'drag', 'arrow keys'], ['Choose wood, finish', 'click', 'tap', 'arrow keys in group'],
+        ['Add a divider', 'button in the warning', 'tap', 'Enter'], ['CSV cut list', 'button', 'tap', 'C'],
+        ['Share link', 'button', 'tap', 'S'], ['Print quote', 'button', 'tap', 'P'], ['Reset', 'button', 'tap', 'R'],
+        ['Language', 'DE/EN', 'tap', 'L'], ['Help', '?', 'tap', '? / Esc'],
+      ],
+      helpNote: 'Your settings stay saved in this browser. The link contains the configuration.',
+      warnSpan: '<b>Span {span} mm</b> – over {limit} mm for {t} mm {species}. The shelf will sag visibly under books.',
+      warnSpanFix: 'Add a divider', warnSpanFix2: 'Board {t} mm',
+      warnTip: '<b>Tip-over risk:</b> {h} mm tall but only {d} mm deep. Please plan wall mounting.', warnTipFix: 'Turn on wall mounting',
+      warnGap: '<b>Low compartments:</b> only {gap} mm clear height. Plan fewer shelves or more height.', warnGapFix: 'One shelf less',
+      okSpan: 'Structure fine: {span} mm span, limit {limit} mm.',
+      leadWeeks: '{a}–{b} weeks', leadKw: 'approx. CW {a}–{b}/{y}', leadKwCross: 'approx. CW {a}/{y1} – CW {b}/{y2}',
+      caption: '{species} · {t} mm · {finish} · depth {d} mm', scale: 'Scale: 1.75 m',
+      drawTitle: 'Front view of the bookcase', drawDesc: 'Bookcase {w} mm wide, {h} mm tall, {c} columns with {s} shelves each, in {species}.',
+      toastLink: 'Link copied', toastLinkFail: 'The link is in the address bar', toastCsv: 'Cut list saved as CSV', toastReset: 'Configuration reset',
+      csvName: 'cut-list-bookcase', csvHead: ['Part', 'Qty', 'Length mm', 'Width mm', 'Thickness mm', 'Wood', 'Area m²'],
+      printQuote: 'Cost estimate (no obligation)', printPrices: 'Price list', printDate: 'Date', printNo: 'No.', printConfig: 'Configuration', printCut: 'Cut list', printPrice: 'Price', printLead: 'Lead time',
+      printDisc: 'Guide price with no obligation, based on your online configuration. Not a legal offer and not an order. We confirm a fixed price after measuring on site.',
+      printSpecies: 'Woods (per m², 20 mm / 26 mm / 32 mm, net)', printFinishes: 'Finishes', printOther: 'Other prices', printHourly: 'Workshop hour',
+      specLine: '<b>{w} × {h} × {d} mm</b> (W × H × D)<br>{c} columns × {s} shelves · {t} mm {species}<br>{finish} · {extras}<br>{delivery}',
+      extrasNone: 'no options', and: ', ',
+      weekUnit: 'weeks', hoursUnit: 'h', yes: 'yes', no: 'no',
+    },
+  },
+};
+
+/* ======================================================================
+   Application code. Content comes from CONFIG above.
+   ====================================================================== */
+const C = CONFIG;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const SKEY = 'endgrain.v1';
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lang = C.lang;
+let st = { ...C.defaults };
+let R = null;                    // last computation result
+let printMode = null;
+let toastT = 0;
+
+/* ---------- text helpers ---------- */
+function getPath(o, p) { return p.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o); }
+function fill(s, v) { return String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)); }
+function T(k, v) { let s = getPath(C.i18n[lang], k); if (s == null) s = getPath(C.i18n.de, k); if (s == null) s = k; return v ? fill(s, v) : s; }
+function nm(o) { return o && typeof o === 'object' && 'de' in o ? (o[lang] != null ? o[lang] : o.de) : o; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const loc = () => C.i18n[lang].locale;
+function nf(n, d = 0) { return new Intl.NumberFormat(loc(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(n); }
+function eur(n, d = 0) { return new Intl.NumberFormat(loc(), { style: 'currency', currency: 'EUR', minimumFractionDigits: d, maximumFractionDigits: d }).format(n); }
+function biz(extra) { const b = C.business; return Object.assign({ name: b.name, owner: b.owner, title: nm(b.title), street: b.street, zip: b.zip, city: b.city, phone: b.phone, email: b.email, register: b.register, chamber: b.chamber, vat: b.vatId, year: b.founded }, extra || {}); }
+
+/* ---------- storage and URL ---------- */
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem(SKEY, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+};
+const species = id => C.species.find(x => x.id === id) || C.species[0];
+const finish = id => C.finishes.find(x => x.id === id) || C.finishes[0];
+const delivery = id => C.delivery.find(x => x.id === id) || C.delivery[0];
+function snap(v, lim) { v = Number(v); if (!isFinite(v)) return null; v = Math.min(lim.max, Math.max(lim.min, v)); return lim.step ? Math.round((v - lim.min) / lim.step) * lim.step + lim.min : Math.round(v); }
+function sanitize(o) {
+  const d = C.defaults, Lm = C.limits, out = { ...d };
+  if (!o || typeof o !== 'object') return out;
+  for (const k of ['w', 'h', 'd', 'c', 's']) { const v = snap(o[k], Lm[k]); if (v != null) out[k] = v; }
+  if (C.thicknesses.includes(+o.t)) out.t = +o.t;
+  if (C.species.some(x => x.id === o.sp)) out.sp = o.sp;
+  if (C.finishes.some(x => x.id === o.f)) out.f = o.f;
+  if (C.delivery.some(x => x.id === o.dl)) out.dl = o.dl;
+  for (const k of ['back', 'plinth', 'wall', 'books']) if (o[k] != null) out[k] = o[k] === true || o[k] === 1 || o[k] === '1';
+  return out;
+}
+function encodeHash(s) { return '#' + ['w', 'h', 'd', 'c', 's', 't', 'sp', 'f', 'dl'].map(k => k + '=' + s[k]).concat(['back', 'plinth', 'wall', 'books'].map(k => k + '=' + (s[k] ? 1 : 0))).join('&'); }
+function parseHash() {
+  const h = location.hash.slice(1);
+  if (!/(^|&)w=\d/.test(h)) return null;
+  const o = {}; for (const part of h.split('&')) { const [k, v] = part.split('='); o[decodeURIComponent(k)] = decodeURIComponent(v || ''); }
+  return sanitize(o);
+}
+function persist() {
+  store.set({ cfg: st, lang });
+  try { history.replaceState(null, '', encodeHash(st)); } catch (e) { /* file:// sandbox */ }
+}
+
+/* ---------- time in Europe/Berlin ---------- */
+const DAY = 86400000;
+function berlinNow() {
+  const q = new URLSearchParams(location.search).get('now');   // test hook: ?now=2026-10-31T10:00 (Berlin time)
+  if (q && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(q)) { const [a, b] = q.split('T'); const [y, m, d] = a.split('-').map(Number); const [hh, mm] = b.split(':').map(Number); return { y, m, d, hh, mm }; }
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: C.timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { y: +p.year, m: +p.month, d: +p.day, hh: +p.hour % 24, mm: +p.minute };
+}
+const civ = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
+const addDays = (dt, n) => new Date(dt.getTime() + n * DAY);
+const ymd = dt => dt.toISOString().slice(0, 10);
+const md = dt => ymd(dt).slice(5);
+const isoDow = dt => ((dt.getUTCDay() + 6) % 7) + 1;
+function easter(y) {   // anonymous Gregorian algorithm
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return civ(y, month, day);
+}
+const holCache = new Map();
+function holidaysOf(y) {
+  if (holCache.has(y)) return holCache.get(y);
+  const map = new Map(), e = easter(y);
+  for (const h of C.holidays) map.set(ymd(h.fixed ? civ(y, +h.fixed.slice(0, 2), +h.fixed.slice(3)) : addDays(e, h.easter)), h);
+  holCache.set(y, map); return map;
+}
+function companyHoliday(dt) {
+  const k = md(dt);
+  return C.companyHolidays.find(c => (c.from <= c.to ? k >= c.from && k <= c.to : k >= c.from || k <= c.to)) || null;
+}
+function dayInfo(dt) {
+  const holiday = holidaysOf(dt.getUTCFullYear()).get(ymd(dt)) || null;
+  const company = companyHoliday(dt);
+  const dow = isoDow(dt);
+  let slots = C.hours[dow] || [];
+  const seasonalOff = dow === 6 && !C.seasonal.saturdayMonths.includes(dt.getUTCMonth() + 1);
+  if (seasonalOff || holiday || company) slots = [];
+  return { dt, dow, holiday, company, seasonalOff, slots };
+}
+const toMin = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+function fmtTime(s) { const m = toMin(s); return new Intl.DateTimeFormat(loc(), { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, 0, 1, Math.floor(m / 60), m % 60))); }
+function fmtDur(min) { const h = Math.floor(min / 60), m = min % 60; return h ? `${h} h${m ? ' ' + m + ' min' : ''}` : `${m} min`; }
+function fmtDate(dt, opt) { return new Intl.DateTimeFormat(loc(), Object.assign({ timeZone: 'UTC' }, opt)).format(dt); }
+function shopStatus() {
+  const n = berlinNow(), today = civ(n.y, n.m, n.d), now = n.hh * 60 + n.mm, info = dayInfo(today);
+  for (const [a, b] of info.slots) if (now >= toMin(a) && now < toMin(b)) return { open: true, left: toMin(b) - now, until: b, info };
+  for (let i = 0; i < 30; i++) {
+    const dt = addDays(today, i), di = i === 0 ? info : dayInfo(dt);
+    for (const [a] of di.slots) if (i > 0 || toMin(a) > now) return { open: false, next: { i, dt, at: a }, info };
+  }
+  return { open: false, next: null, info };
+}
+function whenText(nx) {
+  const t = fmtTime(nx.at);
+  if (nx.i === 0) return T('stToday', { t });
+  if (nx.i === 1) return T('stTomorrow', { t });
+  return T('stOn', { day: fmtDate(nx.dt, { weekday: 'long', day: 'numeric', month: 'numeric' }), t });
+}
+function isoWeek(dt) {
+  const d = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate()));
+  const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day);
+  const y0 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return { w: Math.ceil(((d - y0) / DAY + 1) / 7), y: d.getUTCFullYear() };
+}
+
+/* ---------- the calculation ---------- */
+function compute(s) {
+  const K = C.construction, Rt = C.rates, sp = species(s.sp), fi = finish(s.f), dl = delivery(s.dl);
+  const t = s.t, pl = s.plinth ? K.plinthHeight : 0;
+  const Hc = s.h - pl, innerW = s.w - 2 * t, innerH = Hc - 2 * t;
+  const span = (s.w - (s.c + 1) * t) / s.c;
+  const gap = (innerH - s.s * t) / (s.s + 1);
+  const backCut = s.back ? K.backRebate : 0;
+  const parts = [];
+  const add = (id, n, Ln, Wd, Th, kind = 'solid', grain = 'v') => { if (n > 0 && Ln > 0 && Wd > 0) parts.push({ id, n, L: Math.round(Ln), W: Math.round(Wd), T: Th, kind, grain }); };
+  add('side', 2, Hc, s.d, t, 'solid', 'v');
+  add('top', 1, innerW, s.d, t, 'solid', 'h');
+  add('bottom', 1, innerW, s.d, t, 'solid', 'h');
+  add('divider', s.c - 1, innerH, s.d - backCut, t, 'solid', 'v');
+  add('shelf', s.c * s.s, span, s.d - backCut - K.shelfSetback, t, 'solid', 'h');
+  if (s.back) add('back', 1, innerH + 2 * K.backRebate, innerW + 2 * K.backRebate, K.backThickness, 'back', 'v');
+  if (s.plinth) { add('plinthRail', 2, s.w - 2 * K.plinthSetback, pl, t, 'solid', 'h'); add('plinthEnd', 2, s.d - 2 * K.plinthSetback - 2 * t, pl, t, 'solid', 'h'); }
+  if (s.wall) add('cleat', 1, innerW - 20, K.cleatWidth, t, 'solid', 'h');
+  let solidArea = 0, backArea = 0, volume = 0, count = 0;
+  for (const p of parts) { const a = p.n * p.L * p.W / 1e6; p.area = a; count += p.n; volume += a * p.T / 1000; if (p.kind === 'back') backArea += a; else solidArea += a; }
+  const joints = 2 + 2 + 2 * (s.c - 1) + 2 * s.c * s.s + (s.back ? 1 : 0) + (s.plinth ? 4 : 0) + (s.wall ? 2 : 0);
+  const finishArea = 2 * solidArea + backArea;
+  const hours = Rt.baseHours + joints * Rt.hoursPerJoint + count * Rt.hoursPerPart + finishArea * fi.hoursPerM2;
+  const lines = {
+    material: solidArea * sp.priceM2 * (t / Rt.refThickness) * Rt.waste,
+    back: backArea * sp.priceM2 * Rt.backFactor,
+    labour: hours * Rt.hourly,
+    finish: finishArea * fi.perM2,
+    hardware: s.wall ? Rt.wallHardware : 0,
+    delivery: dl.price,
+  };
+  const sum = Object.values(lines).reduce((a, b) => a + b, 0);
+  const net = Math.round(sum / Rt.roundTo) * Rt.roundTo;
+  const vat = net * Rt.vat, gross = net + vat;
+  const limit = Math.round(C.sag[t] * sp.spanFactor);
+  const over = s.s > 0 && span > limit;
+  const tip = s.h > C.tipRule.minHeight && s.d < C.tipRule.maxDepth && !s.wall;
+  const lowGap = s.s > 0 && gap < C.minClearGap;
+  const weight = volume * sp.density;
+  // lead time
+  const n = berlinNow(), today = civ(n.y, n.m, n.d);
+  let weeks = C.lead.baseWeeks + C.lead.queueWeeks + sp.extraWeeks + fi.extraWeeks + Math.floor(hours / C.lead.hoursPerExtraWeek);
+  for (let i = 0; i <= weeks * 7; i++) if (companyHoliday(addDays(today, i))) { weeks += 1; break; }
+  const from = addDays(today, weeks * 7), to = addDays(today, (weeks + 1) * 7);
+  return { sp, fi, dl, t, pl, Hc, innerW, innerH, span, gap, parts, solidArea, backArea, joints, count, finishArea, hours, lines, sum, net, vat, gross, limit, over, tip, lowGap, weight, weeks, from, to, kwA: isoWeek(from), kwB: isoWeek(to) };
+}
+
+/* ---------- wood veneer patterns (generated once) ---------- */
+function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+function hashStr(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
+const TILE_W = 180, TILE_H = 960;
+function grainTile(sp) {
+  const r = rng(hashStr(sp.id)), W = TILE_W, H = TILE_H, c = sp.color;
+  let g = `<rect width="${W}" height="${H}" fill="${c.base}"/>`;
+  for (let i = 0; i < 6; i++) {          // broad soft colour bands
+    const x = r() * W, w = 12 + r() * 46, col = r() < 0.5 ? c.light : c.dark;
+    for (const dx of [-W, 0, W]) g += `<rect x="${(x + dx).toFixed(1)}" width="${w.toFixed(1)}" height="${H}" fill="${col}" opacity="${(0.12 + r() * 0.18).toFixed(2)}"/>`;
+  }
+  const line = (x0, amp, k, ph, amp2, ph2) => { let d = ''; for (let y = 0; y <= H; y += 24) { const x = x0 + amp * Math.sin(2 * Math.PI * k * y / H + ph) + amp2 * Math.sin(2 * Math.PI * (k + 2) * y / H + ph2); d += (y ? 'L' : 'M') + x.toFixed(1) + ' ' + y; } return d; };
+  for (let i = 0; i < 30; i++) {          // fine growth lines, periodic in y
+    const x0 = r() * W, amp = 1.5 + r() * 7, k = 1 + Math.floor(r() * 3), ph = r() * 6.28, amp2 = r() * 2.5, ph2 = r() * 6.28;
+    const col = r() < 0.62 ? c.dark : c.light, sw = (0.5 + r() * 2.4).toFixed(2), op = (0.18 + r() * 0.4).toFixed(2);
+    for (const dx of [-W, 0, W]) g += `<path d="${line(x0 + dx, amp, k, ph, amp2, ph2)}" stroke="${col}" stroke-width="${sw}" fill="none" opacity="${op}"/>`;
+  }
+  if (sp.id !== 'beech') {                // flat-sawn "cathedral" arches
+    for (let j = 0; j < 2; j++) {
+      const cx = 30 + r() * (W - 60), y0 = 140 + j * 420 + r() * 120, Ln = 220 + r() * 90;
+      for (let q = 0; q < 6; q++) { const a = 5 + q * 6.5, o = q * 26; g += `<path d="M${(cx - a).toFixed(1)} ${(y0 + Ln).toFixed(1)}Q${(cx - a).toFixed(1)} ${(y0 - o).toFixed(1)} ${cx.toFixed(1)} ${(y0 - o).toFixed(1)}Q${(cx + a).toFixed(1)} ${(y0 - o).toFixed(1)} ${(cx + a).toFixed(1)} ${(y0 + Ln).toFixed(1)}" stroke="${c.dark}" stroke-width="${(0.8 + r()).toFixed(2)}" fill="none" opacity="${(0.25 + r() * 0.25).toFixed(2)}"/>`; }
+    }
+  }
+  if (sp.rays) for (let i = 0; i < 26; i++) g += `<ellipse cx="${(r() * W).toFixed(1)}" cy="${(r() * H).toFixed(1)}" rx="${(5 + r() * 12).toFixed(1)}" ry="${(0.8 + r() * 1.4).toFixed(1)}" fill="${c.light}" opacity="${(0.35 + r() * 0.3).toFixed(2)}"/>`;
+  if (sp.flecks) for (let i = 0; i < 70; i++) g += `<ellipse cx="${(r() * W).toFixed(1)}" cy="${(r() * H).toFixed(1)}" rx="0.9" ry="${(2 + r() * 3).toFixed(1)}" fill="${c.dark}" opacity="${(0.3 + r() * 0.3).toFixed(2)}"/>`;
+  return g;
+}
+function buildDefs() {
+  let d = '';
+  for (const sp of C.species) {
+    const tile = grainTile(sp);
+    d += `<pattern id="g-${sp.id}-v" patternUnits="userSpaceOnUse" width="${TILE_W}" height="${TILE_H}">${tile}</pattern>`;
+    d += `<pattern id="g-${sp.id}-h" patternUnits="userSpaceOnUse" width="${TILE_W}" height="${TILE_H}" patternTransform="rotate(90)">${tile}</pattern>`;
+  }
+  d += `<linearGradient id="shTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>`;
+  d += `<linearGradient id="shLeft" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>`;
+  d += `<linearGradient id="shRight" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>`;
+  d += `<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset=".58" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
+  d += `<linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b120b"/><stop offset="1" stop-color="#2a1d13"/></linearGradient>`;
+  d += `<filter id="fin-oil" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="1.18"/><feComponentTransfer><feFuncR type="linear" slope=".96"/><feFuncG type="linear" slope=".93"/><feFuncB type="linear" slope=".88"/></feComponentTransfer></filter>`;
+  d += `<filter id="fin-wax" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".86"/><feComponentTransfer><feFuncR type="linear" slope="1.04" intercept=".03"/><feFuncG type="linear" slope="1.04" intercept=".03"/><feFuncB type="linear" slope="1.02" intercept=".02"/></feComponentTransfer></filter>`;
+  d += `<filter id="fin-lacquer" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="1.05"/><feComponentTransfer><feFuncR type="linear" slope="1.03"/><feFuncG type="linear" slope="1.02"/><feFuncB type="linear" slope="1"/></feComponentTransfer></filter>`;
+  $('#woodDefs').innerHTML = d;
+}
+// A rectangle of veneer whose grain is shifted by a seeded offset, so every part looks cut from a different spot.
+function veneer(x, y, w, h, pat, seed, cls = '', extra = '') {
+  const r = rng(seed), ox = Math.round(r() * TILE_W), oy = Math.round(r() * TILE_H);
+  const g = `<g transform="translate(${-ox} ${-oy})"><rect x="${(x + ox).toFixed(1)}" y="${(y + oy).toFixed(1)}" width="${Math.max(0, w).toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" fill="url(#${pat})" ${extra}/></g>`;
+  return cls ? `<g class="${cls}">${g}</g>` : g;
+}
+function swatch(spId, vb = '0 0 300 100', inlay = false) {
+  if (!inlay) return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${veneer(0, 0, 300, 100, `g-${spId}-h`, hashStr(spId) + 3)}</svg>`;
+  // four book-matched leaves with holly and ebony stringing, a small star at the centre
+  const o = C.species.find(s => s.id !== spId && s.id !== 'oak') || C.species[1];
+  let g = veneer(0, 0, 200, 100, `g-${spId}-v`, 11) + veneer(200, 0, 200, 100, `g-${spId}-h`, 12) + veneer(0, 100, 200, 100, `g-${spId}-h`, 13) + veneer(200, 100, 200, 100, `g-${spId}-v`, 14);
+  g += `<path d="M0 100H400M200 0V200" stroke="#120c08" stroke-width="5"/><path d="M0 100H400M200 0V200" stroke="#ecdcb8" stroke-width="1.6"/>`;
+  g += `<g transform="translate(200 100)"><path d="M0-34L9-9 34 0 9 9 0 34-9 9-34 0-9-9z" fill="#120c08"/><path d="M0-30L7-7 0 0zM30 0L7 7 0 0zM0 30L-7 7 0 0zM-30 0L-7-7 0 0z" fill="#ecdcb8"/><path d="M0-30L-7-7 0 0zM30 0L7-7 0 0zM0 30L7 7 0 0zM-30 0L-7 7 0 0z" fill="url(#g-${o.id}-v)"/></g>`;
+  g += `<rect x="4" y="4" width="392" height="192" fill="none" stroke="#ecdcb8" stroke-width="1.4"/>`;
+  return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`;
+}
+
+/* ---------- the front-view drawing ---------- */
+const VB = { x: -640, y: -250, w: 3260, h: 2780 }, FLOOR = 2400;
+let sagNow = 0, sagTarget = 0, sagRaf = 0, prevLayout = null;
+function mmPerPx() { const w = $('#drawing').clientWidth || 700; return VB.w / w; }
+function sagAmount(span, limit) { return Math.min(70, 14 + 110 * Math.max(0, span / limit - 1)); }
+function shelfD(x0, x1, y, t, m) { const xm = (x0 + x1) / 2; return `M${x0.toFixed(1)} ${y.toFixed(1)}Q${xm.toFixed(1)} ${(y + 2 * m).toFixed(1)} ${x1.toFixed(1)} ${y.toFixed(1)}L${x1.toFixed(1)} ${(y + t).toFixed(1)}Q${xm.toFixed(1)} ${(y + t + 2 * m).toFixed(1)} ${x0.toFixed(1)} ${(y + t).toFixed(1)}Z`; }
+function sagAt(x, x0, x1, m) { const xm = (x0 + x1) / 2, hw = (x1 - x0) / 2; const u = (x - xm) / hw; return m * Math.max(0, 1 - u * u); }
+function booksSVG(col, row, x0, x1, yFloor, gap, t) {
+  if (gap < 150) return '';
+  const r = rng(hashStr(`b${col}-${row}`)), ids = C.species.map(s => s.id);
+  let x = x0 + 12 + r() * 40, out = '';
+  const maxH = gap - 22;
+  while (x < x1 - 30) {
+    const kind = r();
+    if (kind < 0.1 && x1 - x > 260) {            // a lying stack
+      let yy = yFloor, n = 2 + Math.floor(r() * 3), w = 180 + r() * 60;
+      for (let i = 0; i < n && yFloor - yy < maxH - 30; i++) {
+        const hh = 24 + r() * 18, sid = ids[Math.floor(r() * ids.length)];
+        out += `<g class="bk" data-cx="${(x + w / 2).toFixed(1)}">${veneer(x + i * 6, yy - hh, w - i * 12, hh, `g-${sid}-h`, hashStr(`s${col}${row}${i}`))}<rect x="${(x + i * 6).toFixed(1)}" y="${(yy - hh).toFixed(1)}" width="${(w - i * 12).toFixed(1)}" height="${hh.toFixed(1)}" fill="#000" opacity="${(0.15 + r() * 0.3).toFixed(2)}" stroke="#120c08" stroke-width="1" vector-effect="non-scaling-stroke"/></g>`;
+        yy -= hh;
+      }
+      x += w + 30 + r() * 60; continue;
+    }
+    if (kind < 0.17) { x += 60 + r() * 160; continue; }   // a gap
+    const run = 4 + Math.floor(r() * 8);
+    for (let i = 0; i < run && x < x1 - 30; i++) {
+      const w = 22 + r() * 28, h = Math.min(maxH, 170 + r() * 140), sid = ids[Math.floor(r() * ids.length)];
+      const tone = (0.12 + r() * 0.42).toFixed(2), band = r() < 0.7;
+      out += `<g class="bk" data-cx="${(x + w / 2).toFixed(1)}">${veneer(x, yFloor - h, w, h, `g-${sid}-v`, hashStr(`k${col}${row}${i}${x | 0}`))}<rect x="${x.toFixed(1)}" y="${(yFloor - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#000" opacity="${tone}" stroke="#120c08" stroke-width="1" vector-effect="non-scaling-stroke"/>${band ? `<rect x="${x.toFixed(1)}" y="${(yFloor - h + 18).toFixed(1)}" width="${w.toFixed(1)}" height="4" fill="#ecdcb8" opacity=".7"/><rect x="${x.toFixed(1)}" y="${(yFloor - 30).toFixed(1)}" width="${w.toFixed(1)}" height="3" fill="#d8a54a" opacity=".7"/>` : ''}</g>`;
+      x += w + 0.5;
+    }
+    x += 10 + r() * 30;
+  }
+  return out;
+}
+function person(cx) {
+  const top = FLOOR - 1750, k = 1;
+  return `<g class="person" fill="none" stroke="#ecdcb8" stroke-width="1.4" vector-effect="non-scaling-stroke" opacity=".5" stroke-linejoin="round">
+    <circle cx="${cx}" cy="${top + 115}" r="105" vector-effect="non-scaling-stroke"/>
+    <path vector-effect="non-scaling-stroke" d="M${cx - 60} ${top + 240}H${cx + 60}L${cx + 190} ${top + 300}L${cx + 230} ${top + 860}H${cx + 160}L${cx + 130} ${top + 420}L${cx + 140} ${top + 980}L${cx + 110} ${FLOOR}H${cx + 25}L${cx} ${top + 1040}L${cx - 25} ${FLOOR}H${cx - 110}L${cx - 140} ${top + 980}L${cx - 130} ${top + 420}L${cx - 160} ${top + 860}H${cx - 230}L${cx - 190} ${top + 300}Z"/>
+  </g>`;
+}
+function dimLine(x1, y1, x2, y2, label, fs, cls = '', vertical = false) {
+  const tk = fs * 0.45;
+  const tick = (x, y) => `<path d="M${x - tk} ${y + tk}L${x + tk} ${y - tk}" />`;
+  let g = `<g class="dim ${cls}" stroke="currentColor" stroke-width="1.2" vector-effect="non-scaling-stroke"><path d="M${x1} ${y1}L${x2} ${y2}" vector-effect="non-scaling-stroke"/>${tick(x1, y1)}${tick(x2, y2)}</g>`;
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  g += vertical
+    ? `<text x="${mx - fs * 0.45}" y="${my}" transform="rotate(-90 ${mx - fs * 0.45} ${my})" text-anchor="middle" class="dimtxt ${cls}" font-size="${fs}">${label}</text>`
+    : `<text x="${mx}" y="${my - fs * 0.4}" text-anchor="middle" class="dimtxt ${cls}" font-size="${fs}">${label}</text>`;
+  return g;
+}
+function renderScene(R0, structural) {
+  const s = st, t = R0.t, pl = R0.pl, sp = R0.sp.id;
+  const left = 1200 - s.w / 2, right = left + s.w, y0 = FLOOR - s.h, yb = FLOOR - pl;
+  const fs = Math.max(40, 13 * mmPerPx());
+  const pv = `g-${sp}-v`, ph = `g-${sp}-h`;
+  const colX = i => left + t + i * (R0.span + t);   // inner left edge of column i
+  const layout = `${s.c}x${s.s}`;
+  const prev = prevLayout; prevLayout = { c: s.c, s: s.s };
+  const isNew = (kind, i, j) => structural && prev && !reduceMotion && (kind === 'div' ? i >= prev.c - 1 : (i >= prev.c || j >= prev.s));
+  let g = `<rect x="${VB.x}" y="${VB.y}" width="${VB.w}" height="${FLOOR - VB.y}" fill="url(#wallGrad)"/>`;
+  // floor: oak boards and a skirting line
+  g += veneer(VB.x, FLOOR, VB.w, 130, 'g-oak-h', 77) + `<rect x="${VB.x}" y="${FLOOR}" width="${VB.w}" height="130" fill="#000" opacity=".52"/>`;
+  for (let x = VB.x + 40; x < VB.x + VB.w; x += 420) g += `<path d="M${x} ${FLOOR}V${FLOOR + 130}" stroke="#120c08" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  g += `<rect x="${VB.x}" y="${FLOOR - 70}" width="${VB.w}" height="70" fill="#1f150e"/><path d="M${VB.x} ${FLOOR - 70}H${VB.x + VB.w}" stroke="#ecdcb8" stroke-opacity=".25" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  g += person(left - 430);
+  // the bookcase (finish filter applies to the whole carcass)
+  let c = `<g filter="url(#fin-${s.f})">`;
+  // back panel or wall shadow
+  if (s.back) {
+    c += veneer(left + t, y0 + t, R0.innerW, R0.innerH, pv, 501) + `<rect x="${left + t}" y="${y0 + t}" width="${R0.innerW}" height="${R0.innerH}" fill="#000" opacity=".38"/>`;
+    const n = Math.max(1, Math.round(R0.innerW / 115)), sw = R0.innerW / n;
+    for (let i = 1; i < n; i++) c += `<path d="M${(left + t + i * sw).toFixed(1)} ${y0 + t}V${y0 + t + R0.innerH}" stroke="#120c08" stroke-opacity=".55" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  } else c += `<rect x="${left + t}" y="${y0 + t}" width="${R0.innerW}" height="${R0.innerH}" fill="#000" opacity=".22"/>`;
+  // hidden French cleat (dashed hidden lines, drafting convention)
+  if (s.wall) c += `<rect x="${left + t + 10}" y="${y0 + t + 20}" width="${R0.innerW - 20}" height="${C.construction.cleatWidth}" fill="none" stroke="#ecdcb8" stroke-opacity=".55" stroke-dasharray="6 5" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
+  // compartments: shadows and books
+  for (let i = 0; i < s.c; i++) {
+    const x0 = colX(i), x1 = x0 + R0.span;
+    for (let j = 0; j <= s.s; j++) {
+      const top = y0 + t + j * (R0.gap + t), bot = top + R0.gap;
+      c += `<rect x="${x0}" y="${top}" width="${R0.span}" height="${Math.min(80, R0.gap)}" fill="url(#shTop)"/><rect x="${x0}" y="${top}" width="${Math.min(46, R0.span)}" height="${R0.gap}" fill="url(#shLeft)"/><rect x="${x1 - Math.min(30, R0.span)}" y="${top}" width="${Math.min(30, R0.span)}" height="${R0.gap}" fill="url(#shRight)"/>`;
+      if (s.books) c += `<g class="books" data-shelf="${j < s.s ? i + ':' + j : ''}" data-x0="${x0}" data-x1="${x1}">${booksSVG(i, j, x0, x1, bot, R0.gap, t)}</g>`;
+    }
+  }
+  // dividers
+  for (let i = 1; i < s.c; i++) { const x = colX(i) - t; c += veneer(x, y0 + t, t, R0.innerH, pv, 300 + i, isNew('div', i - 1) ? 'part-new' : '', 'stroke="#120c08" stroke-width="1" vector-effect="non-scaling-stroke"'); }
+  // shelves (paths, so they can sag)
+  for (let i = 0; i < s.c; i++) {
+    const x0 = colX(i), x1 = x0 + R0.span;
+    for (let j = 0; j < s.s; j++) {
+      const y = y0 + t + (j + 1) * R0.gap + j * t;
+      const rr = rng(400 + i * 17 + j), ox = Math.round(rr() * TILE_W), oy = Math.round(rr() * TILE_H);
+      c += `${isNew('sh', i, j) ? '<g class="part-new">' : '<g>'}<g transform="translate(${-ox} ${-oy})"><path class="shelf" data-k="${i}:${j}" data-x0="${x0 + ox}" data-x1="${x1 + ox}" data-y="${y + oy}" d="${shelfD(x0 + ox, x1 + ox, y + oy, t, 0)}" fill="url(#${ph})" stroke="#120c08" stroke-width="1" vector-effect="non-scaling-stroke"/></g></g>`;
+    }
+  }
+  // top, bottom, sides, plinth
+  const edge = 'stroke="#120c08" stroke-width="1" vector-effect="non-scaling-stroke"';
+  c += veneer(left + t, y0, R0.innerW, t, ph, 101, '', edge) + veneer(left + t, yb - t, R0.innerW, t, ph, 102, '', edge);
+  c += veneer(left, y0, t, R0.Hc, pv, 103, '', edge) + veneer(right - t, y0, t, R0.Hc, pv, 104, '', edge);
+  if (s.plinth) c += veneer(left + C.construction.plinthSetback, yb, s.w - 2 * C.construction.plinthSetback, pl, ph, 105, '', edge) + `<rect x="${left + C.construction.plinthSetback}" y="${yb}" width="${s.w - 2 * C.construction.plinthSetback}" height="${pl}" fill="#000" opacity=".35"/>`;
+  // holly stringing on the outer edge of the carcass
+  c += `<rect x="${left + 3}" y="${y0 + 3}" width="${s.w - 6}" height="${R0.Hc - 6}" fill="none" stroke="#ecdcb8" stroke-opacity=".35" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  if (s.f === 'lacquer') c += `<rect x="${left}" y="${y0}" width="${s.w}" height="${R0.Hc}" fill="url(#sheen)"/>`;
+  c += '</g>';
+  g += c;
+  // dimensions
+  g += `<g class="dims">`;
+  g += `<path d="M${left} ${y0 - 20}V${y0 - 175}M${right} ${y0 - 20}V${y0 - 175}M${right + 20} ${y0}H${right + 150}M${right + 20} ${FLOOR}H${right + 150}" stroke="#ecdcb8" stroke-opacity=".45" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  g += dimLine(left, y0 - 150, right, y0 - 150, nf(s.w), fs);
+  g += dimLine(right + 120, y0, right + 120, FLOOR, nf(s.h), fs, '', true);
+  if (s.s > 0) {
+    const x0 = colX(0), x1 = x0 + R0.span, yy = y0 - 50;
+    g += `<path d="M${x0} ${y0 + t}V${yy - 20}M${x1} ${y0 + t}V${yy - 20}" stroke="#ecdcb8" stroke-opacity=".35" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+    g += dimLine(x0, yy, x1, yy, (R0.over ? '⚠ ' : '') + nf(Math.round(R0.span)), fs * 0.8, R0.over ? 'bad' : 'span');
+  }
+  g += `</g>`;
+  $('#scene').innerHTML = g;
+  // sag target and tween
+  const target = R0.over ? sagAmount(R0.span, R0.limit) : 0;
+  setSag(target);
+  applySag();
+}
+function applySag() {
+  for (const p of $$('#scene path.shelf')) { const x0 = +p.dataset.x0, x1 = +p.dataset.x1, y = +p.dataset.y; p.setAttribute('d', shelfD(x0, x1, y, st.t, sagNow)); }
+  if (st.books) for (const b of $$('#scene g.books')) {
+    if (!b.dataset.shelf) continue;
+    const x0 = +b.dataset.x0, x1 = +b.dataset.x1;
+    for (const bk of b.children) bk.setAttribute('transform', `translate(0 ${sagAt(+bk.dataset.cx, x0, x1, sagNow).toFixed(1)})`);
+  }
+}
+function setSag(target) {
+  if (target === sagTarget && (sagRaf || sagNow === target)) return;
+  sagTarget = target;
+  if (reduceMotion || document.hidden) { sagNow = target; return; }
+  cancelAnimationFrame(sagRaf);
+  const from = sagNow, t0 = performance.now(), dur = target > from ? 650 : 520;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), c1 = 1.5, e = 1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2);   // ease-out with a small settle
+    sagNow = Math.max(0, from + (target - from) * e);
+    applySag();
+    if (k < 1) sagRaf = requestAnimationFrame(step); else { sagRaf = 0; sagNow = target; applySag(); }
+  };
+  sagRaf = requestAnimationFrame(step);
+}
+
+/* ---------- configurator controls ---------- */
+function radio(name, val, inner) { return `<label class="choice"><input type="radio" name="${name}" value="${val}"><span class="face">${inner}</span></label>`; }
+function buildGroups() {
+  $('#thickGroup').innerHTML = `<span id="thLbl">${esc(T('thickness'))}</span>` + C.thicknesses.map(t => radio('t', t, `<span class="num">${t} mm</span>`)).join('');
+  $('#speciesGroup').innerHTML = C.species.map(sp => radio('sp', sp.id, `${swatch(sp.id)}<span>${esc(nm(sp.name))}<small>${eur(sp.priceM2)}/m²</small></span>`)).join('');
+  $('#finishGroup').innerHTML = C.finishes.map(f => radio('f', f.id, `<span>${esc(nm(f.name))}</span><small>${eur(f.perM2)}/m²${f.extraWeeks ? ` · +${f.extraWeeks} ${T('weekUnit')}` : ''}</small>`)).join('');
+  $('#deliveryGroup').innerHTML = C.delivery.map(d => radio('dl', d.id, `<span>${esc(nm(d.name))}</span><small>${esc(nm(d.text))} · ${eur(d.price)}</small>`)).join('');
+}
+function setRangeFill(r) { const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty('--p', p + '%'); }
+function syncControls() {
+  for (const k of ['w', 'h', 'd']) {
+    const r = $('#' + k + 'R'), n = $('#' + k + 'N');
+    r.value = st[k]; setRangeFill(r);
+    if (document.activeElement !== n) n.value = st[k];
+    r.setAttribute('aria-valuetext', nf(st[k]) + ' mm');
+  }
+  $('#cOut').textContent = st.c; $('#sOut').textContent = st.s;
+  $$('[data-step]').forEach(b => { const k = b.dataset.step, d = +b.dataset.dir, lim = C.limits[k]; b.disabled = d < 0 ? st[k] <= lim.min : st[k] >= lim.max; });
+  for (const name of ['t', 'sp', 'f', 'dl']) $$(`input[name="${name}"]`).forEach(i => { i.checked = String(st[name]) === i.value; });
+  $('#xBack').checked = st.back; $('#xPlinth').checked = st.plinth; $('#xWall').checked = st.wall; $('#xBooks').checked = st.books;
+}
+function update(structural = true) {
+  st = sanitize(st);
+  R = compute(st);
+  syncControls();
+  renderScene(R, structural);
+  renderCaption(); renderPrice(); renderWarnings(); renderCut(); renderReq(); markWoodCards();
+  persist();
+}
+
+/* ---------- result panels ---------- */
+function leadKwText(R0) {
+  return R0.kwA.y === R0.kwB.y ? T('leadKw', { a: R0.kwA.w, b: R0.kwB.w, y: R0.kwA.y }) : T('leadKwCross', { a: R0.kwA.w, y1: R0.kwA.y, b: R0.kwB.w, y2: R0.kwB.y });
+}
+function renderCaption() {
+  $('#stageCaption').innerHTML = `<span><b>${esc(T('caption', { species: nm(R.sp.name), t: st.t, finish: nm(R.fi.name), d: nf(st.d) }))}</b></span><span>${esc(T('scale'))}</span>`;
+  $('#drawTitle').textContent = T('drawTitle');
+  $('#drawDesc').textContent = T('drawDesc', { w: nf(st.w), h: nf(st.h), c: st.c, s: st.s, species: nm(R.sp.name) });
+}
+function breakdownHTML(R0, short) {
+  const L0 = R0.lines, li = (a, b, cls = '') => `<li${cls ? ` class="${cls}"` : ''}><span>${a}</span><span class="lead"></span><span>${b}</span></li>`;
+  let h = '';
+  if (!short) {
+    h += li(esc(T('bMaterial', { area: nf(R0.solidArea, 2), factor: nf(C.rates.waste, 2) })) + ` <small>· ${esc(nm(R0.sp.name))} ${st.t} mm</small>`, eur(L0.material));
+    if (st.back) h += li(esc(T('bBack', { area: nf(R0.backArea, 2) })), eur(L0.back));
+    h += li(esc(T('bLabour', { hours: nf(R0.hours, 1), rate: eur(C.rates.hourly) })) + ` <small>· ${R0.joints} ${esc(T('sJoints'))}</small>`, eur(L0.labour));
+    h += li(esc(T('bFinish', { finish: nm(R0.fi.name), area: nf(R0.finishArea, 1) })), eur(L0.finish));
+    if (L0.hardware) h += li(esc(T('bHardware')), eur(L0.hardware));
+    h += li(esc(T('bDelivery', { delivery: nm(R0.dl.name) })), eur(L0.delivery));
+    const rd = R0.net - R0.sum; if (Math.abs(rd) >= 0.005) h += li(esc(T('bRound')), (rd > 0 ? '+' : '−') + eur(Math.abs(rd), 2));
+  }
+  h += li(esc(T('bNet')), eur(R0.net), 'sub') + li(esc(T('bVat')), eur(R0.vat, 2)) + li(esc(T('bGross')), eur(R0.gross, 2), 'total');
+  return h;
+}
+function renderPrice() {
+  $('#priceBig').textContent = eur(R.gross);
+  $('#leadBig').textContent = T('leadWeeks', { a: R.weeks, b: R.weeks + 1 });
+  $('#leadKw').textContent = leadKwText(R);
+  $('#breakdown').innerHTML = breakdownHTML(R);
+}
+const ICON_WARN = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17v.5" stroke-linecap="round"/></svg>';
+const ICON_OK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function renderWarnings() {
+  let h = '';
+  if (R.over) {
+    let btns = '';
+    if (st.c < C.limits.c.max) btns += `<button type="button" class="btn" data-fix="divider">${esc(T('warnSpanFix'))}</button> `;
+    const thicker = C.thicknesses.find(x => x > st.t);
+    if (thicker) btns += `<button type="button" class="btn ghost" data-fix="thick" data-t="${thicker}">${esc(T('warnSpanFix2', { t: thicker }))}</button>`;
+    h += `<div class="warn">${ICON_WARN}<div>${T('warnSpan', { span: nf(Math.round(R.span)), limit: nf(R.limit), t: st.t, species: esc(nm(R.sp.name)) })}</div>${btns ? `<div style="grid-column:2;display:flex;flex-wrap:wrap;gap:8px">${btns.replace(/class="btn/g, 'style="margin:0" class="btn')}</div>` : ''}</div>`;
+  }
+  if (R.tip) h += `<div class="warn">${ICON_WARN}<div>${T('warnTip', { h: nf(st.h), d: nf(st.d) })}</div><button type="button" class="btn" data-fix="wall">${esc(T('warnTipFix'))}</button></div>`;
+  if (R.lowGap) h += `<div class="warn">${ICON_WARN}<div>${T('warnGap', { gap: nf(Math.round(R.gap)) })}</div><button type="button" class="btn" data-fix="shelf">${esc(T('warnGapFix'))}</button></div>`;
+  if (!h && st.s > 0) h = `<div class="warn ok">${ICON_OK}<div>${esc(T('okSpan', { span: nf(Math.round(R.span)), limit: nf(R.limit) }))}</div></div>`;
+  $('#warnings').innerHTML = h;
+}
+function chipStyle(sp, grain, kind) {
+  const c = sp.color, dir = grain === 'h' ? '180deg' : '90deg';
+  return `background:repeating-linear-gradient(${dir},${c.base} 0 3px,${c.dark} 3px 4px,${c.light} 4px 6px,${c.base} 6px 9px)${kind === 'back' ? ';filter:brightness(.7)' : ''}`;
+}
+function renderCut() {
+  $('#cutBody').innerHTML = R.parts.map(p => `<tr><td><span class="grain-chip" style="${chipStyle(R.sp, p.grain, p.kind)}"></span>${esc(T('parts.' + p.id))}</td><td class="r">${p.n}</td><td class="r">${nf(p.L)}</td><td class="r">${nf(p.W)}</td><td class="r">${p.T}</td></tr>`).join('')
+    + `<tr><td><b>Σ</b></td><td class="r"><b>${R.count}</b></td><td></td><td></td><td></td></tr>`;
+  const row = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`;
+  $('#stats').innerHTML = row(esc(T('sArea')), `${nf(R.solidArea, 2)} m²`) + row(esc(T('sAreaWaste')), `${nf(R.solidArea * C.rates.waste, 2)} m²`)
+    + (st.back ? row(esc(T('sBack')), `${nf(R.backArea, 2)} m²`) : '') + row(esc(T('sParts')), R.count) + row(esc(T('sJoints')), R.joints)
+    + row(esc(T('sHours')), `${nf(R.hours, 1)} h`) + row(esc(T('sSpan')), `${nf(Math.round(R.span))} mm`) + row(esc(T('sLimit', { t: st.t })), `${nf(R.limit)} mm`)
+    + (st.s > 0 ? row(esc(T('sGap')), `${nf(Math.round(R.gap))} mm`) : '') + row(esc(T('sWeight')), `${nf(Math.round(R.weight))} kg`);
+}
+function extrasText() {
+  const x = []; if (st.back) x.push(T('optBack')); if (st.plinth) x.push(T('optPlinth')); if (st.wall) x.push(T('optWall'));
+  return x.length ? x.join(T('and')) : T('extrasNone');
+}
+function specVars() { return { w: nf(st.w), h: nf(st.h), d: nf(st.d), c: st.c, s: st.s, t: st.t, species: nm(R.sp.name), finish: nm(R.fi.name), extras: extrasText(), delivery: `${nm(R.dl.name)} (${nm(R.dl.text)})` }; }
+function renderReq() {
+  const v = specVars(); for (const k in v) v[k] = esc(v[k]);
+  $('#reqSumTitle').textContent = `${nm(R.sp.name)} · ${nf(st.w)} × ${nf(st.h)} × ${nf(st.d)} mm`;
+  $('#reqSpec').innerHTML = T('specLine', v);
+  $('#reqTotals').innerHTML = breakdownHTML(R, true) + `<li><span>${esc(T('leadLabel'))}</span><span class="lead"></span><span>${esc(T('leadWeeks', { a: R.weeks, b: R.weeks + 1 }))}</span></li>`;
+}
+function markWoodCards() {
+  $$('.wood-card').forEach(c => { const on = c.dataset.sp === st.sp; c.classList.toggle('sel', on); const b = c.querySelector('button'); b.textContent = on ? T('chosen') : T('chooseWood'); b.setAttribute('aria-pressed', on); });
+}
+
+/* ---------- static sections ---------- */
+function renderStatic() {
+  const b = C.business;
+  $$('[data-c]').forEach(el => { el.textContent = getPath(C, el.dataset.c); });
+  $('#heroBadges').innerHTML = T('badges').map(x => `<span>${esc(fill(x, { year: b.founded, n: C.species.length })).replace(/(\d+)/, '<b>$1</b>')}</span>`).join('');
+  $('#woodCards').innerHTML = C.species.map(sp => `<article class="panel wood-card" data-sp="${sp.id}">${swatch(sp.id, '', true)}<div class="body"><h3>${esc(nm(sp.name))}</h3><i>${esc(sp.latin)}</i><p>${esc(nm(sp.text))}</p><span class="price">${esc(T('perM2', { p: eur(sp.priceM2) }))}</span><button type="button" class="btn ghost" data-pick="${sp.id}"></button></div></article>`).join('');
+  $('#finishCards').innerHTML = C.finishes.map(f => `<div class="panel"><h3>${esc(nm(f.name))}</h3><p>${esc(nm(f.text))}</p><span class="num">${esc(T('finishPrice', { p: eur(f.perM2), h: nf(f.hoursPerM2, 2) }))}</span></div>`).join('');
+  $('#serviceCards').innerHTML = C.services.map(s => `<div class="panel quiet"><h3>${esc(nm(s.name))}</h3><p>${esc(nm(s.text))}</p></div>`).join('');
+  $('#addr').innerHTML = `<b>${esc(b.name)}</b><br>${esc(b.street)}<br>${esc(b.zip)} ${esc(b.city)}<br><a href="tel:${b.phoneHref}">${esc(b.phone)}</a><br><a href="mailto:${b.email}">${esc(b.email)}</a>`;
+  $('#visitWay').textContent = T('visitWayText');
+  $('#visitAbout').textContent = T('visitAboutText', { year: b.founded });
+  const bv = biz(); for (const k in bv) bv[k] = esc(bv[k]);
+  $('#impBody').innerHTML = T('imp').map(p => `<p>${fill(p, bv)}</p>`).join('');
+  $('#dsBody').innerHTML = T('ds').map(p => `<p>${fill(p, bv)}</p>`).join('');
+  $('#footLine').textContent = T('footLine', biz());
+  $('#helpBody').innerHTML = T('helpRows').map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${r[3].split(' / ').map(k => k.length <= 3 ? `<kbd>${esc(k)}</kbd>` : esc(k)).join(' ')}</td></tr>`).join('');
+  $('#wR').setAttribute('aria-label', T('width')); $('#hR').setAttribute('aria-label', T('height')); $('#dR').setAttribute('aria-label', T('depth'));
+  $$('[data-step]').forEach(btn => btn.setAttribute('aria-label', `${btn.dataset.dir < 0 ? '−' : '+'} ${T(btn.dataset.step === 'c' ? 'columns' : 'shelves')}`));
+}
+function applyStatic() {
+  document.documentElement.lang = lang;
+  $$('[data-i18n]').forEach(el => { el.textContent = T(el.dataset.i18n); });
+  $$('[data-i18n-html]').forEach(el => { el.innerHTML = T(el.dataset.i18nHtml); });
+  $$('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', T(el.dataset.i18nAria)); });
+  $$('.lang-switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+}
+
+/* ---------- opening hours ---------- */
+let lastDay = '';
+function renderStatus() {
+  const s = shopStatus(), pill = $('#statusPill'), live = $('#live');
+  let short, main, sub;
+  if (s.open) { main = `${T('stOpen')} · ${T('stClosesIn', { d: fmtDur(s.left) })}`; short = [T('stOpen'), T('stClosesIn', { d: fmtDur(s.left) })]; sub = `${fmtTime(s.info.slots[0][0])}–${fmtTime(s.until)}`; }
+  else {
+    main = T('stClosed'); const when = s.next ? T('stOpensAt', { when: whenText(s.next) }) : '';
+    short = [main, when];
+    const why = s.info.holiday ? T('stHoliday', { name: nm(s.info.holiday.name) }) : s.info.company ? T('stCompany', { name: nm(s.info.company.name) }) : '';
+    sub = [why, when].filter(Boolean).join(' · ');
+  }
+  pill.classList.toggle('open', s.open); live.classList.toggle('open', s.open);
+  $('#statusShort').innerHTML = esc(short[0]) + (short[1] ? `<span class="more"> · ${esc(short[1])}</span>` : ''); $('#liveMain').textContent = main; $('#liveSub').textContent = sub;
+}
+function renderHours() {
+  const n = berlinNow(), today = civ(n.y, n.m, n.d);
+  let rows = '';
+  for (let i = 0; i < 7; i++) {
+    const di = dayInfo(addDays(today, i));
+    const label = fmtDate(di.dt, { weekday: 'long', day: 'numeric', month: 'numeric' });
+    const hrs = di.slots.length ? di.slots.map(([a, b]) => `${fmtTime(a)}–${fmtTime(b)}`).join(', ') : T('closedDay');
+    const note = di.holiday ? nm(di.holiday.name) : di.company ? nm(di.company.name) : di.seasonalOff ? T('satSeason') : (i === 0 ? T('todayMark') : '');
+    rows += `<tr${i === 0 ? ' class="today"' : ''}><th scope="row">${esc(label)}</th><td class="r">${esc(hrs)}</td><td class="note-cell">${esc(note)}</td></tr>`;
+  }
+  $('#weekBody').innerHTML = rows;
+  // next closing days: public holidays and company holidays
+  const out = []; let inCompany = false;
+  for (let i = 0; i < 400 && out.length < 3; i++) {
+    const dt = addDays(today, i), di = dayInfo(dt);
+    if (di.company) { if (!inCompany) { let j = i; while (companyHoliday(addDays(today, j + 1))) j++; out.push({ name: nm(di.company.name), date: `${fmtDate(dt, { day: '2-digit', month: '2-digit' })}–${fmtDate(addDays(today, j), { day: '2-digit', month: '2-digit', year: 'numeric' })}` }); inCompany = true; } continue; }
+    inCompany = false;
+    if (di.holiday) out.push({ name: nm(di.holiday.name), date: fmtDate(dt, { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }) });
+  }
+  $('#holNext').innerHTML = out.map(h => `<li><span>${esc(h.name)}</span><span>${esc(h.date)}</span></li>`).join('');
+  $('#holNote').textContent = T('holNote');
+  const y = n.m === 12 && n.d > 26 ? n.y + 1 : n.y;
+  $('#holAllSum').textContent = T('holAll', { y });
+  $('#holAll').innerHTML = [...holidaysOf(y).entries()].sort().map(([k, h]) => `<li>${esc(fmtDate(new Date(k + 'T00:00:00Z'), { weekday: 'short', day: '2-digit', month: '2-digit' }))} · ${esc(nm(h.name))}</li>`).join('');
+  lastDay = ymd(today);
+  renderStatus();
+}
+
+/* ---------- JSON-LD ---------- */
+function jsonLd() {
+  const b = C.business, days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const spec = [];
+  for (let d = 1; d <= 7; d++) for (const [o, c] of C.hours[d] || []) spec.push({ '@type': 'OpeningHoursSpecification', dayOfWeek: 'https://schema.org/' + days[d - 1], opens: o, closes: c, ...(d === 6 ? { description: 'Showroom, Oct–Apr only' } : {}) });
+  const data = {
+    '@context': 'https://schema.org', '@type': 'HomeAndConstructionBusiness', name: b.name, description: T('heroLede'),
+    address: { '@type': 'PostalAddress', streetAddress: b.street, postalCode: b.zip, addressLocality: b.city, addressRegion: b.region, addressCountry: b.country },
+    geo: { '@type': 'GeoCoordinates', latitude: b.geo.lat, longitude: b.geo.lng },
+    telephone: b.phone, email: b.email, url: b.web, priceRange: b.priceRange, foundingDate: String(b.founded),
+    openingHoursSpecification: spec, areaServed: { '@type': 'City', name: b.city },
+    makesOffer: C.species.map(sp => ({ '@type': 'Offer', name: `${nm(sp.name)} – Massivholzregal`, priceSpecification: { '@type': 'UnitPriceSpecification', price: sp.priceM2, priceCurrency: 'EUR', unitText: 'm² (20 mm)', valueAddedTaxIncluded: false } })),
+  };
+  let el = $('#ld');
+  if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.id = 'ld'; document.head.appendChild(el); }
+  el.textContent = JSON.stringify(data, null, 1);
+}
+
+/* ---------- request, share, CSV, print ---------- */
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
+function shareUrl() { return location.href.split('#')[0] + encodeHash(st); }
+async function share() {
+  const url = shareUrl();
+  try { history.replaceState(null, '', encodeHash(st)); } catch (e) { /* ignore */ }
+  try { await navigator.clipboard.writeText(url); toast(T('toastLink')); } catch (e) { toast(T('toastLinkFail')); }
+}
+function csvText() {
+  const de = lang === 'de', sep = de ? ';' : ',', num = (n, d) => d ? n.toFixed(d).replace('.', de ? ',' : '.') : String(n);
+  const q = s => (s.includes(sep) || /["\n]/.test(s)) ? `"${String(s).replace(/"/g, '""')}"` : s;
+  const rows = [T('csvHead').map(q).join(sep)];
+  for (const p of R.parts) rows.push([T('parts.' + p.id), p.n, p.L, p.W, p.T, nm(R.sp.name), num(p.area, 3)].map(v => q(String(v))).join(sep));
+  rows.push('');
+  rows.push([q(T('sAreaWaste')), num(R.solidArea * C.rates.waste, 3)].join(sep));
+  rows.push([q(T('bGross')), num(R.gross, 2)].join(sep));
+  return '﻿' + rows.join('\r\n') + '\r\n';
+}
+function downloadCsv() {
+  const blob = new Blob([csvText()], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `${T('csvName')}-${st.w}x${st.h}x${st.d}-${st.sp}.csv`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast(T('toastCsv'));
+}
+function quoteNo() { const n = berlinNow(); return `FH-${n.y}${String(n.m).padStart(2, '0')}${String(n.d).padStart(2, '0')}-${(hashStr(encodeHash(st)) % 9000 + 1000)}`; }
+function buildPrint(mode) {
+  printMode = mode;
+  const b = C.business, n = berlinNow(), date = fmtDate(civ(n.y, n.m, n.d), { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const head = `<div class="head"><div><h1>${esc(b.name)}</h1><div>${esc(mode === 'quote' ? T('printQuote') : T('printPrices'))}</div></div><div class="addr">${esc(b.street)} · ${esc(b.zip)} ${esc(b.city)}<br>${esc(b.phone)} · ${esc(b.email)}<br>${esc(T('printDate'))}: ${date}${mode === 'quote' ? `<br>${esc(T('printNo'))} ${quoteNo()}` : ''}</div></div>`;
+  let h = '';
+  if (mode === 'quote') {
+    const v = specVars(); for (const k in v) v[k] = esc(v[k]);
+    h += `<section><div class="draw"><svg viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}">${$('#scene').innerHTML}</svg></div><h2>${esc(T('printConfig'))}</h2><p>${T('specLine', v)}</p><p>${esc(T('printLead'))}: <b>${esc(T('leadWeeks', { a: R.weeks, b: R.weeks + 1 }))}</b> (${esc(leadKwText(R))})</p></section>`;
+    h += `<section style="clear:both"><h2>${esc(T('printPrice'))}</h2><table><tbody>${[...new DOMParser().parseFromString(`<ul>${breakdownHTML(R)}</ul>`, 'text/html').querySelectorAll('li')].map(li => { const sp = li.querySelectorAll(':scope > span'); return `<tr${li.classList.contains('total') ? ' class="total"' : ''}><td>${sp[0].innerHTML}</td><td class="r">${sp[2].innerHTML}</td></tr>`; }).join('')}</tbody></table></section>`;
+    h += `<section><h2>${esc(T('printCut'))}</h2><table><thead><tr><th>${esc(T('colPart'))}</th><th class="r">${esc(T('colCount'))}</th><th class="r">${esc(T('colL'))}</th><th class="r">${esc(T('colW'))}</th><th class="r">${esc(T('colT'))}</th></tr></thead><tbody>${R.parts.map(p => `<tr><td>${esc(T('parts.' + p.id))}</td><td class="r">${p.n}</td><td class="r">${nf(p.L)}</td><td class="r">${nf(p.W)}</td><td class="r">${p.T}</td></tr>`).join('')}</tbody></table></section>`;
+    h += `<p class="disc">${esc(T('printDisc'))}</p>`;
+  } else {
+    h += `<section><h2>${esc(T('printSpecies'))}</h2><table><tbody>${C.species.map(sp => `<tr><td>${esc(nm(sp.name))} <i>(${esc(sp.latin)})</i></td>${C.thicknesses.map(t => `<td class="r">${eur(sp.priceM2 * t / C.rates.refThickness)}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
+    h += `<section><h2>${esc(T('printFinishes'))}</h2><table><tbody>${C.finishes.map(f => `<tr><td>${esc(nm(f.name))}</td><td>${esc(nm(f.text))}</td><td class="r">${eur(f.perM2)}/m²</td></tr>`).join('')}</tbody></table></section>`;
+    h += `<section><h2>${esc(T('printOther'))}</h2><table><tbody><tr><td>${esc(T('printHourly'))}</td><td class="r">${eur(C.rates.hourly)}</td></tr>${C.delivery.map(d => `<tr><td>${esc(nm(d.name))} – ${esc(nm(d.text))}</td><td class="r">${eur(d.price)}</td></tr>`).join('')}<tr><td>${esc(T('bHardware'))}</td><td class="r">${eur(C.rates.wallHardware)}</td></tr></tbody></table></section>`;
+    const monday = civ(2024, 1, 1);   // any Monday, used only for weekday names
+    h += `<section><h2>${esc(T('hoursTitle'))}</h2><p>${[1, 2, 3, 4, 5, 6, 7].map(d => { const sl = C.hours[d] || []; return `${esc(fmtDate(addDays(monday, d - 1), { weekday: 'long' }))}: ${sl.length ? sl.map(([a, b]) => `${fmtTime(a)}–${fmtTime(b)}`).join(', ') : esc(T('closedDay'))}${d === 6 ? ` (${esc(T('satSeason'))})` : ''}`; }).join('<br>')}<br>${esc(T('hoursLede'))}</p></section>`;
+    h += `<p class="fine">${esc(T('priceNote'))}</p>`;
+  }
+  h += `<p class="fine">${esc(b.name)} · ${esc(b.street)}, ${esc(b.zip)} ${esc(b.city)} · ${esc(T('sampleTag'))}</p>`;
+  $('#printArea').innerHTML = `<div class="pq">${head}${h}</div>`;
+}
+function doPrint(mode) { buildPrint(mode); setTimeout(() => window.print(), 30); }
+const RX = { email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, phone: /^\+?[\d\s/()-]{5,}$/, zip: /^\d{5}$/ };
+function setErr(id, msg) { const el = $('#e' + id), inp = $('#f' + id); el.textContent = msg || ''; inp.setAttribute('aria-invalid', msg ? 'true' : 'false'); if (msg) inp.setAttribute('aria-describedby', 'e' + id); else inp.removeAttribute('aria-describedby'); return !msg; }
+function validate() {
+  const v = id => $('#f' + id).value.trim();
+  const ok = [
+    setErr('Name', v('Name').length >= 2 ? '' : T('eName')),
+    setErr('Email', RX.email.test(v('Email')) ? '' : T('eEmail')),
+    setErr('Phone', !v('Phone') || RX.phone.test(v('Phone')) ? '' : T('ePhone')),
+    setErr('Zip', RX.zip.test(v('Zip')) ? '' : T('eZip')),
+  ];
+  return ok.every(Boolean);
+}
+function mailBody() {
+  const v = specVars(), plain = s => s.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '');
+  const lines = [T('mailIntro'), '', plain(T('specLine', v)), '',
+    `${T('bNet')}: ${eur(R.net)} · ${T('bVat')}: ${eur(R.vat, 2)} · ${T('bGross')}: ${eur(R.gross, 2)}`,
+    `${T('leadLabel')}: ${T('leadWeeks', { a: R.weeks, b: R.weeks + 1 })} (${leadKwText(R)})`, '',
+    T('cutTitle') + ':', ...R.parts.map(p => `${p.n} × ${T('parts.' + p.id)}: ${p.L} × ${p.W} × ${p.T} mm`), '',
+    shareUrl(), '',
+    `${T('fName')}: ${$('#fName').value.trim()}`, `${T('fEmail')}: ${$('#fEmail').value.trim()}`];
+  if ($('#fPhone').value.trim()) lines.push(`${T('fPhone')}: ${$('#fPhone').value.trim()}`);
+  lines.push(`${T('fZip')}: ${$('#fZip').value.trim()}`);
+  if ($('#fNotes').value.trim()) lines.push('', $('#fNotes').value.trim());
+  lines.push('', T('mailOutro'), $('#fName').value.trim());
+  return lines.join('\n');
+}
+function onSubmit(ev) {
+  ev.preventDefault();
+  if (!validate()) { const bad = $('#reqForm [aria-invalid="true"]'); if (bad) bad.focus(); return; }
+  const subj = T('mailSubject', { w: st.w, h: st.h, d: st.d, species: nm(R.sp.name) });
+  const href = `mailto:${C.business.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(mailBody())}`;
+  const c = $('#confirm');
+  c.innerHTML = `<div class="warn ok">${ICON_OK}<div>${esc(T('confirmText', { email: C.business.email }))}</div></div>`;
+  c.classList.add('show');
+  window.location.href = href;
+}
+
+/* ---------- help dialog ---------- */
+let helpOpener = null;
+function toggleHelp(force) {
+  const d = $('#help'), open = force != null ? force : !d.open;
+  if (open && !d.open) { helpOpener = document.activeElement && document.activeElement !== document.body ? document.activeElement : $('.shell-help'); d.showModal(); $('#helpClose').focus(); }
+  else if (!open && d.open) d.close();
+}
+
+/* ---------- language ---------- */
+function setLang(l) {
+  if (!C.i18n[l]) return;
+  lang = l;
+  applyStatic(); buildGroups(); renderStatic(); update(false); renderHours(); jsonLd();
+}
+
+/* ---------- events ---------- */
+function bindEvents() {
+  const cfg = $('#cfg');
+  cfg.addEventListener('submit', e => e.preventDefault());
+  cfg.addEventListener('input', e => {
+    const el = e.target, k = el.dataset.k;
+    if (!k || el.type === 'checkbox') return;
+    const lim = C.limits[k], v = Number(el.value);
+    if (el.type === 'range') { st[k] = v; update(false); }
+    else if (v >= lim.min && v <= lim.max) { st[k] = snap(v, lim); update(false); }
+  });
+  cfg.addEventListener('change', e => {
+    const el = e.target;
+    if (el.type === 'number') { const k = el.dataset.k, v = snap(el.value, C.limits[k]); el.value = v != null ? v : st[k]; if (v != null && v !== st[k]) { st[k] = v; update(false); } return; }
+    if (el.type === 'checkbox') { st[el.dataset.k] = el.checked; update(el.dataset.k !== 'books'); return; }
+    if (el.type === 'radio') { st[el.name] = el.name === 't' ? +el.value : el.value; update(false); }
+  });
+  $$('[data-step]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.step; st[k] += +b.dataset.dir; update(true); }));
+  $('#warnings').addEventListener('click', e => {
+    const b = e.target.closest('[data-fix]'); if (!b) return;
+    const f = b.dataset.fix;
+    if (f === 'divider') st.c = Math.min(C.limits.c.max, st.c + 1);
+    if (f === 'thick') st.t = +b.dataset.t;
+    if (f === 'wall') st.wall = true;
+    if (f === 'shelf') st.s = Math.max(0, st.s - 1);
+    update(true);
+    const first = $('#warnings .btn') || $('#priceBig'); if (first && first.focus) first.focus({ preventScroll: true });
+  });
+  $('#woodCards').addEventListener('click', e => {
+    const b = e.target.closest('[data-pick]'); if (!b) return;
+    st.sp = b.dataset.pick; update(false);
+    $('#regal').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+  $('#btnShare').addEventListener('click', share);
+  $('#btnCsv').addEventListener('click', downloadCsv);
+  $('#btnCsv2').addEventListener('click', downloadCsv);
+  $('#btnPrint').addEventListener('click', () => doPrint('quote'));
+  $('#btnPrint2').addEventListener('click', () => doPrint('quote'));
+  $('#btnPriceList').addEventListener('click', () => doPrint('prices'));
+  $('#btnReset').addEventListener('click', reset);
+  $('#reqForm').addEventListener('submit', onSubmit);
+  for (const id of ['Name', 'Email', 'Phone', 'Zip']) $('#f' + id).addEventListener('blur', () => { if ($('#f' + id).getAttribute('aria-invalid') === 'true') validate(); });
+  $$('.lang-switch button').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); }));
+  $$('.shell-help').forEach(b => b.addEventListener('click', () => { toggleHelp(true); helpOpener = b; }));
+  $('#helpClose').addEventListener('click', () => toggleHelp(false));
+  $('#help').addEventListener('close', () => { const o = helpOpener && document.contains(helpOpener) && helpOpener.offsetParent ? helpOpener : $$('.shell-help').find(x => x.offsetParent); if (o) o.focus(); });
+  $('#help').addEventListener('click', e => { if (e.target === $('#help')) toggleHelp(false); });
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target.tagName || '').toLowerCase(), typing = tag === 'textarea' || tag === 'select' || (tag === 'input' && !['checkbox', 'radio', 'range', 'button'].includes(e.target.type)) || e.target.isContentEditable;
+    if (e.key === 'Escape' && $('#help').open) { e.preventDefault(); toggleHelp(false); return; }
+    if (typing) return;
+    if (e.key === '?') { e.preventDefault(); toggleHelp(); return; }
+    if ($('#help').open) return;
+    const k = e.key.toLowerCase();
+    if (k === 'l') setLang(lang === 'de' ? 'en' : 'de');
+    else if (k === 's') share();
+    else if (k === 'c') downloadCsv();
+    else if (k === 'p') { e.preventDefault(); doPrint('quote'); }
+    else if (k === 'r') reset();
+  });
+  window.addEventListener('beforeprint', () => { if (!printMode) buildPrint('quote'); });
+  window.addEventListener('afterprint', () => { printMode = null; });
+  window.addEventListener('hashchange', () => { const h = parseHash(); if (h && encodeHash(h) !== encodeHash(st)) { st = h; update(true); } });
+  let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => renderScene(R, false), 150); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+}
+function reset() { st = { ...C.defaults }; update(true); toast(T('toastReset')); }
+function tick() {
+  if (document.hidden) return;
+  const n = berlinNow(), key = ymd(civ(n.y, n.m, n.d));
+  if (key !== lastDay) { renderHours(); update(false); } else renderStatus();
+}
+
+/* ---------- start ---------- */
+(function init() {
+  const saved = store.get();
+  if (saved && C.i18n[saved.lang]) lang = saved.lang;
+  st = parseHash() || sanitize(saved && saved.cfg);
+  if (!C.shell) document.body.classList.add('no-shell');
+  for (const k of ['w', 'h', 'd']) { const lim = C.limits[k]; for (const el of [$('#' + k + 'R'), $('#' + k + 'N')]) { el.min = lim.min; el.max = lim.max; el.step = lim.step; } }
+  $('#drawing').setAttribute('viewBox', `${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
+  buildDefs();
+  bindEvents();
+  setLang(lang);
+  setInterval(tick, 20000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coupling · Opus 5.5 · Ten Worlds</title>
+<meta name="description" content="Coupling: a GIS-style map of European day-ahead bidding zones. Scrub through 96 quarter-hours of simulated prices, cross-border flows and coupled regions.">
+<meta name="theme-color" content="#081c22">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23081c22'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2346d6c8' stroke-width='2'/%3E%3Cpath d='M16 3v8M16 21v8M3 16h8M21 16h8' stroke='%2346d6c8' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23ffb347'/%3E%3C/svg%3E">
+<style>
+:root{
+  --abyss:#081c22; --shelf:#0d2a32; --shelf-a:rgba(13,42,50,.88); --contour:#1f4a55; --contour-hi:#2d6572;
+  --chart:#e2f1ef; --sounding:#93b8ba; --sonar:#46d6c8; --flare:#ffb347; --coldsnap:#5fb2f0; --ember:#e8613a;
+  --export:#3ddc97; --import:#b48cff;
+  --display:Verdana, Tahoma, "DejaVu Sans", sans-serif;
+  --mono:ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --r:4px; --u:8px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{
+  height:100dvh; display:grid; grid-template-rows:auto 1fr auto; overflow:hidden;
+  background:var(--abyss); color:var(--chart); font:13px/1.45 var(--display);
+  -webkit-font-smoothing:antialiased;
+}
+body.no-shell{grid-template-rows:0 1fr 0}
+body.no-shell .shell-header, body.no-shell .shell-footer{display:none}
+a{color:var(--sonar)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--flare);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono)}
+.skip{position:absolute;left:8px;top:-60px;z-index:100;background:var(--sonar);color:var(--abyss);padding:8px 12px;border-radius:var(--r);font-weight:700;text-decoration:none}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Shell ---------- */
+.shell-header{
+  height:40px; display:flex; align-items:center; gap:14px; padding:0 14px;
+  background:#06161b; border-bottom:1px solid var(--contour); font-size:12px; letter-spacing:.04em; z-index:5;
+}
+.shell-home{display:flex;align-items:center;gap:7px;color:var(--chart);text-decoration:none;white-space:nowrap}
+.shell-home svg{width:18px;height:18px;flex:none}
+.shell-collection{color:var(--sounding);text-decoration:none;white-space:nowrap}
+.shell-collection:hover,.shell-home:hover{color:var(--sonar)}
+.shell-index{font-family:var(--mono);color:var(--abyss);background:var(--sonar);padding:1px 6px;border-radius:2px;white-space:nowrap}
+.shell-spacer{flex:1}
+.shell-title{text-transform:uppercase;letter-spacing:.24em;font-weight:700;white-space:nowrap}
+.shell-help{width:30px;height:30px;border-radius:50%;border:1px solid var(--contour-hi);background:var(--shelf);cursor:pointer;font-weight:700;padding:0}
+.shell-help:hover{border-color:var(--sonar);color:var(--sonar)}
+.shell-footer{
+  min-height:36px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:2px 8px; padding:6px 14px;
+  background:#06161b; border-top:1px solid var(--contour); font-size:11px; color:var(--sounding); z-index:5;
+}
+.shell-footer .sep{color:var(--contour-hi)}
+.shell-footer a{color:var(--chart)}
+
+/* ---------- App frame ---------- */
+main#app{position:relative;min-height:0;overflow:hidden}
+.stage{position:absolute;inset:0;touch-action:none;cursor:crosshair;background:
+  radial-gradient(ellipse at 55% 40%, #0b2830 0%, #081c22 60%, #061519 100%)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage.grab{cursor:grabbing}
+.card{
+  position:absolute; background:var(--shelf-a); border:1px solid var(--contour); border-radius:var(--r);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); box-shadow:0 8px 28px rgba(0,0,0,.35);
+}
+.card::before,.card::after{content:"";position:absolute;width:9px;height:9px;border:1px solid var(--sonar);pointer-events:none;opacity:.8}
+.card::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-top-left-radius:var(--r)}
+.card::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-bottom-right-radius:var(--r)}
+.card h2,.card h3{margin:0;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sounding)}
+.card-in{padding:12px 14px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:5px 10px;
+  border:1px solid var(--contour-hi);border-radius:var(--r);background:#0a2229;cursor:pointer;font-size:12px;color:var(--chart);
+  text-decoration:none;white-space:nowrap
+}
+.btn:hover{border-color:var(--sonar)}
+.btn[aria-pressed="true"],.btn.on{background:rgba(70,214,200,.16);border-color:var(--sonar);color:#fff}
+.btn svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.btn.icon{width:34px;padding:0}
+kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--contour-hi);border-bottom-width:2px;border-radius:3px;padding:0 4px;color:var(--chart);background:#0a2229}
+.hint{color:var(--sounding);font-size:11px}
+
+/* Scenario card */
+#scenario{left:12px;top:12px;width:268px}
+.presets{display:grid;gap:6px;margin-top:8px}
+.preset{justify-content:flex-start;text-align:left;width:100%;min-height:38px;white-space:normal;line-height:1.25}
+.preset .k{font-family:var(--mono);color:var(--sounding);font-size:11px;margin-left:auto}
+.scen-meta{margin:10px 0 0;font-size:11.5px;color:var(--sounding)}
+.scen-meta b{color:var(--chart);font-weight:400}
+.scen-desc{margin:6px 0 0;font-size:12px}
+.edu{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--contour);font-size:11px;color:var(--sounding)}
+.chip{display:inline-block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--contour-hi);border-radius:2px;padding:1px 5px;color:var(--sounding);white-space:nowrap}
+.chip.sim{border-color:var(--flare);color:var(--flare)}
+.chip.ok{border-color:var(--sonar);color:var(--sonar)}
+.chip.bad{border-color:var(--ember);color:#ff9a7c}
+
+/* Layers card */
+#layers{left:12px;width:268px;top:0}
+.lay-group{margin-top:8px;display:grid;gap:2px}
+.lay{display:flex;align-items:center;gap:9px;min-height:28px;cursor:pointer;font-size:12.5px;border-radius:3px;padding:0 4px}
+.lay:hover{background:rgba(70,214,200,.07)}
+.lay input{accent-color:var(--sonar);width:15px;height:15px;margin:0}
+.lay .sw{width:18px;height:10px;border-radius:2px;flex:none}
+.lay .key{margin-left:auto}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
+.seg .btn{min-height:30px;font-size:11.5px;padding:4px 6px}
+.legend{margin-top:10px}
+.legend .bar{height:10px;border-radius:2px;border:1px solid var(--contour)}
+.legend .ticks{position:relative;height:16px;font-size:10px;color:var(--sounding);font-variant-numeric:tabular-nums}
+.legend .ticks span{position:absolute;top:2px;transform:translateX(-50%);white-space:nowrap}
+.legend .ticks span:first-child{transform:none}
+.legend .ticks span:last-child{transform:translateX(-100%)}
+.legend .cap{font-size:10.5px;color:var(--sounding);margin-top:2px}
+
+/* KPI strip */
+#kpis{left:292px;right:364px;top:12px;display:flex;flex-wrap:wrap;gap:0;padding:0}
+.kpi{flex:1 1 0;min-width:108px;padding:8px 12px;border-right:1px solid var(--contour)}
+.kpi:last-child{border-right:0}
+.kpi .l{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--sounding);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:1px}
+.kpi .v small{font-size:11px;color:var(--sounding)}
+
+/* Zone panel */
+#zone{right:12px;top:12px;bottom:12px;width:340px;display:flex;flex-direction:column}
+#zone .card-in{overflow:auto;flex:1;min-height:0}
+.z-head{display:flex;align-items:flex-start;gap:10px}
+.z-code{font-size:22px;font-weight:700;letter-spacing:.04em;line-height:1.1}
+.z-name{color:var(--sounding);font-size:12px}
+.z-badge{margin-left:auto}
+.z-price{display:flex;align-items:baseline;gap:10px;margin-top:10px}
+.z-price .big{font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1}
+.z-price .u{color:var(--sounding);font-size:12px}
+.z-swatch{width:12px;height:30px;border-radius:2px;align-self:stretch;flex:none}
+.z-when{color:var(--sounding);font-size:11.5px;margin-top:3px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:10px;background:var(--contour);border:1px solid var(--contour);border-radius:3px;overflow:hidden}
+.stat{background:#0b252c;padding:6px 9px}
+.stat .l{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--sounding)}
+.stat .v{font-variant-numeric:tabular-nums;font-size:14px}
+.z-note{margin:10px 0 0;font-size:11.5px;color:var(--chart);border-left:2px solid var(--flare);padding:2px 0 2px 8px}
+.z-sec{margin-top:12px}
+.z-sec h3{display:flex;justify-content:space-between;align-items:baseline}
+.z-sec h3 span{letter-spacing:0;text-transform:none;font-weight:400;font-size:10.5px}
+canvas.chart{width:100%;display:block;margin-top:6px;border:1px solid var(--contour);border-radius:3px;background:#081f25;cursor:pointer}
+#cPrice{height:132px}
+#cNp{height:58px}
+.mix{display:flex;height:14px;border-radius:2px;overflow:hidden;margin-top:6px;border:1px solid var(--contour)}
+.mix i{display:block;height:100%}
+.mix-legend{display:grid;grid-template-columns:1fr 1fr;gap:1px 12px;margin-top:6px;font-size:11px}
+.mix-legend div{display:flex;align-items:center;gap:6px}
+.mix-legend .sw{width:9px;height:9px;border-radius:2px;flex:none}
+.mix-legend .v{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--sounding)}
+.region-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.region-chips button{font-size:10.5px;padding:2px 6px;border-radius:2px;border:1px solid var(--contour-hi);background:#0a2229;cursor:pointer;min-height:24px}
+.region-chips button:hover{border-color:var(--sonar)}
+.flows{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px}
+.flows li{display:grid;grid-template-columns:64px 1fr 92px;align-items:center;gap:8px;font-size:11.5px}
+.flows .dir{font-family:var(--mono);font-size:11px}
+.flows .meter{height:6px;background:#0a2229;border:1px solid var(--contour);border-radius:2px;overflow:hidden}
+.flows .meter i{display:block;height:100%;background:var(--sonar)}
+.flows .meter i.cong{background:var(--flare)}
+.flows .mw{text-align:right;font-variant-numeric:tabular-nums}
+.z-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+
+/* Dock (scrubber) */
+#dock{left:292px;right:364px;bottom:12px;padding:10px 14px 8px}
+.dock-row{display:flex;align-items:center;gap:10px}
+.dock-time{min-width:0;flex:1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dock-time .t{font-size:18px;font-variant-numeric:tabular-nums}
+.dock-time .m{color:var(--sounding);font-size:11.5px;font-variant-numeric:tabular-nums}
+.scrub{position:relative;margin-top:8px}
+.scrub canvas{width:100%;height:14px;display:block;border-radius:2px;border:1px solid var(--contour)}
+.scrub input[type=range]{width:100%;margin:6px 0 0;accent-color:var(--sonar);height:24px;cursor:pointer}
+.hours{display:flex;justify-content:space-between;font-size:10px;color:var(--sounding);font-family:var(--mono);margin-top:-2px}
+
+/* Map controls and HUD */
+.mapctl{position:absolute;right:364px;bottom:128px;display:grid;gap:4px}
+.mapctl .btn{width:34px;height:34px;padding:0;background:var(--shelf-a)}
+.hud{position:absolute;left:292px;bottom:128px;font-family:var(--mono);font-size:11px;color:var(--sounding);
+  background:rgba(8,28,34,.75);border:1px solid var(--contour);border-radius:3px;padding:5px 8px;display:flex;gap:12px;align-items:center;pointer-events:none}
+.hud .sb{display:flex;align-items:center;gap:6px}
+.hud .sb i{display:block;height:6px;border:1px solid var(--chart);border-top:0}
+.glnote{position:absolute;left:50%;transform:translateX(-50%);top:76px;pointer-events:none}
+.tip{position:absolute;pointer-events:none;background:rgba(6,21,25,.94);border:1px solid var(--contour-hi);border-radius:3px;padding:6px 9px;font-size:11.5px;z-index:4;white-space:nowrap;display:none}
+.tip b{font-size:12.5px}
+.tip .p{font-variant-numeric:tabular-nums}
+.tabs{display:none}
+
+/* Glossary drawer */
+.scrim{position:absolute;inset:0;background:rgba(3,10,12,.5);z-index:20}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(420px,100%);z-index:21;background:#0a2128;border-left:1px solid var(--contour-hi);
+  display:flex;flex-direction:column;box-shadow:-20px 0 40px rgba(0,0,0,.4)}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--contour)}
+.drawer h2{margin:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.drawer .body{overflow:auto;padding:6px 14px 18px}
+.drawer dl{margin:0}
+.drawer dt{margin-top:14px;font-weight:700;color:var(--sonar);font-size:12.5px}
+.drawer dt small{color:var(--sounding);font-weight:400;margin-left:6px}
+.drawer dd{margin:3px 0 0;font-size:12.5px}
+.drawer .facts{margin-top:16px;padding:10px;border:1px solid var(--contour);border-radius:3px;font-size:11.5px;color:var(--sounding)}
+
+/* Help */
+dialog#help{border:1px solid var(--contour-hi);border-radius:6px;background:#0a2128;color:var(--chart);padding:0;width:min(660px,calc(100vw - 24px));max-height:calc(100dvh - 40px)}
+dialog#help::backdrop{background:rgba(3,10,12,.6)}
+.help-in{padding:18px 20px 20px;overflow:auto;max-height:calc(100dvh - 42px)}
+.help-in h2{margin:0 0 8px;font-size:15px;letter-spacing:.14em;text-transform:uppercase}
+.help-in p{margin:0 0 10px}
+.help-in table{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0 12px}
+.help-in th,.help-in td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--contour);vertical-align:top}
+.help-in th{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--sounding);font-weight:400}
+.toast{position:absolute;left:50%;bottom:150px;transform:translate(-50%,20px);opacity:0;transition:.25s;background:var(--sonar);color:var(--abyss);padding:7px 14px;border-radius:3px;font-weight:700;pointer-events:none;z-index:30}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+#printSheet{display:none}
+
+/* ---------- Tablet ---------- */
+@media (max-width:1180px) and (min-width:761px){
+  #zone{width:300px}
+  #kpis,#dock{right:324px}
+  .mapctl{right:324px}
+  .kpi{min-width:96px}
+  .kpi:nth-child(5){display:none}
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width:760px){
+  .shell-header{gap:8px;padding:0 10px}
+  .shell-collection{display:none}
+  .shell-title{letter-spacing:.14em;font-size:11px}
+  .shell-home .txt{font-size:11px}
+  .shell-footer{font-size:10px;padding:4px 8px;gap:0 5px}
+  main#app{overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column}
+  .card{position:relative;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:auto!important;margin:0 8px 8px;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--shelf)}
+  #kpis{order:1;margin-top:8px;display:grid;grid-template-columns:repeat(4,1fr)}
+  .kpi{min-width:0;padding:6px 8px}
+  .kpi:nth-child(5){display:none}
+  .kpi .v{font-size:14px}
+  .kpi .l{font-size:8.5px;letter-spacing:.08em}
+  .stage{order:2;position:relative;inset:auto;height:48vh;min-height:300px;flex:none;margin:0 8px 8px;border:1px solid var(--contour);border-radius:var(--r);overflow:hidden}
+  #dock{order:3}
+  .tabs{order:4;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 8px 8px}
+  .tabs .btn{min-height:40px}
+  #zone,#layers,#scenario{order:5;display:none}
+  #zone.show,#layers.show,#scenario.show{display:flex;flex-direction:column}
+  #zone .card-in{overflow:visible}
+  .mapctl{right:16px;bottom:auto;top:calc(48px + 48vh - 130px);position:absolute;display:none}
+  .hud{left:16px;bottom:auto;display:none}
+  .stage .m-ctl{display:grid}
+  .glnote{top:8px}
+  .presets .btn{min-height:42px}
+  .lay{min-height:40px}
+  .btn{min-height:40px}
+  .btn.icon{width:40px}
+  .region-chips button{min-height:32px}
+  .toast{bottom:auto;top:60px}
+}
+.m-ctl{display:none;position:absolute;right:8px;top:8px;gap:4px}
+.m-ctl .btn{width:40px;height:40px;padding:0;background:var(--shelf-a)}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+
+/* ---------- Print ---------- */
+@media print{
+  @page{size:A4;margin:14mm}
+  body{display:block;height:auto;overflow:visible;background:#fff;color:#000;font:10pt/1.35 var(--display)}
+  .shell-header,.shell-footer,main#app,.skip,dialog{display:none!important}
+  #printSheet{display:block}
+  #printSheet h1{font-size:16pt;margin:0 0 2mm}
+  #printSheet p{margin:0 0 3mm}
+  #printSheet .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm}
+  #printSheet table{border-collapse:collapse;width:100%;font-size:8.5pt;font-variant-numeric:tabular-nums}
+  #printSheet th,#printSheet td{border-bottom:.3mm solid #bbb;padding:.6mm 1mm;text-align:right}
+  #printSheet th:first-child,#printSheet td:first-child{text-align:left}
+  #printSheet .foot{margin-top:4mm;font-size:8pt;color:#333}
+}
+</style>
+</head>
+<body data-project="09" data-slug="coupling" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="app">
+<a class="skip" href="#app">Skip to content</a>
+<header class="shell-header">
+  <a class="shell-home" href="https://mehditalebi.dev"><span aria-hidden="true">←</span><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="#46d6c8" stroke-width="2"/><path d="M16 3v8M16 21v8M3 16h8M21 16h8" stroke="#46d6c8" stroke-width="2"/><circle cx="16" cy="16" r="2.5" fill="#ffb347"/></svg><span class="txt">mehditalebi.dev</span></a>
+  <a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>
+  <span class="shell-index">09 / 10</span>
+  <span class="shell-spacer"></span>
+  <span class="shell-title">Coupling</span>
+  <button class="shell-help" aria-label="Help" type="button">?</button>
+</header>
+
+<main id="app" tabindex="-1">
+  <div class="stage" id="stage" aria-label="Map of European bidding zones" role="img">
+    <canvas id="gl"></canvas>
+    <canvas id="ov" aria-hidden="true"></canvas>
+    <div class="tip" id="tip"></div>
+    <div class="glnote" id="glnote" hidden><span class="chip bad" id="glnoteText"></span></div>
+    <div class="m-ctl" id="mctl"></div>
+  </div>
+
+  <section class="card" id="kpis" aria-label="Key figures" aria-live="polite"></section>
+
+  <section class="card" id="scenario" aria-labelledby="scenTitle"><div class="card-in" id="scenarioIn"></div></section>
+
+  <section class="card" id="layers" aria-labelledby="layTitle"><div class="card-in" id="layersIn"></div></section>
+
+  <section class="card" id="zone" aria-labelledby="zoneTitle"><div class="card-in" id="zoneIn" aria-live="polite"></div></section>
+
+  <section class="card" id="dock" aria-label="Time scrubber"></section>
+
+  <div class="mapctl" id="mapctl"></div>
+  <div class="hud" id="hud" aria-hidden="true"></div>
+
+  <nav class="tabs" id="tabs" aria-label="Panels"></nav>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="glossary" role="dialog" aria-modal="false" aria-labelledby="glossTitle" hidden></aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<footer class="shell-footer">
+  <span>Nº 09 · Coupling</span><span class="sep">·</span>
+  <span>Built by Claude Opus 5.5 from one prompt</span><span class="sep">·</span>
+  <span>Style: Satellite / GIS ops</span><span class="sep">·</span>
+  <span>Ohne Gewähr · Simulated data</span><span class="sep">·</span>
+  <a href="09-coupling.txt">Prompt</a><span class="sep">·</span>
+  <a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a><span class="sep">·</span>
+  <span>© 2026 Mehdi Talebi</span>
+</footer>
+
+<dialog id="help" aria-labelledby="helpTitle"></dialog>
+<div id="printSheet"></div>
+
+<script>
+/* =====================================================================
+   Edit this block to adapt the page.
+   All zone shapes are simplified, hand-made polygons (lon, lat in degrees).
+   All capacities, ATCs, costs and profiles are ILLUSTRATIVE. Simulated data.
+   ===================================================================== */
+const CONFIG = {
+  shell: true,
+  locale: 'de-DE',
+  timeZone: 'Europe/Berlin',
+  storageKey: 'coupling.v1',
+  meta: {
+    title: 'Coupling',
+    tagline: 'Scrub through a day of European prices and cross-border flows.',
+    dataLabel: 'Simulated data',
+    illustrative: 'Illustrative numbers',
+    edu: 'Education only · no investment advice.'
+  },
+  facts: [
+    'Day-ahead gate closure: 12:00 CET on the day before delivery (D-1).',
+    'SDAC has used 15-minute products (96 MTUs per day) since October 2025.',
+    'Germany and Luxembourg form one bidding zone, DE-LU.',
+    'Germany has four TSOs: 50Hertz, Amprion, TenneT, TransnetBW.',
+    'Switzerland is not part of SDAC. Its borders use explicit capacity allocation.',
+    'Italy, Norway, Sweden and Denmark have several bidding zones each.'
+  ],
+  // Harmonised clearing price limits used by the model (check the current values).
+  limits: { min: -500, max: 4000 },
+  projection: { lon0: 10, lat0: 52, name: 'Lambert azimuthal equal-area, centre 10° E 52° N' },
+  model: {
+    iterations: 400,           // Gauss-Seidel sweeps per MTU (exact line search on each border)
+    congestedTol: 0.004,      // a line within 0.4 % of its ATC counts as congested
+    negSlope: 330,            // €/MWh per 100 % oversupply (as share of demand), first part
+    negKnee: 0.32,            // oversupply share where RES curtailment flattens the curve
+    negTail: 60,              // €/MWh per 100 % oversupply after the knee
+    negDefault: 0.35,         // depth factor of negative prices (1 = strongly subsidised RES that bid below zero)
+    nucMinShare: 0.62,        // share of nuclear that runs as must-run
+    scarcitySlope: 2600,      // €/MWh per 100 % shortfall (as share of demand)
+    chExplicitShare: 0.7,     // CH borders: share of ATC used by explicit schedules
+    chExplicitScale: 35       // €/MWh price gap that gives the full explicit schedule
+  },
+  // Zone parameters (GW, €/MWh) are illustrative.
+  // D demand avg, wind / solar installed, nuc nuclear, hyd flexible hydro, must must-run,
+  // therm thermal, water water value, tLo / tHi thermal cost range, wb wind bonus.
+  zones: [
+    { id:'PT', label:'PT', name:'Portugal', region:'iberia', hub:[-8.0,39.6],
+      p:{D:5.5, wind:6, solar:6, nuc:0, hyd:4.5, must:0.6, therm:4, water:52, tLo:75, tHi:170, neg:0.05},
+      rings:[[-8.9,41.9,-8.2,42.1,-6.2,41.6,-6.9,40.0,-7.0,38.9,-7.4,37.2,-8.9,37.0,-8.8,38.7,-9.5,39.4,-8.7,40.6]] },
+    { id:'ES', label:'ES', name:'Spain', region:'iberia', hub:[-3.7,40.2],
+      p:{D:28, wind:31, solar:45, nuc:7, hyd:8, must:2, therm:26, water:55, tLo:72, tHi:170, neg:0.05},
+      rings:[[-8.9,41.9,-9.3,43.0,-8.0,43.7,-4.0,43.5,-1.8,43.4,0.7,42.8,3.2,42.4,3.2,41.9,0.9,41.0,0.0,39.9,-0.3,39.5,0.2,38.7,-0.7,37.6,-2.1,36.7,-4.4,36.7,-5.6,36.0,-6.4,36.8,-7.4,37.2,-7.0,38.9,-6.9,40.0,-6.2,41.6,-8.2,42.1]] },
+    { id:'FR', label:'FR', name:'France', region:'cwe', hub:[2.4,46.8],
+      p:{D:52, wind:24, solar:22, nuc:50, hyd:15, must:3, therm:15, water:62, tLo:78, tHi:190, neg:0.3},
+      rings:[[-1.8,43.4,-1.2,44.6,-1.2,46.2,-2.2,47.1,-4.7,47.9,-4.6,48.6,-1.6,48.7,-1.3,49.7,0.2,49.7,1.6,50.9,2.5,51.1,4.2,49.9,5.8,49.5,6.4,49.2,8.2,48.9,7.6,47.6,6.9,47.4,6.0,46.4,7.0,45.9,6.6,45.1,7.0,44.2,7.5,43.8,6.2,43.1,4.0,43.5,3.2,42.4,0.7,42.8],
+             [8.6,41.4,9.3,41.4,9.5,42.9,8.6,42.2]] },
+    { id:'BE', label:'BE', name:'Belgium', region:'cwe', hub:[4.6,50.6],
+      p:{D:9.5, wind:5.5, solar:9, nuc:3.9, hyd:1.2, must:1, therm:8, water:70, tLo:76, tHi:185, wb:1.1, neg:0.9},
+      rings:[[2.5,51.1,3.4,51.4,4.3,51.4,5.8,51.2,6.1,50.7,6.4,50.3,6.1,50.1,5.8,49.5,4.2,49.9]] },
+    { id:'NL', label:'NL', name:'Netherlands', region:'cwe', hub:[5.6,52.3],
+      p:{D:13, wind:12, solar:25, nuc:0.5, hyd:0, must:2, therm:16, water:70, tLo:76, tHi:185, wb:1.15, neg:1.05},
+      rings:[[3.4,51.4,4.0,52.0,4.7,52.9,5.0,53.3,6.9,53.4,7.2,52.9,6.7,52.3,6.0,51.8,6.2,51.2,6.1,50.7,5.8,51.2,4.3,51.4]] },
+    { id:'DE', label:'DE-LU', name:'Germany–Luxembourg', region:'cwe', hub:[10.2,51.0],
+      p:{D:58, wind:72, solar:100, nuc:0, hyd:3, must:9, therm:75, water:72, tLo:70, tHi:190, neg:1.0},
+      note:'One bidding zone with Luxembourg. Four TSOs: 50Hertz, Amprion, TenneT and TransnetBW.',
+      rings:[[6.1,50.7,6.2,51.2,6.0,51.8,6.7,52.3,7.2,52.9,6.9,53.4,8.0,53.7,8.9,54.0,8.6,54.9,9.6,54.8,10.0,54.4,11.0,54.0,12.3,54.4,13.8,54.2,14.2,53.9,14.4,53.3,14.1,52.8,14.7,52.1,15.0,51.1,14.3,50.9,12.5,50.4,12.1,50.3,12.5,49.7,13.0,49.3,13.8,48.8,13.0,48.3,12.9,47.7,12.2,47.6,10.5,47.5,9.6,47.5,8.6,47.6,7.6,47.6,8.2,48.9,6.4,49.2,5.8,49.5,6.1,50.1,6.4,50.3]] },
+    { id:'CH', label:'CH', name:'Switzerland', region:'alps', hub:[8.2,46.8], sdac:false,
+      p:{D:7, wind:0.1, solar:6, nuc:3, hyd:12, must:2, therm:0.3, water:82, tLo:90, tHi:200},
+      note:'Not part of SDAC. Switzerland has no electricity agreement with the EU, so its borders use explicit capacity allocation and its price is formed separately.',
+      rings:[[7.6,47.6,8.6,47.6,9.6,47.5,9.5,47.0,10.5,46.9,10.1,46.2,9.0,45.8,8.4,46.4,7.0,45.9,6.0,46.4,6.9,47.4]] },
+    { id:'AT', label:'AT', name:'Austria', region:'alps', hub:[14.3,47.6],
+      p:{D:7.5, wind:4, solar:7, nuc:0, hyd:9, must:2, therm:4.5, water:76, tLo:80, tHi:195, neg:0.5},
+      rings:[[9.6,47.5,10.5,47.5,12.2,47.6,12.9,47.7,13.0,48.3,13.8,48.8,15.0,49.0,16.9,48.6,17.1,48.0,16.5,47.5,16.1,46.9,15.0,46.6,13.7,46.5,12.4,46.7,10.5,46.9,9.5,47.0]] },
+    { id:'ITN', label:'IT-N', name:'Italy North', region:'south', hub:[10.2,45.2],
+      p:{D:18, wind:0.3, solar:12, nuc:0, hyd:8, must:2, therm:30, water:96, tLo:96, tHi:210, neg:0.15},
+      note:'Italy has several bidding zones. IT-North is NORD.',
+      rings:[[7.5,43.8,7.0,44.2,6.6,45.1,7.0,45.9,8.4,46.4,9.0,45.8,10.1,46.2,10.5,46.9,12.4,46.7,13.7,46.5,13.6,45.8,13.1,45.6,12.3,45.3,12.4,44.2,10.1,44.0,8.8,44.4,8.0,43.9]] },
+    { id:'ITS', label:'IT-S', name:'Italy Centre–South (grouped)', region:'south', hub:[14.9,41.4],
+      p:{D:14, wind:12, solar:17, nuc:0, hyd:3, must:1.5, therm:25, water:96, tLo:98, tHi:215, neg:0.15},
+      note:'Grouped here for clarity: CNOR, CSUD, SUD, CALA, SICI and SARD are separate bidding zones in reality.',
+      rings:[[10.1,44.0,12.4,44.2,13.6,43.5,14.4,42.4,16.1,41.9,15.9,41.5,18.5,40.1,17.0,40.4,16.5,39.7,17.1,39.0,15.6,38.0,16.0,38.9,15.6,40.0,14.8,40.6,13.8,41.2,12.2,41.8,11.1,42.4,10.5,42.9,10.5,43.6],
+             [12.4,37.8,13.3,38.2,15.6,38.3,15.1,37.0,14.3,37.0,12.6,37.6],
+             [8.4,39.0,8.2,40.6,9.2,41.3,9.8,40.6,9.6,39.1,9.0,39.0]] },
+    { id:'SI', label:'SI', name:'Slovenia', region:'alps', hub:[14.8,46.1],
+      p:{D:1.6, wind:0, solar:1.2, nuc:0.7, hyd:1.1, must:0.2, therm:0.8, water:80, tLo:85, tHi:200},
+      rings:[[13.7,46.5,15.0,46.6,16.1,46.9,16.4,46.5,15.6,46.1,15.3,45.5,14.5,45.6,13.6,45.5,13.6,45.8]] },
+    { id:'HR', label:'HR', name:'Croatia', region:'cee', hub:[16.2,45.6],
+      p:{D:2, wind:1.2, solar:0.8, nuc:0, hyd:2, must:0.2, therm:1.2, water:82, tLo:90, tHi:210},
+      rings:[[16.4,46.5,17.3,45.9,18.9,45.9,19.4,45.2,19.0,44.9,17.0,45.1,15.8,45.2,15.9,44.7,17.0,43.9,17.6,43.1,18.5,42.5,17.0,43.4,16.0,43.5,15.2,44.2,14.5,45.2,13.6,45.1,13.6,45.5,14.5,45.6,15.3,45.5,15.6,46.1]] },
+    { id:'HU', label:'HU', name:'Hungary', region:'cee', hub:[19.4,47.1],
+      p:{D:5, wind:0.3, solar:7, nuc:2, hyd:0, must:0.4, therm:4, water:90, tLo:92, tHi:220},
+      rings:[[17.1,48.0,18.8,47.8,20.5,48.5,22.2,48.4,22.9,47.9,21.6,47.2,20.3,46.1,18.9,45.9,17.3,45.9,16.4,46.5,16.1,46.9,16.5,47.5]] },
+    { id:'SK', label:'SK', name:'Slovakia', region:'cee', hub:[19.6,48.7],
+      p:{D:3.2, wind:0, solar:0.6, nuc:2.5, hyd:1.5, must:0.3, therm:1.5, water:80, tLo:88, tHi:210},
+      rings:[[16.9,48.6,18.8,49.5,19.4,49.6,20.9,49.3,22.6,49.1,22.2,48.4,20.5,48.5,18.8,47.8,17.1,48.0]] },
+    { id:'CZ', label:'CZ', name:'Czechia', region:'cee', hub:[15.4,49.8],
+      p:{D:8, wind:0.4, solar:4, nuc:4, hyd:1.2, must:0.8, therm:8, water:78, tLo:78, tHi:200, neg:0.4},
+      rings:[[12.1,50.3,12.5,50.4,14.3,50.9,15.0,51.1,16.3,50.7,18.0,50.0,18.8,49.5,16.9,48.6,15.0,49.0,13.8,48.8,13.0,49.3,12.5,49.7]] },
+    { id:'PL', label:'PL', name:'Poland', region:'cee', hub:[19.2,52.1],
+      p:{D:19, wind:10, solar:20, nuc:0, hyd:1.5, must:2.5, therm:28, water:85, tLo:88, tHi:205, neg:0.4},
+      rings:[[14.2,53.9,16.0,54.3,18.5,54.8,19.6,54.4,22.8,54.4,23.5,54.0,23.9,53.0,23.2,52.3,23.6,51.6,24.1,50.8,22.6,49.1,20.9,49.3,19.4,49.6,18.8,49.5,18.0,50.0,16.3,50.7,15.0,51.1,14.7,52.1,14.1,52.8,14.4,53.3]] },
+    { id:'DK1', label:'DK1', name:'Denmark West', region:'cwe', hub:[9.2,56.2],
+      p:{D:2.5, wind:6, solar:3, nuc:0, hyd:0, must:0.3, therm:2.5, water:70, tLo:74, tHi:185, wb:1.25, neg:0.7},
+      rings:[[8.6,54.9,8.1,55.6,8.2,56.8,8.6,57.1,10.6,57.7,10.5,57.2,10.3,56.5,10.9,56.4,10.2,55.8,10.8,55.5,10.7,55.0,9.9,55.1,9.6,54.8]] },
+    { id:'DK2', label:'DK2', name:'Denmark East', region:'cwe', hub:[11.8,55.5],
+      p:{D:1.6, wind:2.5, solar:1.5, nuc:0, hyd:0, must:0.3, therm:2, water:70, tLo:74, tHi:185, wb:1.15, neg:0.6},
+      rings:[[11.1,55.7,11.0,55.2,11.8,54.7,12.2,54.9,12.6,55.4,12.6,56.0,12.3,56.1,11.8,55.9]] },
+    { id:'NO1', label:'NO1', name:'Norway South-East', region:'nordic', hub:[10.8,60.4],
+      p:{D:4.5, wind:0.3, solar:0.2, nuc:0, hyd:6, must:1.5, therm:0, water:46, tLo:90, tHi:200},
+      rings:[[9.4,58.8,10.5,59.6,11.2,59.0,12.2,59.9,12.5,61.0,12.2,62.2,8.0,61.3,7.5,60.1]] },
+    { id:'NO2', label:'NO2', name:'Norway South-West', region:'nordic', hub:[7.3,59.0],
+      p:{D:4, wind:0.5, solar:0.1, nuc:0, hyd:12, must:1.5, therm:0, water:52, tLo:90, tHi:200},
+      rings:[[5.6,59.0,6.5,58.1,7.0,58.0,8.2,58.1,9.4,58.8,7.5,60.1,5.3,59.6]] },
+    { id:'NO5', label:'NO5', name:'Norway West', region:'nordic', hub:[6.2,60.8],
+      p:{D:2.2, wind:0.2, solar:0, nuc:0, hyd:7, must:1, therm:0, water:42, tLo:90, tHi:200},
+      rings:[[5.3,59.6,7.5,60.1,8.0,61.3,5.0,61.6,4.9,60.8]] },
+    { id:'NO3', label:'NO3', name:'Norway Mid', region:'nordic', hub:[10.6,63.0],
+      p:{D:3, wind:2, solar:0, nuc:0, hyd:4, must:0.8, therm:0, water:34, tLo:90, tHi:200},
+      rings:[[5.0,61.6,8.0,61.3,12.2,62.2,12.1,63.5,13.9,64.5,14.5,65.3,12.3,65.8,10.8,64.6,9.6,63.6,8.0,63.2,6.5,62.6,5.6,62.3]] },
+    { id:'NO4', label:'NO4', name:'Norway North', region:'nordic', hub:[16.8,68.6],
+      p:{D:2.2, wind:1.5, solar:0, nuc:0, hyd:5, must:0.8, therm:0, water:16, tLo:90, tHi:200},
+      rings:[[12.3,65.8,14.5,65.3,15.6,67.0,18.1,68.5,20.1,69.0,21.3,69.3,22.4,68.7,24.9,68.6,26.0,69.7,27.9,70.0,28.9,69.6,30.0,69.6,31.0,70.3,28.5,71.0,26.5,70.9,24.0,71.0,21.5,70.3,19.0,70.0,16.5,69.2,15.0,68.3,13.6,67.4]] },
+    { id:'SE1', label:'SE1', name:'Sweden Luleå', region:'nordic', hub:[20.5,66.8],
+      p:{D:1.2, wind:3, solar:0, nuc:0, hyd:5, must:0.5, therm:0, water:15, tLo:90, tHi:200},
+      rings:[[14.5,65.3,15.6,67.0,18.1,68.5,20.1,69.0,21.7,68.6,23.4,67.9,23.9,67.0,23.6,66.4,24.1,65.8,22.3,65.6,21.4,64.9]] },
+    { id:'SE2', label:'SE2', name:'Sweden Sundsvall', region:'nordic', hub:[16.0,63.0],
+      p:{D:2, wind:7, solar:0.2, nuc:0, hyd:8, must:0.6, therm:0, water:18, tLo:90, tHi:200},
+      rings:[[12.5,61.0,12.2,62.2,12.1,63.5,13.9,64.5,14.5,65.3,21.4,64.9,20.3,63.8,18.5,63.0,17.5,62.4,17.3,61.5,17.2,60.9]] },
+    { id:'SE3', label:'SE3', name:'Sweden Stockholm', region:'nordic', hub:[15.2,59.0],
+      p:{D:10, wind:4, solar:3, nuc:6.5, hyd:1, must:1, therm:1, water:50, tLo:85, tHi:200},
+      rings:[[11.2,59.0,12.2,59.9,12.5,61.0,17.2,60.9,17.4,60.6,18.9,59.8,18.0,59.0,16.9,58.6,16.6,57.8,16.4,56.9,12.4,56.9,11.9,57.6,11.2,58.4]] },
+    { id:'SE4', label:'SE4', name:'Sweden Malmö', region:'nordic', hub:[13.9,56.2],
+      p:{D:3, wind:2, solar:1.5, nuc:0, hyd:0, must:0.4, therm:1.5, water:60, tLo:80, tHi:195, wb:1.1},
+      rings:[[12.4,56.9,16.4,56.9,16.0,56.2,14.4,56.0,14.2,55.4,12.9,55.4,12.9,55.9,12.6,56.4]] },
+    { id:'FI', label:'FI', name:'Finland', region:'nordic', hub:[26.0,62.8],
+      p:{D:9.5, wind:8, solar:1.5, nuc:4.4, hyd:2, must:1.5, therm:4, water:40, tLo:82, tHi:200},
+      rings:[[24.1,65.8,25.3,65.3,24.6,64.5,23.0,63.6,21.4,63.2,21.3,62.2,21.5,61.0,21.4,60.5,22.8,59.9,25.0,60.2,27.8,60.5,29.3,61.3,31.4,62.8,29.9,63.8,30.4,64.9,29.6,65.8,30.0,67.6,28.6,68.2,28.9,69.0,28.9,69.6,27.9,70.0,26.0,69.7,24.9,68.6,22.4,68.7,21.3,69.3,20.1,69.0,21.7,68.6,23.4,67.9,23.9,67.0,23.6,66.4]] },
+    { id:'EE', label:'EE', name:'Estonia', region:'baltic', hub:[25.8,58.8],
+      p:{D:1, wind:0.6, solar:1, nuc:0, hyd:0, must:0.15, therm:1.5, water:80, tLo:105, tHi:230},
+      rings:[[23.4,59.0,24.5,59.5,28.0,59.5,27.5,58.0,27.4,57.5,26.0,57.8,25.2,58.0,24.3,57.9,23.6,58.4]] },
+    { id:'LV', label:'LV', name:'Latvia', region:'baltic', hub:[25.0,56.9],
+      p:{D:0.8, wind:0.2, solar:0.3, nuc:0, hyd:1.5, must:0.15, therm:1, water:62, tLo:95, tHi:220},
+      rings:[[21.0,56.1,21.0,56.9,21.7,57.6,22.6,57.7,23.3,57.0,24.1,57.1,24.3,57.9,25.2,58.0,26.0,57.8,27.4,57.5,28.2,56.2,26.6,55.7,25.0,56.2,23.0,56.3]] },
+    { id:'LT', label:'LT', name:'Lithuania', region:'baltic', hub:[23.9,55.3],
+      p:{D:1.4, wind:1.3, solar:0.9, nuc:0, hyd:0.9, must:0.2, therm:1, water:85, tLo:95, tHi:220},
+      rings:[[21.0,56.1,23.0,56.3,25.0,56.2,26.6,55.7,26.2,55.0,25.8,54.2,23.5,54.0,22.8,54.4,22.6,55.1,21.3,55.2]] },
+    { id:'RO', label:'RO', name:'Romania', region:'cee', hub:[25.0,45.9],
+      p:{D:6.5, wind:3, solar:3, nuc:1.4, hyd:4, must:0.6, therm:6, water:84, tLo:90, tHi:215},
+      rings:[[22.9,47.9,24.9,47.7,26.6,48.3,28.1,46.9,28.2,45.5,29.7,45.2,28.6,44.0,28.0,43.8,27.0,44.1,25.4,43.6,24.0,43.7,22.7,44.2,22.7,44.6,21.4,45.2,20.3,46.1,21.6,47.2]] },
+    { id:'BG', label:'BG', name:'Bulgaria', region:'cee', hub:[25.2,42.7],
+      p:{D:4.2, wind:0.7, solar:3.5, nuc:2, hyd:1.5, must:0.4, therm:4, water:84, tLo:90, tHi:215},
+      rings:[[22.7,44.2,24.0,43.7,25.4,43.6,27.0,44.1,28.0,43.8,28.6,43.4,27.9,42.6,28.0,42.0,26.3,41.7,25.2,41.3,24.0,41.5,23.0,41.4,22.4,42.3,22.9,42.8,22.4,43.6]] },
+    { id:'GR', label:'GR', name:'Greece', region:'south', hub:[22.0,39.6],
+      p:{D:6, wind:5, solar:10, nuc:0, hyd:2, must:0.5, therm:7, water:92, tLo:96, tHi:220, neg:0.2},
+      rings:[[20.0,39.7,20.9,40.9,23.0,41.4,24.0,41.5,25.2,41.3,26.3,41.7,26.0,40.8,24.0,40.7,22.6,40.3,23.0,39.0,24.0,38.0,23.1,37.6,22.9,36.5,21.7,36.8,21.1,37.8,21.6,38.3,20.7,38.8,20.2,39.4],
+             [23.5,35.5,24.3,35.4,26.3,35.2,25.7,35.0,24.0,35.0]] }
+  ],
+  // Grey land on the basemap. Not modelled.
+  context: [
+    { name:'Great Britain (not in SDAC)', rings:[[-5.7,50.0,-3.0,50.6,1.4,51.2,1.7,52.6,0.2,53.5,-0.4,54.5,-1.6,55.6,-1.8,57.6,-3.3,58.6,-5.0,58.6,-6.2,57.5,-5.6,56.3,-4.9,55.0,-3.2,54.9,-3.0,53.4,-4.6,53.3,-4.2,52.3,-5.2,51.7,-3.4,51.4,-4.5,51.0]] },
+    { name:'Island of Ireland (SEM, not in SDAC)', rings:[[-10.3,51.6,-8.2,51.7,-6.4,52.2,-6.0,53.3,-5.5,54.6,-6.2,55.2,-7.3,55.4,-8.5,54.8,-10.0,54.2,-9.9,53.4,-10.0,52.1]] },
+    { name:'Western Balkans (not modelled)', rings:[[19.0,44.9,19.4,45.2,18.9,45.9,20.3,46.1,21.4,45.2,22.7,44.6,22.7,44.2,22.4,43.6,22.9,42.8,22.4,42.3,23.0,41.4,20.9,40.9,20.0,39.7,19.4,40.3,19.5,41.8,18.5,42.5,17.6,43.1,17.0,43.9,15.9,44.7,15.8,45.2,17.0,45.1]] },
+    { name:'Not modelled', rings:[[28.0,59.5,27.8,60.5,29.3,61.3,31.4,62.8,29.9,63.8,30.4,64.9,29.6,65.8,30.0,67.6,28.6,68.2,28.9,69.0,28.9,69.6,30.0,69.6,31.0,70.3,33.5,69.4,34.5,66.0,34.5,44.6,30.5,46.4,29.7,45.2,28.2,45.5,28.1,46.9,26.6,48.3,24.9,47.7,22.9,47.9,22.2,48.4,22.6,49.1,24.1,50.8,23.6,51.6,23.2,52.3,23.9,53.0,23.5,54.0,25.8,54.2,26.2,55.0,26.6,55.7,28.2,56.2,27.4,57.5,27.5,58.0]] },
+    { name:'Not modelled', rings:[[19.6,54.4,22.8,54.4,22.6,55.1,21.3,55.2,20.0,54.9]] },
+    { name:'Not modelled', rings:[[26.0,40.8,26.3,41.7,28.0,42.0,29.0,41.2,34.5,41.6,34.5,36.2,30.0,36.3,27.2,37.6,26.4,39.4]] },
+    { name:'Not modelled', rings:[[-10.5,29.0,-9.8,32.0,-6.9,34.0,-5.9,35.8,-2.0,35.1,3.0,36.8,10.2,37.2,11.0,35.0,20.0,32.2,34.5,31.5,34.5,29.0]] }
+  ],
+  // Interconnectors: [from, to, ATC from→to MW, ATC to→from MW]. Illustrative values.
+  lines: [
+    ['PT','ES',3500,3000], ['ES','FR',2800,3000], ['FR','BE',3000,2600], ['FR','DE',3000,3000], ['FR','CH',3200,1200],
+    ['FR','ITN',3000,1000], ['BE','NL',2400,2400], ['BE','DE',1000,1000], ['NL','DE',4500,4500], ['DE','DK1',2500,2500],
+    ['DE','DK2',600,600], ['DE','CH',4000,2000], ['DE','AT',5000,5000], ['DE','CZ',2600,2100], ['DE','PL',2000,500],
+    ['DE','NO2',1400,1400], ['DE','SE4',600,600], ['NL','NO2',700,700], ['NL','DK1',700,700], ['NO2','DK1',1600,1600],
+    ['DK1','SE3',700,700], ['DK2','SE4',1300,1700], ['DK1','DK2',600,600], ['NO1','SE3',2100,2100], ['NO1','NO2',2200,3500],
+    ['NO1','NO3',500,500], ['NO5','NO1',3900,600], ['NO2','NO5',600,500], ['NO3','NO5',500,500], ['NO3','NO4',900,300],
+    ['NO3','SE2',600,1000], ['NO4','SE1',700,600], ['NO4','SE2',300,250], ['SE1','SE2',3300,3300], ['SE2','SE3',7300,7300],
+    ['SE3','SE4',5400,2000], ['SE1','FI',1500,1100], ['SE3','FI',1200,1200], ['FI','EE',1000,1000], ['EE','LV',1000,900],
+    ['LV','LT',1200,1500], ['LT','SE4',700,700], ['LT','PL',500,500], ['PL','SE4',600,600], ['PL','CZ',800,600],
+    ['PL','SK',900,600], ['CZ','AT',900,800], ['CZ','SK',2000,1100], ['AT','CH',1200,1200], ['AT','ITN',300,100],
+    ['AT','SI',900,900], ['AT','HU',800,800], ['SK','HU',1500,1400], ['HU','RO',1000,1000], ['HU','HR',2000,1600],
+    ['HU','SI',1200,1200], ['SI','HR',1500,1500], ['SI','ITN',700,600], ['CH','ITN',4000,1800], ['ITN','ITS',3500,3000],
+    ['RO','BG',1300,1300], ['BG','GR',900,600], ['GR','ITS',500,500]
+  ],
+  // Delivery days. Profiles and multipliers are illustrative.
+  presets: [
+    { id:'sunny', key:'1', name:'Sunny spring Sunday', date:'2026-05-17', weekend:true, startMtu:52,
+      desc:'Clear sky over central Europe and a light breeze on a holiday-quiet Sunday. Solar pushes DE-LU and NL below zero at midday; exports run into the Alps, Italy and the Nordics until the lines are full.',
+      demand:0.86, eveningBoost:0, fuel:0.9, thermAvail:0.9, water:0.6,
+      solar:{cwe:0.62, alps:0.6, cee:0.58, south:0.66, iberia:0.6, nordic:0.42, baltic:0.5},
+      wind:{cwe:0.15, alps:0.08, cee:0.12, south:0.12, iberia:0.14, nordic:0.18, baltic:0.15}, windTrend:0.25, seed:7 },
+    { id:'windy', key:'2', name:'Windy winter weekday', date:'2026-01-13', weekend:false, startMtu:34,
+      desc:'A strong westerly flow from the North Sea. The north-west and the Nordics are cheap; flows run south-east until the borders congest and the market splits into price islands.',
+      demand:1.08, eveningBoost:0.02, fuel:1.0, thermAvail:0.9, water:1.05,
+      solar:{cwe:0.14, alps:0.18, cee:0.12, south:0.3, iberia:0.32, nordic:0.03, baltic:0.06},
+      wind:{cwe:0.66, alps:0.2, cee:0.38, south:0.18, iberia:0.28, nordic:0.5, baltic:0.48}, windTrend:-0.35, seed:13 },
+    { id:'dunkel', key:'3', name:'Cold still evening', date:'2026-01-21', weekend:false, startMtu:72,
+      desc:'Dunkelflaute: a cold high-pressure day with no wind and little sun. Thermal plants and hydro carry the load; prices spike in the evening peak between 17:00 and 19:00.',
+      demand:1.16, eveningBoost:0.12, fuel:1.3, thermAvail:0.68, water:1.55,
+      solar:{cwe:0.08, alps:0.14, cee:0.08, south:0.2, iberia:0.28, nordic:0.02, baltic:0.04},
+      wind:{cwe:0.05, alps:0.04, cee:0.06, south:0.1, iberia:0.12, nordic:0.08, baltic:0.06}, windTrend:0.1, seed:21 }
+  ],
+  // Demand shape per hour (share of daily average). Illustrative.
+  demandShape: {
+    weekday:[0.80,0.77,0.75,0.74,0.75,0.80,0.90,1.00,1.06,1.08,1.08,1.07,1.05,1.04,1.03,1.03,1.05,1.10,1.13,1.10,1.04,0.97,0.90,0.84],
+    weekend:[0.84,0.80,0.77,0.75,0.74,0.75,0.78,0.82,0.88,0.93,0.96,0.97,0.96,0.93,0.91,0.90,0.93,0.99,1.04,1.03,0.99,0.94,0.89,0.85]
+  },
+  // Diverging price scale (€/MWh → colour). Negative prices are blue.
+  priceScale: [[-300,'#1b3fae'],[-100,'#2f6fdc'],[-25,'#4fa8ec'],[0,'#bfe0e4'],[40,'#e9e08a'],[90,'#f2a541'],[150,'#e8613a'],[250,'#c42a52'],[500,'#8e1a7a'],[1500,'#5a0f6b']],
+  legendTicks: [-300,0,90,250,1500],
+  npScale: { max: 8000, imp:'#b48cff', zero:'#25414a', exp:'#3ddc97' },
+  techs: [
+    { id:'wind', name:'Wind', color:'#7fd3ff' },
+    { id:'solar', name:'Solar', color:'#ffd34d' },
+    { id:'nuc', name:'Nuclear', color:'#c59bff' },
+    { id:'hyd', name:'Hydro', color:'#3d8bfd' },
+    { id:'must', name:'Other must-run', color:'#7fae98' },
+    { id:'therm', name:'Thermal (gas, coal)', color:'#b5876c' },
+    { id:'short', name:'Scarcity / demand response', color:'#ff5d73' }
+  ],
+  layers: { fill:'price', flows:true, regions:true, glow:true, mix:false, labels:true, graticule:true },
+  glossary: [
+    ['SDAC', 'Single Day-Ahead Coupling', 'The pan-European day-ahead auction. One algorithm (Euphemia) clears all coupled bidding zones together and allocates cross-border capacity implicitly with the energy.'],
+    ['Market coupling', 'Marktkopplung', 'Energy and transmission capacity are traded in one step. Power flows from cheap to expensive zones until prices are equal or the capacity between them is used up.'],
+    ['Bidding zone', 'Gebotszone', 'The largest area with one market price. Inside it, the market assumes no grid limits. A country can have one zone (FR), share one (DE-LU) or have several (IT, NO, SE, DK).'],
+    ['Flow-based', 'Lastflussbasiert', 'A capacity method used in the Core and Nordic regions. TSOs give limits on critical network elements, and the algorithm sees how each trade loads them. This map uses a simpler ATC model for every border.'],
+    ['ATC', 'Available Transfer Capacity', 'The capacity in MW that is left for the market on one border and in one direction. In this map, each line has an illustrative ATC in each direction.'],
+    ['Net position', 'Nettoposition', 'Exports minus imports of a bidding zone after the auction, in MW. Positive: the zone exports. Negative: the zone imports.'],
+    ['Congestion rent', 'Engpasserlös', 'When a border is full, the importing zone has a higher price. Rent = flow × price difference × duration. It goes to the TSOs and is used for the grid.'],
+    ['MTU', 'Market Time Unit', 'The time step of the auction. Since October 2025 the SDAC uses 15-minute MTUs, so a normal day has 96 prices per zone.'],
+    ['Day-ahead', 'Day-Ahead-Markt', 'The auction for delivery on the next day. Gate closure is 12:00 CET on D-1; results follow in the early afternoon.'],
+    ['Gate closure', 'Gebotsschluss', 'The last moment to submit or change orders for an auction. For SDAC it is 12:00 CET on the day before delivery.'],
+    ['Price convergence', 'Preiskonvergenz', 'Zones that are linked by lines without congestion get the same price. They form one coupled region (one colour island on this map).'],
+    ['Negative price', 'Negativer Strompreis', 'Generators pay to produce. It happens when inflexible and subsidised output (sun, wind, must-run) exceeds demand plus export capacity.'],
+    ['Dunkelflaute', 'Dunkelflaute', 'A period with little wind and little sun, often cold. Thermal plants, hydro and imports must cover the load, so prices rise.'],
+    ['TSO', 'Übertragungsnetzbetreiber (ÜNB)', 'The transmission system operator. Germany has four: 50Hertz, Amprion, TenneT and TransnetBW.']
+  ],
+  strings: {
+    scenario: 'Scenario', layers: 'Layers', zone: 'Zone', glossary: 'Glossary', fill: 'Fill',
+    fillPrice: 'Price', fillNp: 'Net position', fillNone: 'None',
+    layFlows: 'Flow particles', layRegions: 'Coupled-region borders', layGlow: 'Heat glow', layMix: 'Generation-mix bars',
+    layLabels: 'Labels', layGrat: 'Graticule',
+    legendPrice: 'Day-ahead price, €/MWh', legendNp: 'Net position, MW (export + / import −)',
+    delivery: 'Delivery day', gate: 'Gate closure', gateText: 'D-1, 12:00 CET',
+    kAvg: 'Ø price', kSpread: 'Max spread', kRegions: 'Coupled regions', kRent: 'Congestion rent', kCong: 'Congested lines',
+    priceNow: 'Price', np: 'Net position', region: 'Coupled region', demand: 'Demand', resid: 'Residual load', gen: 'Generation',
+    export: 'export', import: 'import', alone: 'alone (price island)', withN: 'with {n} zones', withOne: 'with 1 zone', notSdac: 'Not in SDAC',
+    inSdac: 'SDAC', curve: 'Price over the day', curveHint: 'zone vs. Ø Europe', npCurve: 'Net position over the day',
+    mix: 'Generation mix now', borders: 'Border flows now', exportCsv: 'Export CSV', copyLink: 'Copy link', print: 'Print',
+    play: 'Play', pause: 'Pause', speed: 'Speed', mtu: 'MTU', of: 'of',
+    zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomReset: 'Reset view',
+    copied: 'Link copied', copyFail: 'Copy failed. The link is in the address bar.', csvDone: 'CSV downloaded',
+    glFallback: 'WebGL unavailable · Canvas 2D fallback',
+    congested: 'congested', curtailed: 'curtailed', close: 'Close',
+    helpTitle: 'Coupling · how to use it',
+    helpIntro: 'Coupling shows the European day-ahead market for one simulated delivery day. Each zone is coloured by its price in one 15-minute MTU. Particles show the cross-border flows. Zones that share one price form a coupled region; amber lines mark the borders where congestion splits the prices. Click a zone for its price curve, net position and generation mix, and export its 96 prices as CSV.',
+    helpNote: 'All numbers are simulated and illustrative. The model uses simple ATC limits, not the real flow-based domain. Education only · no investment advice.',
+    controlsHead: ['Action','Mouse / touch','Keyboard'],
+    controls: [
+      ['Change the MTU','Drag the scrubber, click the charts','← → · Shift ← → (1 h) · Home · End'],
+      ['Play / pause','Play button','Space'],
+      ['Select a zone','Click or tap a zone','[ · ]'],
+      ['Pan / zoom','Drag · wheel · pinch','Alt + arrows · + · − · 0'],
+      ['Load a preset','Scenario buttons','1 · 2 · 3'],
+      ['Glossary','Glossary button','G'],
+      ['Export CSV / copy link','Buttons in the zone panel','E · C'],
+      ['Help','? button','? · Esc']
+    ]
+  }
+};
+
+'use strict';
+/* ---------- Utilities ---------- */
+const S = CONFIG.strings, MD = CONFIG.model, LIM = CONFIG.limits;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nf0 = new Intl.NumberFormat(CONFIG.locale, {maximumFractionDigits: 0});
+const nf1 = new Intl.NumberFormat(CONFIG.locale, {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const nf2 = new Intl.NumberFormat(CONFIG.locale, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const fmtPrice = v => (v < 0 ? '−' : '') + nf2.format(Math.abs(v));
+const fmtSigned = (v, f = nf0) => (v > 0 ? '+' : v < 0 ? '−' : '±') + f.format(Math.abs(v));
+const fmtMW = v => fmtSigned(Math.round(v)) + ' MW';
+function fmtEuro(v) {
+  if (Math.abs(v) >= 1e6) return nf2.format(v / 1e6) + ' Mio. €';
+  if (Math.abs(v) >= 1e3) return nf0.format(v / 1e3) + ' k€';
+  return nf0.format(v) + ' €';
+}
+function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+function rgb2css(c, a = 1) { return `rgba(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)},${a})`; }
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(CONFIG.storageKey) || 'null'); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+};
+
+/* ---------- Colour scales ---------- */
+const PSTOPS = CONFIG.priceScale.map(([v, h]) => [v, hex2rgb(h)]);
+function priceColor(p) {
+  if (p <= PSTOPS[0][0]) return PSTOPS[0][1].slice();
+  for (let i = 1; i < PSTOPS.length; i++) {
+    if (p <= PSTOPS[i][0]) {
+      const [v0, c0] = PSTOPS[i - 1], [v1, c1] = PSTOPS[i], t = (p - v0) / (v1 - v0);
+      return [lerp(c0[0], c1[0], t), lerp(c0[1], c1[1], t), lerp(c0[2], c1[2], t)];
+    }
+  }
+  return PSTOPS[PSTOPS.length - 1][1].slice();
+}
+const NPC = {imp: hex2rgb(CONFIG.npScale.imp), zero: hex2rgb(CONFIG.npScale.zero), exp: hex2rgb(CONFIG.npScale.exp)};
+function npColor(mw) {
+  const t = Math.sqrt(Math.min(1, Math.abs(mw) / CONFIG.npScale.max));
+  const c = mw >= 0 ? NPC.exp : NPC.imp;
+  return [lerp(NPC.zero[0], c[0], t), lerp(NPC.zero[1], c[1], t), lerp(NPC.zero[2], c[2], t)];
+}
+// Legend position of a price on a piecewise scale (equal width per stop interval)
+function legendPos(p) {
+  const n = PSTOPS.length - 1;
+  if (p <= PSTOPS[0][0]) return 0;
+  for (let i = 1; i <= n; i++) if (p <= PSTOPS[i][0]) return (i - 1 + (p - PSTOPS[i - 1][0]) / (PSTOPS[i][0] - PSTOPS[i - 1][0])) / n;
+  return 1;
+}
+
+/* ---------- Projection (Lambert azimuthal equal-area, unit sphere) ---------- */
+const D2R = Math.PI / 180, EARTH_KM = 6371;
+const PL0 = CONFIG.projection.lon0 * D2R, PP0 = CONFIG.projection.lat0 * D2R;
+const sP0 = Math.sin(PP0), cP0 = Math.cos(PP0);
+function proj(lon, lat) {
+  const l = lon * D2R - PL0, p = lat * D2R;
+  const k = Math.sqrt(2 / (1 + sP0 * Math.sin(p) + cP0 * Math.cos(p) * Math.cos(l)));
+  return [k * Math.cos(p) * Math.sin(l), k * (cP0 * Math.sin(p) - sP0 * Math.cos(p) * Math.cos(l))];
+}
+function unproj(x, y) {
+  const r = Math.hypot(x, y);
+  if (r < 1e-9) return [CONFIG.projection.lon0, CONFIG.projection.lat0];
+  const c = 2 * Math.asin(Math.min(1, r / 2));
+  const lat = Math.asin(Math.cos(c) * sP0 + y * Math.sin(c) * cP0 / r);
+  const lon = PL0 + Math.atan2(x * Math.sin(c), r * cP0 * Math.cos(c) - y * sP0 * Math.sin(c));
+  return [lon / D2R, lat / D2R];
+}
+
+/* ---------- Zones, lines, geometry ---------- */
+const ZONES = CONFIG.zones, NZ = ZONES.length, ZI = {};
+ZONES.forEach((z, i) => { ZI[z.id] = i; z.sdac = z.sdac !== false; z.idx = i; });
+const LINES = CONFIG.lines.filter(l => l[0] in ZI && l[1] in ZI).map(([a, b, ab, ba], i) => ({
+  i, a: ZI[a], b: ZI[b], capAB: ab / 1000, capBA: ba / 1000, explicit: !ZONES[ZI[a]].sdac || !ZONES[ZI[b]].sdac
+}));
+const NL = LINES.length;
+
+function projRings(rings) {
+  return rings.map(r => { const out = []; for (let i = 0; i < r.length; i += 2) out.push(proj(r[i], r[i + 1])); return out; });
+}
+ZONES.forEach(z => {
+  z.prings = projRings(z.rings);
+  z.phub = proj(z.hub[0], z.hub[1]);
+  let a = 0; z.prings.forEach(r => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] * r[i][1] - r[i][0] * r[j][1]) / 2; });
+  z.area = Math.abs(a);
+});
+CONFIG.context.forEach(c => { c.prings = projRings(c.rings); });
+
+function pointInRings(x, y, rings) {
+  let inside = false;
+  for (const r of rings) {
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+  }
+  return inside;
+}
+
+// Ear-clipping triangulation of one simple ring. Returns index triples.
+function triangulate(ring) {
+  const n = ring.length; if (n < 3) return [];
+  let area = 0; for (let i = 0, j = n - 1; i < n; j = i++) area += ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
+  const idx = []; for (let i = 0; i < n; i++) idx.push(i);
+  if (area < 0) idx.reverse();
+  const tris = [];
+  const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const inTri = (p, a, b, c) => cross(a, b, p) >= 0 && cross(b, c, p) >= 0 && cross(c, a, p) >= 0;
+  let guard = 0;
+  while (idx.length > 3 && guard++ < 5000) {
+    let clipped = false;
+    for (let k = 0; k < idx.length; k++) {
+      const i0 = idx[(k + idx.length - 1) % idx.length], i1 = idx[k], i2 = idx[(k + 1) % idx.length];
+      const a = ring[i0], b = ring[i1], c = ring[i2];
+      if (cross(a, b, c) <= 1e-12) continue;
+      let ok = true;
+      for (const m of idx) {
+        if (m === i0 || m === i1 || m === i2) continue;
+        if (inTri(ring[m], a, b, c)) { ok = false; break; }
+      }
+      if (!ok) continue;
+      tris.push(i0, i1, i2); idx.splice(k, 1); clipped = true; break;
+    }
+    if (!clipped) break; // degenerate ring: stop safely
+  }
+  if (idx.length === 3) tris.push(idx[0], idx[1], idx[2]);
+  return tris;
+}
+
+// Shared edges: a segment key joins the zones that use the same two vertices.
+const EDGES = (() => {
+  const map = new Map();
+  const key = (a, b) => { const ka = a.join(','), kb = b.join(','); return ka < kb ? ka + '|' + kb : kb + '|' + ka; };
+  ZONES.forEach((z, zi) => z.rings.forEach((r, ri) => {
+    const n = r.length / 2;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const a = [r[2 * i], r[2 * i + 1]], b = [r[2 * j], r[2 * j + 1]];
+      const k = key(a, b);
+      if (!map.has(k)) map.set(k, {p: [z.prings[ri][i], z.prings[ri][j]], zones: []});
+      const e = map.get(k); if (!e.zones.includes(zi)) e.zones.push(zi);
+    }
+  }));
+  return Array.from(map.values());
+})();
+
+/* ---------- Market model ---------- */
+const SHAPES = CONFIG.demandShape;
+function shapeAt(arr, h) { const i = Math.floor(h) % 24, f = h - Math.floor(h); return lerp(arr[i], arr[(i + 1) % 24], f); }
+function utcOffsetHours(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00Z');
+  const h = +new Intl.DateTimeFormat('en-GB', {timeZone: CONFIG.timeZone, hour: '2-digit', hourCycle: 'h23'}).formatToParts(d).find(p => p.type === 'hour').value;
+  return h - 12;
+}
+function dayOfYear(dateStr) { const [y, m, d] = dateStr.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 864e5); }
+
+function buildCurve(z, sc) {
+  const p = z.p, D = p.D * sc.demand;
+  const blocks = [];
+  const nucFlex = p.nuc * (1 - MD.nucMinShare);
+  if (nucFlex > 0) blocks.push({t: 'nuc', cap: nucFlex, p0: 4, p1: 18});
+  if (p.hyd > 0) { const w = p.water * sc.water; blocks.push({t: 'hyd', cap: p.hyd, p0: w * 0.85, p1: w * 1.2}); }
+  const th = p.therm * sc.thermAvail;
+  if (th > 0) blocks.push({t: 'therm', cap: th, p0: p.tLo * sc.fuel, p1: p.tHi * sc.fuel, convex: true});
+  blocks.sort((a, b) => a.p0 - b.p0);
+  const xs = [0], ps = [0]; let g = 0, last = 0;
+  const gap = 0.03 * D;
+  for (const b of blocks) {
+    if (b.p0 > last) { g += gap; xs.push(g); ps.push(b.p0); last = b.p0; }
+    const steps = b.convex ? 8 : 1;
+    for (let k = 1; k <= steps; k++) {
+      const pk = b.convex ? b.p0 + (b.p1 - b.p0) * Math.pow(k / steps, 1.8) : b.p1;
+      last = Math.max(last, pk); xs.push(g + b.cap * k / steps); ps.push(last);
+    }
+    g += b.cap;
+  }
+  return {xs, ps, D, gmax: g, hi: last, blocks, neg: p.neg ?? MD.negDefault};
+}
+function priceAt(c, G) {
+  if (G <= 0) {
+    const s = -G / c.D;
+    const p = s <= MD.negKnee ? -MD.negSlope * s : -MD.negSlope * MD.negKnee - MD.negTail * (s - MD.negKnee);
+    return Math.max(LIM.min, p * c.neg - 0.01 * s);
+  }
+  if (G >= c.gmax) return Math.min(LIM.max, c.hi + MD.scarcitySlope * (G - c.gmax) / c.D);
+  const xs = c.xs; let lo = 0, hi = xs.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (xs[m] <= G) lo = m; else hi = m; }
+  const t = (G - xs[lo]) / (xs[hi] - xs[lo] || 1);
+  return c.ps[lo] + (c.ps[hi] - c.ps[lo]) * t;
+}
+function slopeAt(c, G) {
+  const h = 0.015 + 0.002 * c.D;
+  return Math.max(0.25, (priceAt(c, G + h) - priceAt(c, G - h)) / (2 * h));
+}
+
+function simulate(sc) {
+  const rng = mulberry32(sc.seed * 7919 + 17);
+  const off = utcOffsetHours(sc.date), doy = dayOfYear(sc.date);
+  const decl = 23.44 * Math.sin(2 * Math.PI * (284 + doy) / 365);
+  const shape = sc.weekend ? SHAPES.weekend : SHAPES.weekday;
+  const T = 96;
+  const zd = ZONES.map(z => {
+    const p = z.p, curve = buildCurve(z, sc);
+    const lat = z.hub[1], lon = z.hub[0];
+    // daylight from latitude and declination
+    const cosH = clamp(-Math.tan(lat * D2R) * Math.tan(decl * D2R), -1, 1);
+    const dayLen = 2 * Math.acos(cosH) / D2R / 15;
+    const noon = 12 - lon / 15 + off;
+    const elevMax = 90 - Math.abs(lat - decl), elevRef = 90 - Math.abs(50 - decl);
+    const latF = clamp(Math.sin(elevMax * D2R) / Math.sin(elevRef * D2R), 0.2, 1.25);
+    const cloud = 0.86 + rng() * 0.24;
+    const solarCF = (sc.solar[z.region] ?? 0.3) * latF * cloud;
+    const windBase = (sc.wind[z.region] ?? 0.2) * (p.wb || 1) * (0.82 + rng() * 0.36);
+    const phase = rng() * Math.PI * 2, lonPhase = lon / 12;
+    // smooth noise for wind
+    const knots = Array.from({length: 9}, () => (rng() - 0.5) * 0.22);
+    const D = new Float64Array(T), W = new Float64Array(T), Sol = new Float64Array(T), RL = new Float64Array(T);
+    for (let k = 0; k < T; k++) {
+      const h = (k + 0.5) / 4;
+      const eb = sc.eveningBoost * Math.exp(-Math.pow((h - 18) / 1.4, 2));
+      D[k] = p.D * sc.demand * shapeAt(shape, h) * (1 + eb);
+      const x = (h - (noon - dayLen / 2)) / dayLen;
+      Sol[k] = x > 0 && x < 1 ? p.solar * solarCF * Math.pow(Math.sin(Math.PI * x), 1.35) : 0;
+      const kf = h / 3, ki = Math.floor(kf), kt = kf - ki;
+      const nz = lerp(knots[ki], knots[Math.min(8, ki + 1)], kt * kt * (3 - 2 * kt));
+      const cf = windBase * (1 + sc.windTrend * (h - 12) / 12) * (1 + 0.14 * Math.sin(2 * Math.PI * h / 24 + phase + lonPhase)) * (1 + nz);
+      W[k] = p.wind * clamp(cf, 0.015, 0.92);
+      RL[k] = D[k] - W[k] - Sol[k] - p.nuc * MD.nucMinShare - p.must;
+    }
+    return {curve, D, W, Sol, RL};
+  });
+
+  const price = [], np = [], flow = [], comp = [], cong = [], kpi = [];
+  const NPa = new Float64Array(NZ), F = new Float64Array(NL);
+  for (let k = 0; k < T; k++) {
+    // Warm start: keep the flows of the previous MTU (F), rebuild net positions.
+    const iso = zd.map(d => priceAt(d.curve, d.RL[k]));
+    // Explicit (non-SDAC) borders are scheduled first from the isolated prices.
+    for (const l of LINES) {
+      if (!l.explicit) continue;
+      const dp = iso[l.b] - iso[l.a];
+      F[l.i] = dp >= 0 ? l.capAB * MD.chExplicitShare * Math.tanh(dp / MD.chExplicitScale)
+                       : -l.capBA * MD.chExplicitShare * Math.tanh(-dp / MD.chExplicitScale);
+    }
+    NPa.fill(0);
+    for (const l of LINES) { NPa[l.a] += F[l.i]; NPa[l.b] -= F[l.i]; }
+    // Implicit coupling: Gauss-Seidel flow iteration until prices converge or lines congest.
+    for (let it = 0; it < MD.iterations; it++) {
+      let moved = 0;
+      for (const l of LINES) {
+        if (l.explicit) continue;
+        const ca = zd[l.a].curve, cb = zd[l.b].curve;
+        const ga = zd[l.a].RL[k] + NPa[l.a], gb = zd[l.b].RL[k] + NPa[l.b];
+        const g = x => priceAt(ca, ga + x) - priceAt(cb, gb - x);
+        const g0 = g(0);
+        if (Math.abs(g0) < 1e-4) continue;
+        let lo, hi;
+        if (g0 > 0) { lo = -l.capBA - F[l.i]; hi = 0; } else { lo = 0; hi = l.capAB - F[l.i]; }
+        let delta;
+        if (g0 > 0 && g(lo) >= 0) delta = lo;
+        else if (g0 < 0 && g(hi) <= 0) delta = hi;
+        else { for (let b = 0; b < 26; b++) { const m = (lo + hi) / 2; if (g(m) > 0) hi = m; else lo = m; } delta = (lo + hi) / 2; }
+        if (delta !== 0) { F[l.i] += delta; NPa[l.a] += delta; NPa[l.b] -= delta; moved += Math.abs(delta); }
+      }
+      if (moved < 2e-5) break;
+    }
+    const pr = zd.map((d, i) => priceAt(d.curve, d.RL[k] + NPa[i]));
+    // Coupled regions: union-find over uncongested SDAC lines.
+    const par = Array.from({length: NZ}, (_, i) => i);
+    const find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+    const cg = new Uint8Array(NL);
+    for (const l of LINES) {
+      const tol = MD.congestedTol;
+      const atCap = F[l.i] >= l.capAB * (1 - tol) - 1e-9 || F[l.i] <= -l.capBA * (1 - tol) + 1e-9;
+      cg[l.i] = atCap && Math.abs(pr[l.a] - pr[l.b]) > 0.05 ? 1 : 0;
+      if (!l.explicit && !cg[l.i]) par[find(l.a)] = find(l.b);
+    }
+    // One price per coupled region (demand-weighted mean of the iteration result).
+    const roots = ZONES.map((z, i) => z.sdac ? find(i) : -1 - i);
+    const acc = new Map();
+    roots.forEach((r, i) => { const w = zd[i].D[k]; const a = acc.get(r) || [0, 0]; a[0] += pr[i] * w; a[1] += w; acc.set(r, a); });
+    const fin = pr.map((p, i) => { const a = acc.get(roots[i]); return Math.round(a[0] / a[1] * 100) / 100; });
+    // Region ids, numbered by size
+    const ids = new Map(); let nid = 0;
+    const cmp = roots.map(r => { if (!ids.has(r)) ids.set(r, nid++); return ids.get(r); });
+    // KPIs
+    let wsum = 0, psum = 0, pmin = Infinity, pmax = -Infinity, rent = 0, ncg = 0;
+    ZONES.forEach((z, i) => { if (!z.sdac) return; wsum += zd[i].D[k]; psum += fin[i] * zd[i].D[k]; pmin = Math.min(pmin, fin[i]); pmax = Math.max(pmax, fin[i]); });
+    for (const l of LINES) { rent += Math.abs(F[l.i]) * 1000 * Math.abs(fin[l.b] - fin[l.a]) * 0.25; ncg += cg[l.i]; }
+    const sdacRoots = new Set(); roots.forEach((r, i) => { if (ZONES[i].sdac) sdacRoots.add(r); });
+    price.push(Float64Array.from(fin)); np.push(Float64Array.from(NPa)); flow.push(Float64Array.from(F)); comp.push(cmp); cong.push(cg);
+    kpi.push({avg: psum / wsum, spread: pmax - pmin, min: pmin, max: pmax, regions: sdacRoots.size, rent, ncg});
+  }
+  const offMs = off * 3600e3;
+  const [y, m, d] = sc.date.split('-').map(Number);
+  const t0 = Date.UTC(y, m - 1, d) - offMs;
+  return {sc, zd, price, np, flow, comp, cong, kpi, off, t0};
+}
+
+// Generation mix of zone i at MTU k (GW per technology).
+function genMix(sim, i, k) {
+  const z = ZONES[i], d = sim.zd[i], p = z.p;
+  const G = d.RL[k] + sim.np[k][i];
+  let wind = d.W[k], solar = d.Sol[k], nuc = p.nuc * MD.nucMinShare, must = p.must;
+  const out = {wind: 0, solar: 0, nuc: 0, hyd: 0, must: 0, therm: 0, short: 0, curtailed: 0};
+  if (G < 0) {
+    let cut = -G; out.curtailed = cut;
+    const res = wind + solar;
+    const cr = Math.min(cut, res);
+    if (res > 0) { wind -= cr * (wind / res); solar -= cr * (d.Sol[k] / res); }
+    cut -= cr; must = Math.max(0, must - cut);
+  } else {
+    let rest = G;
+    for (const b of d.curve.blocks) { const u = Math.min(rest, b.cap); out[b.t] += u; rest -= u; if (rest <= 0) break; }
+    if (rest > 0) out.short = rest;
+  }
+  out.wind = wind; out.solar = solar; out.nuc += nuc; out.must = must;
+  return out;
+}
+
+/* ---------- App state ---------- */
+const PRESETS = CONFIG.presets;
+const state = {
+  preset: PRESETS[0].id, t: PRESETS[0].startMtu, zone: 'DE',
+  layers: Object.assign({}, CONFIG.layers), playing: false, speed: 1, hover: -1
+};
+const sims = {};
+function getSim(id) { if (!sims[id]) sims[id] = simulate(PRESETS.find(p => p.id === id)); return sims[id]; }
+let sim = null;
+const zIdx = () => ZI[state.zone] ?? 0;
+
+/* ---------- View (pan / zoom) ---------- */
+const stage = $('#stage'), glc = $('#gl'), ovc = $('#ov'), ov = ovc.getContext('2d');
+const view = {cx: 0, cy: 0, s: 500};
+let W = 1, H = 1, DPR = 1;
+const isMobile = () => window.innerWidth <= 760;
+const toScreen = (x, y) => [W / 2 + (x - view.cx) * view.s, H / 2 - (y - view.cy) * view.s];
+const toWorld = (px, py) => [view.cx + (px - W / 2) / view.s, view.cy - (py - H / 2) / view.s];
+function freeRect() {
+  if (isMobile()) return {l: 6, t: 6, r: W - 6, b: H - 6};
+  const right = window.innerWidth <= 1180 ? 324 : 364;
+  return {l: 292, t: 70, r: W - right, b: H - 128};
+}
+const BBOX = (() => {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  ZONES.forEach(z => z.prings.forEach(r => r.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); })));
+  return {x0, y0, x1, y1};
+})();
+function fitView() {
+  const fr = freeRect(), bw = BBOX.x1 - BBOX.x0, bh = BBOX.y1 - BBOX.y0;
+  view.s = Math.min((fr.r - fr.l) / bw, (fr.b - fr.t) / bh) * 0.97;
+  view.cx = (BBOX.x0 + BBOX.x1) / 2 - ((fr.l + fr.r) / 2 - W / 2) / view.s;
+  view.cy = (BBOX.y0 + BBOX.y1) / 2 + ((fr.t + fr.b) / 2 - H / 2) / view.s;
+  view.min = view.s * 0.6; view.max = view.s * 9;
+}
+function zoomAt(px, py, f) {
+  const [wx, wy] = toWorld(px, py);
+  view.s = clamp(view.s * f, view.min || 50, view.max || 1e5);
+  view.cx = wx - (px - W / 2) / view.s; view.cy = wy + (py - H / 2) / view.s;
+  dirty.lines = true; scheduleSave();
+}
+function zoneAt(px, py) {
+  const [x, y] = toWorld(px, py);
+  for (let i = 0; i < NZ; i++) if (pointInRings(x, y, ZONES[i].prings)) return i;
+  return -1;
+}
+
+/* ---------- Scene builders shared by both renderers ---------- */
+const COL = {
+  sea: hex2rgb('#081c22'), land: [0.105, 0.17, 0.185], landEdge: [0.25, 0.36, 0.38, 0.55],
+  coast: [0.27, 0.84, 0.78, 0.55], inner: [0.03, 0.105, 0.125, 0.9], split: [1, 0.70, 0.28, 1],
+  ch: [0.88, 0.93, 0.93, 0.7], sel: [0.27, 0.84, 0.78, 1], hover: [1, 1, 1, 0.65], grat: [0.27, 0.84, 0.78, 0.11],
+  guide: [0.58, 0.72, 0.73, 0.2], guideCong: [1, 0.7, 0.28, 0.35], none: [0.09, 0.2, 0.225],
+  part: [0.78, 1, 0.96], partCong: [1, 0.76, 0.36]
+};
+const GRAT = (() => {
+  const segs = [];
+  for (let lon = -15; lon <= 35; lon += 5) { let prev = null; for (let lat = 33; lat <= 72; lat += 0.5) { const p = proj(lon, lat); if (prev) segs.push([prev, p]); prev = p; } }
+  for (let lat = 35; lat <= 70; lat += 5) { let prev = null; for (let lon = -16; lon <= 36; lon += 0.5) { const p = proj(lon, lat); if (prev) segs.push([prev, p]); prev = p; } }
+  return segs;
+})();
+function lineCurve(l) {
+  const A = ZONES[l.a].phub, B = ZONES[l.b].phub;
+  const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy);
+  const bend = 0.16 * (l.i % 2 ? 1 : -1);
+  return {A, B, C: [(A[0] + B[0]) / 2 - dy * bend, (A[1] + B[1]) / 2 + dx * bend], len};
+}
+LINES.forEach(l => { l.curve = lineCurve(l); });
+function bez(c, u) { const v = 1 - u; return [v * v * c.A[0] + 2 * v * u * c.C[0] + u * u * c.B[0], v * v * c.A[1] + 2 * v * u * c.C[1] + u * u * c.B[1]]; }
+
+// Static lines (world space): graticule and context edges
+function staticLines() {
+  const out = [];
+  if (state.layers.graticule) GRAT.forEach(([p, q]) => out.push({p, q, w: 1, c: COL.grat}));
+  CONFIG.context.forEach(c => c.prings.forEach(r => { for (let i = 0; i < r.length; i++) out.push({p: r[i], q: r[(i + 1) % r.length], w: 1, c: COL.landEdge}); }));
+  return out;
+}
+// Dynamic lines: zone borders by class, interconnector guides, selection
+function dynamicLines() {
+  const out = [], k = state.t, comp = sim.comp[k], sel = zIdx();
+  if (state.layers.flows) {
+    for (const l of LINES) {
+      const cg = sim.cong[k][l.i], col = cg ? COL.guideCong : COL.guide;
+      let prev = l.curve.A;
+      for (let s = 1; s <= 16; s++) { const p = bez(l.curve, s / 16); out.push({p: prev, q: p, w: 1, c: col}); prev = p; }
+    }
+  }
+  const splits = [];
+  for (const e of EDGES) {
+    const [p, q] = e.p;
+    if (e.zones.length < 2) { out.push({p, q, w: 1.1, c: COL.coast}); continue; }
+    const [a, b] = e.zones;
+    if (!ZONES[a].sdac || !ZONES[b].sdac) { out.push({p, q, w: 1.3, c: COL.ch}); continue; }
+    if (comp[a] !== comp[b] && state.layers.regions) splits.push({p, q, w: 2.6, c: COL.split, ext: true});
+    else out.push({p, q, w: 1, c: COL.inner});
+  }
+  out.push(...splits);
+  const addZone = (i, w, c) => ZONES[i].prings.forEach(r => { for (let j = 0; j < r.length; j++) out.push({p: r[j], q: r[(j + 1) % r.length], w, c, ext: true}); });
+  if (state.hover >= 0 && state.hover !== sel) addZone(state.hover, 1.6, COL.hover);
+  addZone(sel, 2.4, COL.sel);
+  return out;
+}
+// Target fill colour per zone
+function zoneTarget(i) {
+  const k = state.t;
+  if (state.layers.fill === 'price') return priceColor(sim.price[k][i]);
+  if (state.layers.fill === 'np') return npColor(sim.np[k][i] * 1000);
+  return COL.none.slice();
+}
+// Particles (screen-independent, world space) for time tm in seconds
+function particles(tm) {
+  const out = [], k = state.t;
+  if (!state.layers.flows) return out;
+  const speed = 0.055; // world units per second
+  for (const l of LINES) {
+    const f = sim.flow[k][l.i], mw = Math.abs(f) * 1000;
+    if (mw < 15) continue;
+    const n = clamp(Math.ceil(mw / 230), 1, 26);
+    const size = 2.4 + 3.4 * Math.sqrt(Math.min(mw, 6000) / 6000);
+    const c = sim.cong[k][l.i] ? COL.partCong : COL.part;
+    const len = l.curve.len * 1.08;
+    for (let j = 0; j < n; j++) {
+      let u = ((tm * speed / len) + j / n) % 1;
+      if (f < 0) u = 1 - u;
+      const p = bez(l.curve, u);
+      out.push({x: p[0], y: p[1], size, c, a: 0.35 + 0.65 * Math.pow(Math.sin(Math.PI * u), 0.6)});
+    }
+  }
+  return out;
+}
+
+/* ---------- WebGL renderer (raw, no libraries) ---------- */
+function makeGL(canvas) {
+  let gl = null;
+  try { if (!/[#&]gl=0/.test(location.hash)) gl = canvas.getContext('webgl', {antialias: true, alpha: false, premultipliedAlpha: false}) || canvas.getContext('experimental-webgl', {antialias: true, alpha: false}); } catch (e) { gl = null; }
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
+  const VIEW = 'uniform vec4 uView; vec4 place(vec2 p){ return vec4((p.x-uView.x)*uView.z, (p.y-uView.y)*uView.w, 0.0, 1.0); }';
+  let P;
+  try {
+    P = {
+      fill: prog(`attribute vec2 aPos; attribute vec4 aCol; attribute float aHi; varying vec4 vCol; varying float vHi; ${VIEW}
+        void main(){ gl_Position = place(aPos); vCol = aCol; vHi = aHi; }`,
+        `precision mediump float; varying vec4 vCol; varying float vHi; uniform float uTime; uniform float uScan;
+        void main(){ vec3 c = vCol.rgb; float scan = mod(gl_FragCoord.y, 3.0) < 1.0 ? 0.88 : 1.0; c *= mix(1.0, scan, uScan);
+          float pulse = 0.5 + 0.5 * sin(uTime * 3.2); c = mix(c, vec3(1.0), vHi * (0.05 + 0.12 * pulse)); gl_FragColor = vec4(c, 1.0); }`),
+      line: prog(`attribute vec2 aPos; attribute vec2 aNrm; attribute float aW; attribute vec4 aCol; uniform vec2 uPx; varying vec4 vCol; ${VIEW}
+        void main(){ vec4 p = place(aPos); p.xy += aNrm * aW * uPx; gl_Position = p; vCol = aCol; }`,
+        `precision mediump float; varying vec4 vCol; void main(){ gl_FragColor = vCol; }`),
+      pt: prog(`attribute vec2 aPos; attribute float aSize; attribute vec4 aCol; uniform float uMaxPt; varying vec4 vCol; ${VIEW}
+        void main(){ gl_Position = place(aPos); gl_PointSize = min(aSize, uMaxPt); vCol = aCol; }`,
+        `precision mediump float; varying vec4 vCol; uniform float uSoft;
+        void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
+          float core = 1.0 - smoothstep(0.28, 0.55, r); float halo = exp(-r * r * 5.0) * 0.55;
+          float soft = exp(-r * r * 3.2) * (1.0 - r);
+          float a = mix(max(core, halo), soft, uSoft) * vCol.a; gl_FragColor = vec4(vCol.rgb * a, a); }`)
+    };
+  } catch (e) { console.warn('WebGL shader error, using Canvas 2D', e); return null; }
+  const loc = (p, names) => { const o = {}; names.forEach(n => { o[n] = n[0] === 'a' ? gl.getAttribLocation(p, n) : gl.getUniformLocation(p, n); }); return o; };
+  const L = {
+    fill: loc(P.fill, ['aPos', 'aCol', 'aHi', 'uView', 'uTime', 'uScan']),
+    line: loc(P.line, ['aPos', 'aNrm', 'aW', 'aCol', 'uView', 'uPx']),
+    pt: loc(P.pt, ['aPos', 'aSize', 'aCol', 'uView', 'uMaxPt', 'uSoft'])
+  };
+  const maxPt = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 64;
+  const buf = () => gl.createBuffer();
+
+  // Zone fill geometry
+  const zpos = [], zrange = [];
+  ZONES.forEach(z => {
+    const start = zpos.length / 2;
+    z.prings.forEach(r => { const t = triangulate(r); for (const i of t) zpos.push(r[i][0], r[i][1]); });
+    zrange.push([start, zpos.length / 2 - start]);
+  });
+  const nZV = zpos.length / 2;
+  const zcol = new Float32Array(nZV * 4), zhi = new Float32Array(nZV);
+  const bZPos = buf(), bZCol = buf(), bZHi = buf();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bZPos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(zpos), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bZCol); gl.bufferData(gl.ARRAY_BUFFER, zcol, gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bZHi); gl.bufferData(gl.ARRAY_BUFFER, zhi, gl.DYNAMIC_DRAW);
+  // Context land
+  const cpos = [];
+  CONFIG.context.forEach(c => c.prings.forEach(r => { const t = triangulate(r); for (const i of t) cpos.push(r[i][0], r[i][1]); }));
+  const nCV = cpos.length / 2, ccol = new Float32Array(nCV * 4), chi = new Float32Array(nCV);
+  for (let i = 0; i < nCV; i++) ccol.set([COL.land[0], COL.land[1], COL.land[2], 1], i * 4);
+  const bCPos = buf(), bCCol = buf(), bCHi = buf();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bCPos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cpos), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bCCol); gl.bufferData(gl.ARRAY_BUFFER, ccol, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bCHi); gl.bufferData(gl.ARRAY_BUFFER, chi, gl.STATIC_DRAW);
+
+  const bStatic = buf(), bDyn = buf(), bPts = buf();
+  let nStatic = 0, nDyn = 0;
+  function lineData(list) {
+    const a = new Float32Array(list.length * 6 * 9); let o = 0;
+    for (const s of list) {
+      let [x1, y1] = s.p, [x2, y2] = s.q;
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1e-9;
+      const nx = -dy / len, ny = dx / len;
+      if (s.ext) { const e = (s.w * 0.5 * DPR) / (view.s * DPR) ; x1 -= dx / len * e; y1 -= dy / len * e; x2 += dx / len * e; y2 += dy / len * e; }
+      const w = s.w * DPR, c = s.c;
+      const V = (x, y, sgn) => { a[o++] = x; a[o++] = y; a[o++] = nx * sgn; a[o++] = ny * sgn; a[o++] = w; a[o++] = c[0]; a[o++] = c[1]; a[o++] = c[2]; a[o++] = c[3]; };
+      V(x1, y1, 1); V(x1, y1, -1); V(x2, y2, 1); V(x2, y2, 1); V(x1, y1, -1); V(x2, y2, -1);
+    }
+    return a;
+  }
+  function setStatic(list) { gl.bindBuffer(gl.ARRAY_BUFFER, bStatic); gl.bufferData(gl.ARRAY_BUFFER, lineData(list), gl.STATIC_DRAW); nStatic = list.length * 6; }
+  function setDynamic(list) { gl.bindBuffer(gl.ARRAY_BUFFER, bDyn); gl.bufferData(gl.ARRAY_BUFFER, lineData(list), gl.DYNAMIC_DRAW); nDyn = list.length * 6; }
+  function setColors(cols, his) {
+    ZONES.forEach((z, i) => {
+      const [s, n] = zrange[i], c = cols[i];
+      for (let v = s; v < s + n; v++) { zcol[v * 4] = c[0]; zcol[v * 4 + 1] = c[1]; zcol[v * 4 + 2] = c[2]; zcol[v * 4 + 3] = 1; zhi[v] = his[i]; }
+    });
+    gl.bindBuffer(gl.ARRAY_BUFFER, bZCol); gl.bufferSubData(gl.ARRAY_BUFFER, 0, zcol);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bZHi); gl.bufferSubData(gl.ARRAY_BUFFER, 0, zhi);
+  }
+  const attr = (l, b, size, stride, off) => { if (l < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, stride, off); };
+  const viewU = u => gl.uniform4f(u, view.cx, view.cy, 2 * view.s / W, 2 * view.s / H);
+  function drawLines(b, n) {
+    if (!n) return;
+    gl.useProgram(P.line); viewU(L.line.uView); gl.uniform2f(L.line.uPx, 1 / glc.width, 1 / glc.height);
+    const st = 36;
+    attr(L.line.aPos, b, 2, st, 0); attr(L.line.aNrm, b, 2, st, 8); attr(L.line.aW, b, 1, st, 16); attr(L.line.aCol, b, 4, st, 20);
+    gl.drawArrays(gl.TRIANGLES, 0, n);
+  }
+  function drawPoints(list, soft) {
+    if (!list.length) return;
+    const a = new Float32Array(list.length * 7); let o = 0;
+    for (const p of list) { a[o++] = p.x; a[o++] = p.y; a[o++] = p.size * DPR; a[o++] = p.c[0]; a[o++] = p.c[1]; a[o++] = p.c[2]; a[o++] = p.a; }
+    gl.useProgram(P.pt); viewU(L.pt.uView); gl.uniform1f(L.pt.uMaxPt, maxPt); gl.uniform1f(L.pt.uSoft, soft);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bPts); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STREAM_DRAW);
+    attr(L.pt.aPos, bPts, 2, 28, 0); attr(L.pt.aSize, bPts, 1, 28, 8); attr(L.pt.aCol, bPts, 4, 28, 12);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.drawArrays(gl.POINTS, 0, list.length);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  }
+  function drawFill(bp, bc, bh, n, tm) {
+    gl.useProgram(P.fill); viewU(L.fill.uView); gl.uniform1f(L.fill.uTime, tm); gl.uniform1f(L.fill.uScan, 1);
+    attr(L.fill.aPos, bp, 2, 0, 0); attr(L.fill.aCol, bc, 4, 0, 0); attr(L.fill.aHi, bh, 1, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, n);
+  }
+  return {
+    kind: 'webgl', setStatic, setDynamic, setColors,
+    draw(tm, glow, parts) {
+      gl.viewport(0, 0, glc.width, glc.height);
+      gl.clearColor(COL.sea[0], COL.sea[1], COL.sea[2], 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      drawFill(bCPos, bCCol, bCHi, nCV, tm);
+      drawLines(bStatic, nStatic);
+      drawFill(bZPos, bZCol, bZHi, nZV, tm);
+      drawPoints(glow, 1);
+      drawLines(bDyn, nDyn);
+      drawPoints(parts, 0);
+    }
+  };
+}
+
+/* ---------- Canvas 2D fallback renderer ---------- */
+function make2D(canvas) {
+  const c = canvas.getContext('2d');
+  let stat = [], dyn = [], cols = [], his = [];
+  const path = rings => { c.beginPath(); rings.forEach(r => r.forEach(([x, y], i) => { const [sx, sy] = toScreen(x, y); i ? c.lineTo(sx, sy) : c.moveTo(sx, sy); })); c.closePath(); };
+  const strokeList = list => { for (const s of list) { const [a, b] = [toScreen(...s.p), toScreen(...s.q)]; c.strokeStyle = rgb2css(s.c, s.c[3]); c.lineWidth = s.w; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); } };
+  return {
+    kind: '2d',
+    setStatic(l) { stat = l; }, setDynamic(l) { dyn = l; }, setColors(cs, hs) { cols = cs; his = hs; },
+    draw(tm, glow, parts) {
+      c.setTransform(DPR, 0, 0, DPR, 0, 0); c.lineCap = 'round';
+      c.fillStyle = rgb2css(COL.sea); c.fillRect(0, 0, W, H);
+      c.fillStyle = rgb2css(COL.land); CONFIG.context.forEach(z => { path(z.prings); c.fill('evenodd'); });
+      strokeList(stat);
+      ZONES.forEach((z, i) => { const col = cols[i] || COL.none, h = his[i] || 0; const m = h * (0.05 + 0.12 * (0.5 + 0.5 * Math.sin(tm * 3.2))); c.fillStyle = rgb2css([lerp(col[0], 1, m), lerp(col[1], 1, m), lerp(col[2], 1, m)]); path(z.prings); c.fill('evenodd'); });
+      c.globalCompositeOperation = 'lighter';
+      for (const g of glow) { const [x, y] = toScreen(g.x, g.y), r = g.size / 2; const gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rgb2css(g.c, g.a)); gr.addColorStop(1, rgb2css(g.c, 0)); c.fillStyle = gr; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
+      c.globalCompositeOperation = 'source-over';
+      strokeList(dyn);
+      c.globalCompositeOperation = 'lighter';
+      for (const p of parts) { const [x, y] = toScreen(p.x, p.y); c.fillStyle = rgb2css(p.c, p.a); c.beginPath(); c.arc(x, y, p.size / 2.6, 0, Math.PI * 2); c.fill(); }
+      c.globalCompositeOperation = 'source-over';
+    }
+  };
+}
+
+/* ---------- Time and date formats ---------- */
+const fmtHM = new Intl.DateTimeFormat(CONFIG.locale, {hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: CONFIG.timeZone});
+const fmtDay = new Intl.DateTimeFormat(CONFIG.locale, {day: '2-digit', month: '2-digit', year: 'numeric', timeZone: CONFIG.timeZone});
+const fmtWd = new Intl.DateTimeFormat('en-GB', {weekday: 'short', timeZone: CONFIG.timeZone});
+const mtuStart = k => sim.t0 + k * 900e3;
+const timeLabel = k => fmtHM.format(mtuStart(k)) + '–' + (k === 95 ? '24:00' : fmtHM.format(mtuStart(k + 1)));
+const dayLabel = () => fmtWd.format(sim.t0 + 12 * 3600e3) + ' ' + fmtDay.format(sim.t0 + 12 * 3600e3);
+function isoLocal(ms) {
+  const parts = {};
+  new Intl.DateTimeFormat('en-GB', {year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: CONFIG.timeZone})
+    .formatToParts(ms).forEach(p => { parts[p.type] = p.value; });
+  const off = sim.off, sign = off >= 0 ? '+' : '-';
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}${sign}${String(Math.abs(off)).padStart(2, '0')}:00`;
+}
+
+/* ---------- Overlay (labels, mix bars, graticule labels, flow arrows) ---------- */
+const OVF = '"Verdana","Tahoma","DejaVu Sans",sans-serif';
+function drawOverlay() {
+  const c = ov; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H);
+  const k = state.t, sel = zIdx();
+  // graticule labels
+  if (state.layers.graticule) {
+    c.font = `10px ${OVF}`; c.fillStyle = 'rgba(147,184,186,.7)'; c.textBaseline = 'middle';
+    for (let lat = 40; lat <= 70; lat += 5) { const [x, y] = toScreen(...proj(-12, lat)); if (x > -20 && x < W && y > 10 && y < H - 10) c.fillText(lat + '°N', Math.max(4, x), y); }
+    c.textAlign = 'center';
+    for (let lon = -10; lon <= 30; lon += 5) { const [x, y] = toScreen(...proj(lon, 34.2)); if (x > 10 && x < W - 10 && y < H - 6 && y > 0) c.fillText(Math.abs(lon) + '°' + (lon < 0 ? 'W' : 'E'), x, y); }
+    c.textAlign = 'left';
+  }
+  // flow direction chevrons at the curve middle
+  if (state.layers.flows) {
+    for (const l of LINES) {
+      const f = sim.flow[k][l.i]; if (Math.abs(f) < 0.015) continue;
+      const m = bez(l.curve, 0.5), m2 = bez(l.curve, f > 0 ? 0.53 : 0.47);
+      const [x, y] = toScreen(...m), [x2, y2] = toScreen(...m2);
+      const ang = Math.atan2(y2 - y, x2 - x);
+      c.save(); c.translate(x, y); c.rotate(ang);
+      c.fillStyle = sim.cong[k][l.i] ? 'rgba(255,179,71,.95)' : 'rgba(200,255,246,.8)';
+      c.beginPath(); c.moveTo(5, 0); c.lineTo(-3, -3.6); c.lineTo(-1, 0); c.lineTo(-3, 3.6); c.closePath(); c.fill();
+      c.restore();
+    }
+  }
+  // zone labels
+  if (state.layers.labels || state.layers.mix) {
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    ZONES.forEach((z, i) => {
+      const [x, y] = toScreen(...z.phub);
+      if (x < -40 || y < -20 || x > W + 40 || y > H + 20) return;
+      const big = z.area * view.s * view.s > 1100 || i === sel;
+      let yy = y;
+      if (state.layers.labels) {
+        c.font = `bold ${i === sel ? 11.5 : 10.5}px ${OVF}`;
+        c.strokeStyle = 'rgba(6,21,25,.92)'; c.lineWidth = 3.2; c.strokeText(z.label, x, yy); c.fillStyle = '#f2fbfa'; c.fillText(z.label, x, yy);
+        if (big) {
+          const v = state.layers.fill === 'np' ? fmtSigned(Math.round(sim.np[k][i] * 1000)) : fmtPrice(sim.price[k][i]);
+          c.font = `10px ${OVF}`; yy += 12;
+          c.strokeText(v, x, yy); c.fillStyle = '#d8ecea'; c.fillText(v, x, yy);
+        }
+      }
+      if (state.layers.mix && big) {
+        const g = genMix(sim, i, k), tot = CONFIG.techs.reduce((s, t) => s + (g[t.id] || 0), 0) || 1;
+        const bw = 38, bh = 5; let bx = x - bw / 2; const by = yy + 8;
+        c.fillStyle = 'rgba(6,21,25,.9)'; c.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+        for (const t of CONFIG.techs) { const w = bw * (g[t.id] || 0) / tot; if (w <= 0) continue; c.fillStyle = t.color; c.fillRect(bx, by, w, bh); bx += w; }
+      }
+    });
+  }
+  // vignette
+  const vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(2,8,10,.45)');
+  c.fillStyle = vg; c.fillRect(0, 0, W, H);
+}
+
+/* ---------- Render loop ---------- */
+let renderer = null, tm = 0, lastNow = performance.now(), playAcc = 0;
+const dirty = {lines: true, static: true};
+let curCol = null;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (document.hidden) { lastNow = now; return; }
+  const dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
+  if (!reduceMotion) tm += dt;
+  if (state.playing) { playAcc += dt * 2 * state.speed; if (playAcc >= 1) { const n = Math.floor(playAcc); playAcc -= n; setT((state.t + n) % 96); } }
+  const a = reduceMotion ? 1 : 1 - Math.exp(-dt / 0.07);
+  const sel = zIdx(), comp = sim.comp[state.t];
+  const his = ZONES.map((z, i) => i === sel ? 1 : i === state.hover ? 0.6 : (z.sdac && comp[i] === comp[sel] && state.layers.regions ? 0.35 : 0));
+  if (!curCol) curCol = ZONES.map((z, i) => zoneTarget(i));
+  ZONES.forEach((z, i) => { const t = zoneTarget(i), c = curCol[i]; for (let j = 0; j < 3; j++) c[j] += (t[j] - c[j]) * a; });
+  renderer.setColors(curCol, his);
+  if (dirty.static) { renderer.setStatic(staticLines()); dirty.static = false; }
+  if (dirty.lines) { renderer.setDynamic(dynamicLines()); dirty.lines = false; }
+  const glow = state.layers.glow && state.layers.fill !== 'none'
+    ? ZONES.map((z, i) => ({x: z.phub[0], y: z.phub[1], size: clamp(Math.sqrt(z.area) * view.s * 1.7, 26, 420), c: curCol[i], a: 0.2}))
+    : [];
+  renderer.draw(tm, glow, particles(tm));
+  drawOverlay();
+}
+
+/* ---------- Panels ---------- */
+const ICON = {
+  play: '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>',
+  pause: '<svg viewBox="0 0 16 16"><path d="M4.5 2.5v11M11.5 2.5v11"/></svg>',
+  book: '<svg viewBox="0 0 16 16"><path d="M2.5 3h4a1.5 1.5 0 0 1 1.5 1.5V13a1.5 1.5 0 0 0-1.5-1.5h-4zM13.5 3h-4A1.5 1.5 0 0 0 8 4.5V13a1.5 1.5 0 0 1 1.5-1.5h4z"/></svg>',
+  dl: '<svg viewBox="0 0 16 16"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11"/></svg>',
+  link: '<svg viewBox="0 0 16 16"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1"/></svg>',
+  print: '<svg viewBox="0 0 16 16"><path d="M4 6V2.5h8V6M4 11.5H2.5v-5h11v5H12M4.5 9.5h7v4h-7z"/></svg>',
+  plus: '<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>',
+  minus: '<svg viewBox="0 0 16 16"><path d="M3 8h10"/></svg>',
+  home: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5"/><path d="M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3"/></svg>'
+};
+const presetObj = () => PRESETS.find(p => p.id === state.preset);
+
+function renderScenario() {
+  const sc = presetObj();
+  $('#scenarioIn').innerHTML = `<h2 id="scenTitle">${S.scenario}</h2>
+    <div class="presets" role="group" aria-label="${S.scenario}">${PRESETS.map(p => `<button type="button" class="btn preset" data-preset="${p.id}" aria-pressed="${p.id === state.preset}">${esc(p.name)}<span class="k"><kbd>${p.key}</kbd></span></button>`).join('')}</div>
+    <p class="scen-meta">${S.delivery}: <b>${esc(dayLabel())}</b><br>${S.gate}: <b>${S.gateText}</b> · 96 × 15 min</p>
+    <p class="scen-desc">${esc(sc.desc)}</p>
+    <p class="edu"><span class="chip sim">${CONFIG.meta.dataLabel}</span> <span class="chip">${CONFIG.meta.illustrative}</span><br>${CONFIG.meta.edu}</p>`;
+  $$('#scenarioIn [data-preset]').forEach(b => b.addEventListener('click', () => setPreset(b.dataset.preset, true)));
+}
+
+function legendHTML() {
+  if (state.layers.fill === 'price') {
+    const n = PSTOPS.length - 1;
+    const grad = PSTOPS.map((s, i) => `${rgb2css(s[1])} ${(i / n * 100).toFixed(1)}%`).join(',');
+    return `<div class="bar" style="background:linear-gradient(90deg,${grad})"></div>
+      <div class="ticks">${CONFIG.legendTicks.map(v => `<span style="left:${(legendPos(v) * 100).toFixed(1)}%">${v < 0 ? '−' + nf0.format(-v) : nf0.format(v)}</span>`).join('')}</div>
+      <div class="cap">${S.legendPrice}</div>`;
+  }
+  if (state.layers.fill === 'np') {
+    const m = CONFIG.npScale.max;
+    return `<div class="bar" style="background:linear-gradient(90deg,${CONFIG.npScale.imp},${CONFIG.npScale.zero},${CONFIG.npScale.exp})"></div>
+      <div class="ticks"><span style="left:0%">−${nf0.format(m)}</span><span style="left:50%">0</span><span style="left:100%">+${nf0.format(m)}</span></div>
+      <div class="cap">${S.legendNp}</div>`;
+  }
+  return '';
+}
+function renderLayers() {
+  const L = state.layers;
+  const tog = (key, label, sw) => `<label class="lay"><input type="checkbox" data-layer="${key}" ${L[key] ? 'checked' : ''}><span class="sw" style="${sw}"></span>${label}</label>`;
+  $('#layersIn').innerHTML = `<h2 id="layTitle">${S.layers}</h2>
+    <div class="hint" style="margin-top:6px">${S.fill}</div>
+    <div class="seg" role="group" aria-label="${S.fill}">${[['price', S.fillPrice], ['np', S.fillNp], ['none', S.fillNone]].map(([v, t]) => `<button type="button" class="btn" data-fill="${v}" aria-pressed="${L.fill === v}">${t}</button>`).join('')}</div>
+    <div class="lay-group">
+      ${tog('flows', S.layFlows, 'background:radial-gradient(circle,#c8fff6 30%,transparent 35%) 0 50%/6px 6px repeat-x')}
+      ${tog('regions', S.layRegions, 'height:3px;background:var(--flare)')}
+      ${tog('glow', S.layGlow, 'background:radial-gradient(circle,#f2a541,transparent 70%)')}
+      ${tog('mix', S.layMix, 'background:linear-gradient(90deg,#7fd3ff 0 30%,#ffd34d 30% 55%,#3d8bfd 55% 70%,#b5876c 70%)')}
+      ${tog('labels', S.layLabels, 'border:1px solid var(--sounding)')}
+      ${tog('graticule', S.layGrat, 'background:repeating-linear-gradient(90deg,var(--contour-hi) 0 1px,transparent 1px 5px)')}
+    </div>
+    <div class="legend" id="legend">${legendHTML()}</div>`;
+  $$('#layersIn [data-fill]').forEach(b => b.addEventListener('click', () => { state.layers.fill = b.dataset.fill; renderLayers(); dirty.lines = true; scheduleSave(); }));
+  $$('#layersIn [data-layer]').forEach(inp => inp.addEventListener('change', () => {
+    state.layers[inp.dataset.layer] = inp.checked; dirty.lines = true; dirty.static = true; scheduleSave();
+  }));
+}
+
+function renderKpis() {
+  const q = sim.kpi[state.t];
+  const p = v => `${fmtPrice(v)} <small>€/MWh</small>`;
+  $('#kpis').innerHTML = [
+    [S.kAvg, p(q.avg)], [S.kSpread, p(q.spread)], [S.kRegions, nf0.format(q.regions)],
+    [S.kCong, `${q.ncg} <small>${S.of} ${NL}</small>`], [S.kRent, fmtEuro(q.rent)]
+  ].map(([l, v]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+}
+
+const withN = n => n === 1 ? S.withOne : S.withN.replace('{n}', n);
+function regionMembers(i, k) { const c = sim.comp[k]; return ZONES.map((z, j) => j).filter(j => j !== i && ZONES[i].sdac && c[j] === c[i]); }
+
+function buildZonePanel() {
+  const i = zIdx(), z = ZONES[i];
+  $('#zoneIn').innerHTML = `
+    <div class="z-head"><div><div class="z-code" id="zoneTitle">${esc(z.label)}</div><div class="z-name">${esc(z.name)}</div></div>
+      <span class="chip z-badge ${z.sdac ? 'ok' : 'bad'}">${z.sdac ? S.inSdac : S.notSdac}</span></div>
+    <div class="z-price"><span class="z-swatch" id="zSw"></span><div><div><span class="big" id="zPrice"></span> <span class="u">€/MWh</span></div><div class="z-when" id="zWhen"></div></div></div>
+    <div class="stats">
+      <div class="stat"><div class="l">${S.np}</div><div class="v" id="zNp"></div></div>
+      <div class="stat"><div class="l">${S.region}</div><div class="v" id="zReg"></div></div>
+      <div class="stat"><div class="l">${S.demand}</div><div class="v" id="zDem"></div></div>
+      <div class="stat"><div class="l">${S.resid}</div><div class="v" id="zRes"></div></div>
+    </div>
+    ${z.note ? `<p class="z-note">${esc(z.note)}</p>` : ''}
+    <div class="z-sec"><h3>${S.region}</h3><div class="region-chips" id="zChips"></div></div>
+    <div class="z-sec"><h3>${S.curve} <span>${S.curveHint}</span></h3><canvas class="chart" id="cPrice" aria-label="${S.curve}" role="img"></canvas></div>
+    <div class="z-sec"><h3>${S.npCurve}</h3><canvas class="chart" id="cNp" aria-label="${S.npCurve}" role="img"></canvas></div>
+    <div class="z-sec"><h3>${S.mix} <span id="zGen"></span></h3><div class="mix" id="zMix"></div><div class="mix-legend" id="zMixL"></div></div>
+    <div class="z-sec"><h3>${S.borders}</h3><ul class="flows" id="zFlows"></ul></div>
+    <div class="z-actions">
+      <button type="button" class="btn" id="bCsv">${ICON.dl}${S.exportCsv} <kbd>E</kbd></button>
+      <button type="button" class="btn" id="bLink">${ICON.link}${S.copyLink} <kbd>C</kbd></button>
+      <button type="button" class="btn" id="bPrint">${ICON.print}${S.print}</button>
+    </div>`;
+  $('#bCsv').addEventListener('click', exportCsv);
+  $('#bLink').addEventListener('click', copyLink);
+  $('#bPrint').addEventListener('click', () => window.print());
+  for (const id of ['cPrice', 'cNp']) {
+    const cv = $('#' + id);
+    const pick = e => { const r = cv.getBoundingClientRect(); setT(clamp(Math.floor((e.clientX - r.left) / r.width * 96), 0, 95)); };
+    cv.addEventListener('pointerdown', e => { pick(e); cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => { if (e.buttons) pick(e); });
+  }
+  buildPrint();
+  updateZonePanel();
+}
+
+function updateZonePanel() {
+  const i = zIdx(), z = ZONES[i], k = state.t, pr = sim.price[k][i], npv = sim.np[k][i] * 1000;
+  $('#zSw').style.background = rgb2css(priceColor(pr));
+  $('#zPrice').textContent = fmtPrice(pr);
+  $('#zWhen').textContent = `${timeLabel(k)} · ${S.mtu} ${k + 1} ${S.of} 96`;
+  $('#zNp').innerHTML = `${fmtMW(npv)} <span class="hint">${npv >= 0 ? S.export : S.import}</span>`;
+  const mem = regionMembers(i, k);
+  $('#zReg').textContent = !z.sdac ? '—' : mem.length ? withN(mem.length) : S.alone;
+  $('#zDem').textContent = nf1.format(sim.zd[i].D[k]) + ' GW';
+  $('#zRes').textContent = nf1.format(sim.zd[i].RL[k] + z.p.nuc * MD.nucMinShare + z.p.must) + ' GW';
+  $('#zChips').innerHTML = !z.sdac ? `<span class="hint">${S.notSdac}</span>` : mem.length
+    ? mem.map(j => `<button type="button" data-z="${ZONES[j].id}">${esc(ZONES[j].label)}</button>`).join('')
+    : `<span class="hint">${S.alone}</span>`;
+  $$('#zChips [data-z]').forEach(b => b.addEventListener('click', () => selectZone(b.dataset.z)));
+  // mix
+  const g = genMix(sim, i, k), tot = CONFIG.techs.reduce((s, t) => s + (g[t.id] || 0), 0) || 1;
+  $('#zGen').textContent = `${S.gen} ${nf1.format(tot)} GW${g.curtailed > 0.05 ? ' · ' + nf1.format(g.curtailed) + ' GW ' + S.curtailed : ''}`;
+  $('#zMix').innerHTML = CONFIG.techs.map(t => `<i style="width:${(100 * (g[t.id] || 0) / tot).toFixed(2)}%;background:${t.color}" title="${t.name}"></i>`).join('');
+  $('#zMixL').innerHTML = CONFIG.techs.filter(t => (g[t.id] || 0) > 0.005 || t.id !== 'short').map(t => `<div><span class="sw" style="background:${t.color}"></span>${t.name}<span class="v">${nf1.format(g[t.id] || 0)}</span></div>`).join('');
+  // border flows
+  const rows = LINES.filter(l => l.a === i || l.b === i).map(l => {
+    const f = sim.flow[k][l.i] * (l.a === i ? 1 : -1); // + = export from this zone
+    const other = ZONES[l.a === i ? l.b : l.a];
+    const cap = f >= 0 ? (l.a === i ? l.capAB : l.capBA) : (l.a === i ? l.capBA : l.capAB);
+    return {other, f, cap, cg: sim.cong[k][l.i]};
+  }).sort((a, b) => Math.abs(b.f) - Math.abs(a.f));
+  $('#zFlows').innerHTML = rows.map(r => `<li><span class="dir">${r.f >= 0 ? '→' : '←'} ${esc(r.other.label)}</span>
+      <span class="meter" title="${nf0.format(Math.abs(r.f) * 1000)} / ${nf0.format(r.cap * 1000)} MW"><i class="${r.cg ? 'cong' : ''}" style="width:${(100 * Math.min(1, Math.abs(r.f) / (r.cap || 1))).toFixed(1)}%"></i></span>
+      <span class="mw">${nf0.format(Math.abs(r.f) * 1000)} MW${r.cg ? ' <span style="color:var(--flare)">●</span>' : ''}</span></li>`).join('')
+    + `<li class="hint" style="display:block;margin-top:2px">● ${S.congested} · ATC in MW (illustrative)</li>`;
+  drawCharts();
+}
+
+function sizeCanvas(cv) {
+  const r = cv.getBoundingClientRect(), w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+  if (cv.width !== w * DPR || cv.height !== h * DPR) { cv.width = w * DPR; cv.height = h * DPR; }
+  const c = cv.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, w, h);
+  return {c, w, h};
+}
+function drawCharts() {
+  const i = zIdx(), k = state.t;
+  // price curve
+  const cp = $('#cPrice'); if (!cp) return;
+  { const {c, w, h} = sizeCanvas(cp);
+    const vals = sim.price.map(p => p[i]), avg = sim.kpi.map(q => q.avg);
+    let lo = Math.min(0, ...vals, ...avg), hi = Math.max(10, ...vals, ...avg);
+    const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+    const L = 40, R = 6, T = 8, B = 16;
+    const X = j => L + (w - L - R) * (j + 0.5) / 96, Y = v => T + (h - T - B) * (1 - (v - lo) / (hi - lo));
+    c.font = `9.5px ${OVF}`; c.fillStyle = '#93b8ba'; c.textAlign = 'right'; c.textBaseline = 'middle';
+    c.strokeStyle = 'rgba(70,214,200,.12)'; c.lineWidth = 1;
+    const step = niceStep((hi - lo) / 4);
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke(); c.fillText(fmtSigned0(v), L - 4, Y(v)); }
+    c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    for (let hh = 0; hh <= 24; hh += 6) c.fillText(String(hh).padStart(2, '0'), L + (w - L - R) * hh / 24, h - 4);
+    // negative area
+    c.fillStyle = 'rgba(95,178,240,.22)'; c.beginPath(); c.moveTo(X(0), Y(0));
+    vals.forEach((v, j) => c.lineTo(X(j), Y(Math.min(0, v)))); c.lineTo(X(95), Y(0)); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(226,241,239,.5)'; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(L, Y(0)); c.lineTo(w - R, Y(0)); c.stroke();
+    c.strokeStyle = 'rgba(147,184,186,.85)'; c.setLineDash([4, 3]); c.beginPath(); avg.forEach((v, j) => j ? c.lineTo(X(j), Y(v)) : c.moveTo(X(j), Y(v))); c.stroke(); c.setLineDash([]);
+    c.lineWidth = 1.8; c.strokeStyle = '#46d6c8'; c.beginPath(); vals.forEach((v, j) => j ? c.lineTo(X(j), Y(v)) : c.moveTo(X(j), Y(v))); c.stroke();
+    c.strokeStyle = '#ffb347'; c.lineWidth = 1; c.beginPath(); c.moveTo(X(k), T); c.lineTo(X(k), h - B); c.stroke();
+    c.fillStyle = '#ffb347'; c.beginPath(); c.arc(X(k), Y(vals[k]), 3.5, 0, Math.PI * 2); c.fill();
+  }
+  // net position bars
+  { const {c, w, h} = sizeCanvas($('#cNp'));
+    const vals = sim.np.map(p => p[i] * 1000), m = Math.max(100, ...vals.map(Math.abs));
+    const L = 40, R = 6, mid = h / 2, bw = (w - L - R) / 96;
+    c.font = `9.5px ${OVF}`; c.fillStyle = '#93b8ba'; c.textAlign = 'right'; c.textBaseline = 'middle';
+    c.fillText('+' + nf0.format(m), L - 4, 7); c.fillText('−' + nf0.format(m), L - 4, h - 7); c.fillText('0', L - 4, mid);
+    vals.forEach((v, j) => { const bh = (h / 2 - 3) * Math.abs(v) / m; c.fillStyle = j === k ? '#ffb347' : v >= 0 ? '#3ddc97' : '#b48cff'; c.fillRect(L + j * bw + 0.3, v >= 0 ? mid - bh : mid, Math.max(1, bw - 0.6), bh); });
+    c.strokeStyle = 'rgba(226,241,239,.35)'; c.beginPath(); c.moveTo(L, mid); c.lineTo(w - R, mid); c.stroke();
+  }
+}
+function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(Math.max(1e-9, x)))), n = x / p; return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * p; }
+const fmtSigned0 = v => (v < 0 ? '−' : '') + nf0.format(Math.abs(Math.round(v)));
+
+/* ---------- Dock ---------- */
+function buildDock() {
+  $('#dock').innerHTML = `<div class="dock-row">
+      <button type="button" class="btn icon" id="bPlay" aria-label="${S.play}">${ICON.play}</button>
+      <div class="dock-time"><span class="t" id="dT"></span><span class="m" id="dM"></span></div>
+      <button type="button" class="btn" id="bSpeed" aria-label="${S.speed}">1×</button>
+      <button type="button" class="btn" id="bGloss">${ICON.book}${S.glossary} <kbd>G</kbd></button>
+    </div>
+    <div class="scrub"><canvas id="cStrip" aria-hidden="true"></canvas>
+      <input type="range" id="rT" min="0" max="95" step="1" value="${state.t}" aria-label="${S.mtu}">
+      <div class="hours" aria-hidden="true"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span></div></div>`;
+  $('#bPlay').addEventListener('click', togglePlay);
+  $('#bSpeed').addEventListener('click', () => { state.speed = state.speed >= 4 ? 1 : state.speed * 2; $('#bSpeed').textContent = state.speed + '×'; scheduleSave(); });
+  $('#bGloss').addEventListener('click', e => openGlossary(e.currentTarget));
+  $('#rT').addEventListener('input', e => setT(+e.target.value));
+  $('#bSpeed').textContent = state.speed + '×';
+}
+function updateDock() {
+  const k = state.t;
+  $('#dT').textContent = timeLabel(k);
+  $('#dM').textContent = `${S.mtu} ${k + 1} ${S.of} 96 · ${dayLabel()}`;
+  const r = $('#rT'); if (+r.value !== k) r.value = k;
+  r.setAttribute('aria-valuetext', `${timeLabel(k)}, ${ZONES[zIdx()].label} ${fmtPrice(sim.price[k][zIdx()])} €/MWh`);
+  const {c, w, h} = sizeCanvas($('#cStrip'));
+  const i = zIdx(), cw = w / 96;
+  for (let j = 0; j < 96; j++) { c.fillStyle = rgb2css(priceColor(sim.price[j][i])); c.fillRect(j * cw, 0, Math.ceil(cw), h); }
+  c.strokeStyle = '#fff'; c.lineWidth = 2; c.strokeRect(k * cw + 1, 1, Math.max(2, cw - 2), h - 2);
+}
+function togglePlay() {
+  state.playing = !state.playing;
+  const b = $('#bPlay'); b.innerHTML = state.playing ? ICON.pause : ICON.play; b.setAttribute('aria-label', state.playing ? S.pause : S.play);
+  b.setAttribute('aria-pressed', state.playing);
+  $('#kpis').setAttribute('aria-live', state.playing ? 'off' : 'polite');
+  $('#zoneIn').setAttribute('aria-live', state.playing ? 'off' : 'polite');
+}
+
+/* ---------- Map controls and HUD ---------- */
+function buildMapCtl() {
+  const html = `<button type="button" class="btn" data-z="in" aria-label="${S.zoomIn}">${ICON.plus}</button>
+    <button type="button" class="btn" data-z="out" aria-label="${S.zoomOut}">${ICON.minus}</button>
+    <button type="button" class="btn" data-z="fit" aria-label="${S.zoomReset}">${ICON.home}</button>`;
+  for (const el of [$('#mapctl'), $('#mctl')]) {
+    el.innerHTML = html;
+    $$('[data-z]', el).forEach(b => b.addEventListener('click', () => mapZoom(b.dataset.z)));
+  }
+}
+function mapZoom(kind) {
+  const fr = freeRect(), cx = (fr.l + fr.r) / 2, cy = (fr.t + fr.b) / 2;
+  if (kind === 'in') zoomAt(cx, cy, 1.35); else if (kind === 'out') zoomAt(cx, cy, 1 / 1.35); else { fitView(); dirty.lines = true; }
+  updateHud();
+}
+let hudPos = null;
+function updateHud() {
+  const [lon, lat] = hudPos ? unproj(...toWorld(hudPos[0], hudPos[1])) : unproj(view.cx, view.cy);
+  const kmPerPx = EARTH_KM / view.s;
+  const target = 90 * kmPerPx, p = Math.pow(10, Math.floor(Math.log10(target)));
+  const km = [1, 2, 5, 10].map(m => m * p).reverse().find(v => v <= target) || p;
+  const fmtC = (v, pos, neg) => nf2.format(Math.abs(v)) + '° ' + (v >= 0 ? pos : neg);
+  $('#hud').innerHTML = `<span>${fmtC(lat, 'N', 'S')} · ${fmtC(lon, 'E', 'W')}</span><span class="sb"><i style="width:${(km / kmPerPx).toFixed(0)}px"></i>${nf0.format(km)} km</span><span>LAEA 10°E 52°N</span>`;
+}
+
+/* ---------- Tooltip ---------- */
+function showTip(i, px, py) {
+  const tip = $('#tip');
+  if (i < 0) { tip.style.display = 'none'; return; }
+  const z = ZONES[i], k = state.t, mem = regionMembers(i, k);
+  tip.innerHTML = `<b>${esc(z.label)}</b> ${esc(z.name)}<br><span class="p">${fmtPrice(sim.price[k][i])} €/MWh · ${S.np} ${fmtMW(sim.np[k][i] * 1000)}</span><br>
+    <span class="hint">${!z.sdac ? S.notSdac : mem.length ? S.region + ' ' + withN(mem.length) : S.alone}</span>`;
+  tip.style.display = 'block';
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = clamp(px + 14, 4, W - tw - 4) + 'px'; tip.style.top = clamp(py + 14, 4, H - th - 4) + 'px';
+}
+
+/* ---------- Actions ---------- */
+function setT(k) {
+  k = clamp(Math.round(k), 0, 95);
+  if (k === state.t && sim) { updateDock(); return; }
+  state.t = k; dirty.lines = true;
+  renderKpis(); updateDock(); updateZonePanel();
+  scheduleSave();
+}
+function setPreset(id, resetTime) {
+  if (!PRESETS.some(p => p.id === id)) return;
+  state.preset = id; sim = getSim(id);
+  if (resetTime) state.t = presetObj().startMtu;
+  dirty.lines = true;
+  renderScenario(); renderKpis(); buildZonePanel(); updateDock(); positionCards();
+  scheduleSave();
+}
+function selectZone(id) {
+  if (!(id in ZI)) return;
+  state.zone = id; dirty.lines = true;
+  buildZonePanel(); updateDock(); scheduleSave();
+  if (isMobile()) showTab('zone', false);
+}
+function cycleZone(d) {
+  const order = ZONES.map(z => z.id);
+  selectZone(order[(order.indexOf(state.zone) + d + order.length) % order.length]);
+}
+
+/* ---------- CSV, link, print ---------- */
+function csvText() {
+  const i = zIdx(), z = ZONES[i], dec = s => s.replace('.', ',');
+  const rows = [['delivery_start', 'delivery_end', 'mtu', 'zone', 'price_eur_mwh', 'net_position_mw', 'coupled_region_zones', 'scenario', 'data'].join(';')];
+  for (let k = 0; k < 96; k++) {
+    rows.push([isoLocal(mtuStart(k)), isoLocal(mtuStart(k + 1)), k + 1, z.label, dec(sim.price[k][i].toFixed(2)),
+      Math.round(sim.np[k][i] * 1000), z.sdac ? regionMembers(i, k).length + 1 : 1, presetObj().id, 'simulated'].join(';'));
+  }
+  return '﻿' + rows.join('\r\n') + '\r\n';
+}
+function exportCsv() {
+  try {
+    const blob = new Blob([csvText()], {type: 'text/csv;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `coupling_${ZONES[zIdx()].label}_${presetObj().date}_simulated.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(S.csvDone);
+  } catch (e) { toast(String(e.message || e)); }
+}
+function hashString() {
+  const on = ['flows', 'regions', 'glow', 'mix', 'labels', 'graticule'].filter(k => state.layers[k]).join(',');
+  return `#p=${state.preset}&t=${state.t}&z=${state.zone}&f=${state.layers.fill}&l=${on}`;
+}
+function copyLink() {
+  const url = location.href.split('#')[0] + hashString();
+  const done = () => toast(S.copied), fail = () => toast(S.copyFail);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fail);
+    else fail();
+  } catch (e) { fail(); }
+}
+function buildPrint() {
+  const i = zIdx(), z = ZONES[i], sc = presetObj();
+  const cols = [0, 1, 2, 3].map(q => `<table><thead><tr><th>Time</th><th>€/MWh</th><th>NP MW</th></tr></thead><tbody>${
+    Array.from({length: 24}, (_, r) => { const k = q * 24 + r; return `<tr><td>${fmtHM.format(mtuStart(k))}</td><td>${fmtPrice(sim.price[k][i])}</td><td>${fmtSigned(Math.round(sim.np[k][i] * 1000))}</td></tr>`; }).join('')
+  }</tbody></table>`).join('');
+  $('#printSheet').innerHTML = `<h1>Coupling · ${esc(z.label)} ${esc(z.name)}</h1>
+    <p>${esc(sc.name)} · ${S.delivery} ${esc(dayLabel())} · 96 MTUs of 15 minutes · ${S.gate} ${S.gateText}</p>
+    <p>${CONFIG.meta.dataLabel} · ${CONFIG.meta.illustrative} · ${CONFIG.meta.edu}${z.sdac ? '' : ' · ' + esc(z.note || S.notSdac)}</p>
+    <div class="cols">${cols}</div>
+    <p class="foot">Day min ${fmtPrice(Math.min(...sim.price.map(p => p[i])))} · max ${fmtPrice(Math.max(...sim.price.map(p => p[i])))} €/MWh. Model: ATC market coupling with illustrative zone data. Map projection: ${CONFIG.projection.name}.</p>`;
+}
+
+/* ---------- Toast ---------- */
+let toastT = 0;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1900); }
+
+/* ---------- Glossary drawer ---------- */
+const gl = $('#glossary'), scrim = $('#scrim'); let glOpener = null;
+function buildGlossary() {
+  gl.innerHTML = `<header><h2 id="glossTitle">${S.glossary}</h2><button type="button" class="btn" id="glClose">${S.close} <kbd>Esc</kbd></button></header>
+    <div class="body"><dl>${CONFIG.glossary.map(([t, de, d]) => `<dt>${esc(t)}${de && de !== t ? `<small>${esc(de)}</small>` : ''}</dt><dd>${esc(d)}</dd>`).join('')}</dl>
+    <div class="facts"><b>Facts used</b><ul style="margin:6px 0 0;padding-left:18px">${CONFIG.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+    <p style="margin:8px 0 0">${CONFIG.meta.dataLabel}: all other numbers are illustrative. ${CONFIG.meta.edu}</p></div></div>`;
+  $('#glClose').addEventListener('click', closeGlossary);
+  scrim.addEventListener('click', closeGlossary);
+}
+function openGlossary(opener) { glOpener = opener || document.activeElement; gl.hidden = false; scrim.hidden = false; $('#glClose').focus(); }
+function closeGlossary() { if (gl.hidden) return; gl.hidden = true; scrim.hidden = true; if (glOpener && glOpener.focus) glOpener.focus(); }
+
+/* ---------- Help dialog ---------- */
+const help = $('#help'), helpBtn = $('.shell-help');
+function buildHelp() {
+  help.innerHTML = `<div class="help-in"><h2 id="helpTitle">${S.helpTitle}</h2><p>${S.helpIntro}</p>
+    <table><thead><tr>${S.controlsHead.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>
+    ${S.controls.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2].split(' · ').map(x => `<kbd>${esc(x)}</kbd>`).join(' ')}</td></tr>`).join('')}
+    </tbody></table><p class="hint">${S.helpNote}</p>
+    <form method="dialog"><button class="btn" type="submit" id="helpClose">${S.close}</button></form></div>`;
+  help.addEventListener('close', () => helpBtn.focus());
+  help.addEventListener('click', e => { if (e.target === help) help.close(); });
+}
+function toggleHelp() {
+  if (help.open) help.close();
+  else { closeGlossary(); help.showModal(); $('#helpClose').focus(); }
+}
+helpBtn.addEventListener('click', toggleHelp);
+
+/* ---------- Mobile tabs ---------- */
+let activeTab = 'zone';
+function buildTabs() {
+  $('#tabs').innerHTML = [['zone', S.zone], ['layers', S.layers], ['scenario', S.scenario]]
+    .map(([id, t]) => `<button type="button" class="btn" data-tab="${id}" aria-pressed="${id === activeTab}">${t}</button>`).join('');
+  $$('#tabs [data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab, true)));
+  showTab(activeTab, false);
+}
+function showTab(id, scroll) {
+  activeTab = id;
+  for (const t of ['zone', 'layers', 'scenario']) $('#' + t).classList.toggle('show', t === id);
+  $$('#tabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === id));
+  if (id === 'zone') requestAnimationFrame(drawCharts);
+  if (scroll) $('#' + id).scrollIntoView({block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth'});
+}
+
+/* ---------- Pointer and wheel on the map ---------- */
+const ptrs = new Map(); let drag = null, pinch = null, moved = false;
+const localXY = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+stage.addEventListener('pointerdown', e => {
+  const [x, y] = localXY(e);
+  try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  ptrs.set(e.pointerId, [x, y]);
+  if (ptrs.size === 1) { drag = {x, y, cx: view.cx, cy: view.cy}; moved = false; }
+  else if (ptrs.size === 2) { const [a, b] = Array.from(ptrs.values()); pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s: view.s}; drag = null; moved = true; }
+});
+stage.addEventListener('pointermove', e => {
+  const [x, y] = localXY(e);
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [x, y]);
+  if (pinch && ptrs.size >= 2) {
+    const [a, b] = Array.from(ptrs.values()), d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (pinch.s * d / pinch.d) / view.s);
+    return;
+  }
+  if (drag) {
+    const dx = x - drag.x, dy = y - drag.y;
+    if (!moved && Math.hypot(dx, dy) > 5) { moved = true; stage.classList.add('grab'); showTip(-1); }
+    if (moved) { view.cx = drag.cx - dx / view.s; view.cy = drag.cy + dy / view.s; dirty.lines = true; }
+  }
+  hudPos = [x, y]; updateHud();
+  if (!drag || !moved) {
+    const z = e.pointerType === 'mouse' ? zoneAt(x, y) : -1;
+    if (z !== state.hover) { state.hover = z; dirty.lines = true; }
+    if (e.pointerType === 'mouse') showTip(z, x, y);
+  }
+});
+function endPtr(e) {
+  const [x, y] = localXY(e);
+  if (drag && !moved && ptrs.size === 1) { const z = zoneAt(x, y); if (z >= 0) selectZone(ZONES[z].id); }
+  ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch = null;
+  if (ptrs.size === 0) { drag = null; stage.classList.remove('grab'); scheduleSave(); }
+}
+stage.addEventListener('pointerup', endPtr);
+stage.addEventListener('pointercancel', endPtr);
+stage.addEventListener('pointerleave', () => { if (!drag) { state.hover = -1; dirty.lines = true; showTip(-1); hudPos = null; updateHud(); } });
+stage.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = localXY(e); zoomAt(x, y, Math.exp(-e.deltaY * 0.0015)); updateHud(); }, {passive: false});
+
+/* ---------- Keyboard ---------- */
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (e.key === '?' || (e.key === '/' && e.shiftKey)) { e.preventDefault(); toggleHelp(); return; }
+  if (e.key === 'Escape') { if (!gl.hidden) { e.preventDefault(); closeGlossary(); } return; }
+  if (help.open) return;
+  if (e.ctrlKey || e.metaKey) return;
+  const typing = tag === 'input' && e.target.type !== 'checkbox' || tag === 'textarea' || tag === 'select';
+  if (e.altKey && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+    e.preventDefault(); const st = 60 / view.s;
+    if (e.key === 'ArrowLeft') view.cx -= st; if (e.key === 'ArrowRight') view.cx += st;
+    if (e.key === 'ArrowUp') view.cy += st; if (e.key === 'ArrowDown') view.cy -= st;
+    dirty.lines = true; updateHud(); return;
+  }
+  if (tag === 'input' && e.target.type === 'range' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key) && !e.shiftKey) return;
+  if (typing) return;
+  switch (e.key) {
+    case ' ': if (tag === 'button') return; e.preventDefault(); togglePlay(); break;
+    case 'ArrowRight': e.preventDefault(); setT(state.t + (e.shiftKey ? 4 : 1)); break;
+    case 'ArrowLeft': e.preventDefault(); setT(state.t - (e.shiftKey ? 4 : 1)); break;
+    case 'Home': e.preventDefault(); setT(0); break;
+    case 'End': e.preventDefault(); setT(95); break;
+    case '[': cycleZone(-1); break;
+    case ']': cycleZone(1); break;
+    case '+': case '=': mapZoom('in'); break;
+    case '-': case '_': mapZoom('out'); break;
+    case '0': mapZoom('fit'); break;
+    case 'g': case 'G': gl.hidden ? openGlossary(document.activeElement) : closeGlossary(); break;
+    case 'e': case 'E': exportCsv(); break;
+    case 'c': case 'C': copyLink(); break;
+    default: { const p = PRESETS.find(x => x.key === e.key); if (p) setPreset(p.id, true); }
+  }
+});
+
+/* ---------- Persistence ---------- */
+let saveT = 0;
+function scheduleSave() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    store.set({preset: state.preset, t: state.t, zone: state.zone, layers: state.layers, speed: state.speed});
+    try { history.replaceState(null, '', hashString()); } catch (e) { /* file:// or sandbox */ }
+  }, 300);
+}
+function loadState() {
+  const saved = store.get();
+  if (saved) {
+    if (PRESETS.some(p => p.id === saved.preset)) state.preset = saved.preset;
+    if (Number.isInteger(saved.t)) state.t = clamp(saved.t, 0, 95);
+    if (saved.zone in ZI) state.zone = saved.zone;
+    if (saved.layers) for (const k in state.layers) if (k in saved.layers) state.layers[k] = saved.layers[k];
+    if ([1, 2, 4].includes(saved.speed)) state.speed = saved.speed;
+  }
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.has('p') && PRESETS.some(p => p.id === h.get('p'))) { state.preset = h.get('p'); if (!h.has('t')) state.t = presetObj().startMtu; }
+  if (h.has('t')) { const t = parseInt(h.get('t'), 10); if (!isNaN(t)) state.t = clamp(t, 0, 95); }
+  if (h.has('z') && h.get('z') in ZI) state.zone = h.get('z');
+  if (h.has('f') && ['price', 'np', 'none'].includes(h.get('f'))) state.layers.fill = h.get('f');
+  if (h.has('l')) { const on = h.get('l').split(','); ['flows', 'regions', 'glow', 'mix', 'labels', 'graticule'].forEach(k => { state.layers[k] = on.includes(k); }); }
+}
+
+/* ---------- Layout ---------- */
+function positionCards() {
+  const sc = $('#scenario'), ly = $('#layers');
+  if (isMobile()) { ly.style.top = ''; ly.style.maxHeight = ''; return; }
+  const top = sc.offsetTop + sc.offsetHeight + 10;
+  ly.style.top = top + 'px';
+  const mainH = $('#app').clientHeight;
+  ly.style.maxHeight = Math.max(160, mainH - top - 12) + 'px';
+  ly.style.overflow = 'auto';
+}
+let lastMobile = null;
+function resize() {
+  const r = stage.getBoundingClientRect();
+  W = Math.max(1, r.width); H = Math.max(1, r.height); DPR = Math.min(2, window.devicePixelRatio || 1);
+  for (const c of [glc, ovc]) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); }
+  const mob = isMobile();
+  if (mob !== lastMobile || !view.min) { fitView(); lastMobile = mob; }
+  positionCards();
+  dirty.lines = true; dirty.static = true;
+  updateHud();
+  if (sim) { drawCharts(); updateDock(); }
+}
+let resizeT = 0;
+window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(resize, 80); });
+window.addEventListener('hashchange', () => {
+  const before = hashString(); loadState();
+  if (hashString() !== before) { sim = getSim(state.preset); renderLayers(); setPreset(state.preset, false); }
+});
+
+/* ---------- Init ---------- */
+(function init() {
+  if (CONFIG.shell === false) document.body.classList.add('no-shell');
+  loadState();
+  sim = getSim(state.preset);
+  const r = stage.getBoundingClientRect();
+  W = Math.max(1, r.width); H = Math.max(1, r.height); DPR = Math.min(2, window.devicePixelRatio || 1);
+  for (const c of [glc, ovc]) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); }
+  renderer = makeGL(glc) || make2D(glc);
+  if (renderer.kind !== 'webgl') { $('#glnote').hidden = false; $('#glnoteText').textContent = S.glFallback; }
+  stage.dataset.renderer = renderer.kind;
+  renderScenario(); renderLayers(); renderKpis(); buildDock(); buildMapCtl(); buildGlossary(); buildHelp(); buildTabs();
+  lastMobile = isMobile(); fitView();
+  buildZonePanel(); updateDock(); positionCards(); updateHud();
+  if (state.speed !== 1) $('#bSpeed').textContent = state.speed + '×';
+  requestAnimationFrame(frame);
+  // expose a small read-only handle for testing and the console
+  window.coupling = {state, get sim() { return sim; }, ZONES, LINES, csvText, renderer: () => renderer.kind, setT, setPreset, selectZone, toScreen};
+})();
+</script>
+</body>
+</html>

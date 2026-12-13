@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paper Trail · Opus 5.5 · Ten Worlds</title>
+<meta name="description" content="Neu in München? Deine persönliche Behördenroute: Anmeldung, Steuer-ID, Krankenversicherung, Rundfunkbeitrag und mehr, in der richtigen Reihenfolge und mit echten Fristen.">
+<meta name="theme-color" content="#d7efee">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d7efee'/%3E%3Cpath d='M8 6v8a6 6 0 0 0 6 6h4a6 6 0 0 1 6 6' fill='none' stroke='%2300877a' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='7' r='3.5' fill='%23fff' stroke='%2314232b' stroke-width='2'/%3E%3Ccircle cx='24' cy='26' r='3.5' fill='%2314232b'/%3E%3C/svg%3E">
+<style>
+:root{
+  --isarwasser:#d7efee;
+  --isar-tief:#b9e0de;
+  --bahnsteig:#ffffff;
+  --asphalt:#14232b;
+  --fahrplan:#4a5d66;
+  --leise:#e7f3f2;
+  --wohnen:#00877a;
+  --geld:#9a5c00;
+  --gesund:#c4314b;
+  --familie:#6a46b8;
+  --mobil:#1667b5;
+  --alarm:#b3261e;
+  --ok:#1f7a3a;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --r:14px;
+  --u:8px;
+  --shadow:0 1px 2px #14232b1a,0 8px 24px #14232b14;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{background:var(--isarwasser);color:var(--asphalt);-webkit-text-size-adjust:100%}
+body{
+  font:15px/1.45 var(--font);
+  background-color:var(--isarwasser);
+  background-image:radial-gradient(#14232b1c 1px,transparent 1.2px);
+  background-size:24px 24px;
+  color:var(--asphalt);
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  height:100vh;height:100dvh;
+  overflow:hidden;
+}
+body.no-shell{grid-template-rows:1fr}
+body.no-shell .shell-header,body.no-shell .shell-footer{display:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--mobil);outline-offset:2px;border-radius:6px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:200;background:var(--asphalt);color:#fff;padding:10px 14px;font-weight:700;text-decoration:none;border-radius:8px}
+.skip:focus{top:8px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- Shell ---------- */
+.shell-header{
+  height:42px;display:flex;align-items:center;gap:14px;padding:0 16px;
+  background:var(--bahnsteig);border-bottom:1px solid #14232b22;
+  font-size:13px;font-weight:600;
+}
+.shell-home{display:flex;align-items:center;gap:7px;text-decoration:none;white-space:nowrap}
+.shell-home svg{width:20px;height:20px;display:block}
+.shell-collection{text-decoration:none;color:var(--fahrplan);white-space:nowrap}
+.shell-collection:hover,.shell-home:hover{text-decoration:underline}
+.shell-index{background:var(--asphalt);color:#fff;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;letter-spacing:.06em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.shell-spacer{flex:1}
+.shell-title{font-weight:800;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.lang{display:flex;border:1.5px solid var(--asphalt);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;padding:4px 10px;font-size:12px;font-weight:700;letter-spacing:.06em;min-height:28px}
+.lang button[aria-pressed="true"]{background:var(--asphalt);color:#fff}
+.shell-help{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--asphalt);background:transparent;font-weight:800;font-size:15px;line-height:1}
+.shell-help:hover{background:var(--asphalt);color:#fff}
+.shell-footer{
+  min-height:36px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;
+  padding:6px 16px;background:var(--bahnsteig);border-top:1px solid #14232b22;
+  font-size:11.5px;color:var(--fahrplan);
+}
+.shell-footer a{color:var(--asphalt);font-weight:600}
+.shell-footer .dot{color:#14232b66}
+
+/* ---------- App frame ---------- */
+#app{
+  min-height:0;overflow:hidden;
+  display:grid;grid-template-columns:320px minmax(0,1fr) 380px;gap:16px;
+  padding:16px;
+}
+.panel{
+  min-height:0;overflow:auto;background:var(--bahnsteig);border-radius:var(--r);box-shadow:var(--shadow);
+  overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#14232b33 transparent;
+}
+.panel-head{
+  position:sticky;top:0;z-index:5;background:var(--bahnsteig);
+  padding:14px 18px 12px;border-bottom:1px solid #14232b14;
+}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--fahrplan);margin:0}
+.panel-head h2{margin:2px 0 0;font-size:20px;font-weight:800;letter-spacing:-.015em;line-height:1.15}
+
+/* ---------- Questions ---------- */
+#questions form{padding:6px 18px 18px}
+.q{border:0;margin:0;padding:14px 0 12px;border-bottom:1px dashed #14232b22}
+.q:last-of-type{border-bottom:0}
+.q legend{padding:0;float:left;width:100%;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;margin-bottom:8px}
+.q legend .qn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--asphalt);color:#fff;font-size:11.5px;font-weight:800;flex:none}
+.q legend+*{clear:both}
+.field{display:grid;gap:4px;margin:6px 0}
+.field label{font-size:12.5px;color:var(--fahrplan);font-weight:600}
+.field input[type=date],.field input[type=number]{
+  width:100%;min-height:40px;border:1.5px solid #14232b40;border-radius:10px;padding:6px 10px;background:#fff;
+  font-variant-numeric:tabular-nums;
+}
+.field input:focus{border-color:var(--mobil);outline:none;box-shadow:0 0 0 3px #1667b533}
+.field input[aria-invalid="true"]{border-color:var(--alarm)}
+.err{color:var(--alarm);font-size:12.5px;font-weight:600;min-height:0}
+.err:empty{display:none}
+.hint{font-size:12px;color:var(--fahrplan);margin:2px 0 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{
+  display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:999px;
+  border:1.5px solid #14232b33;background:#fff;font-size:13.5px;font-weight:600;cursor:pointer;
+  transition:background .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease);
+}
+.seg input:checked+span{background:var(--asphalt);color:#fff;border-color:var(--asphalt)}
+.seg input:focus-visible+span{outline:3px solid var(--mobil);outline-offset:2px}
+.seg label:hover span{border-color:var(--asphalt)}
+.stepper{display:flex;align-items:center;gap:8px;margin-top:8px}
+.stepper button{width:40px;height:40px;border-radius:50%;border:1.5px solid #14232b40;background:#fff;font-size:18px;font-weight:700}
+.stepper button:hover{border-color:var(--asphalt)}
+.stepper output{min-width:96px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 10px;border-radius:10px;border:1.5px solid #14232b22;cursor:pointer;font-size:13.5px;font-weight:600}
+.checks label:hover{border-color:var(--asphalt)}
+.checks input{width:18px;height:18px;accent-color:var(--asphalt);flex:none}
+.visa{margin-top:10px}
+.visa[hidden]{display:none}
+
+/* ---------- Route map (hero) ---------- */
+#route{position:relative;display:flex;flex-direction:column}
+#route .panel-head{display:grid;gap:10px}
+.route-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.route-sum{margin:2px 0 0;font-size:13px;color:var(--fahrplan)}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 13px;border-radius:999px;
+  border:1.5px solid var(--asphalt);background:#fff;font-weight:700;font-size:13px;white-space:nowrap;
+  transition:background .18s var(--ease),color .18s var(--ease);
+}
+.btn svg{width:16px;height:16px;flex:none}
+.btn:hover{background:var(--asphalt);color:#fff}
+.btn.primary{background:var(--asphalt);color:#fff}
+.btn.primary:hover{background:#0a151b}
+.btn kbd{font:700 10px/1 var(--font);border:1px solid currentColor;border-radius:4px;padding:2px 4px;opacity:.7}
+.progress{display:flex;align-items:center;gap:12px}
+.pbar{flex:1;height:10px;border-radius:999px;background:var(--leise);overflow:hidden;position:relative}
+.pbar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;background:linear-gradient(90deg,var(--wohnen),var(--mobil));transition:width .5s var(--ease)}
+.ptext{font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--fahrplan)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:18px;height:6px;border-radius:3px;background:var(--c)}
+.banner{margin:12px 18px 0;padding:12px 14px;border-radius:12px;font-weight:600;font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
+.banner[hidden]{display:none}
+.banner.done{background:#e3f4e8;color:#14532d}
+.banner.warn{background:#fdecea;color:#7a1712}
+.banner svg{width:20px;height:20px;flex:none;margin-top:1px}
+
+.map{position:relative;padding:18px 18px 28px;--dcol:104px;--tcol:44px}
+.station{
+  position:relative;display:grid;grid-template-columns:var(--dcol) var(--tcol) minmax(0,1fr) auto;
+  align-items:start;min-height:92px;cursor:pointer;
+}
+.station .when{padding:12px 10px 0 0;text-align:right;font-variant-numeric:tabular-nums}
+.when b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.when small{display:block;font-size:11.5px;color:var(--fahrplan);font-weight:600}
+.track{position:relative;align-self:stretch}
+.track::before{ /* segment from previous station into this one */
+  content:"";position:absolute;left:50%;top:0;height:26px;width:8px;transform:translateX(-50%);
+  background:var(--cin,var(--c));border-radius:0 0 4px 4px;
+}
+.track::after{ /* segment from this station onward */
+  content:"";position:absolute;left:50%;top:26px;bottom:0;width:8px;transform:translateX(-50%);
+  background:var(--cout,var(--c));
+}
+.station.first .track::before{display:none}
+.station.last .track::after{display:none}
+.station.pale .track::after,.station.pale-in .track::before{opacity:.38}
+.dotm{
+  position:absolute;left:50%;top:26px;transform:translate(-50%,-50%);
+  width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--c);z-index:2;
+  display:grid;place-items:center;transition:background .3s var(--ease),transform .3s var(--ease);
+}
+.dotm svg{width:12px;height:12px;opacity:0;transition:opacity .2s}
+.station.interchange .dotm{width:30px;height:30px;border-color:var(--asphalt);border-width:4px;box-shadow:0 0 0 3px #fff inset}
+.station.done .dotm{background:var(--c)}
+.station.interchange.done .dotm{background:var(--asphalt)}
+.station.done .dotm svg{opacity:1}
+.station.warn .dotm{border-color:var(--alarm);background:#fff}
+.body{padding:10px 8px 18px 10px;min-width:0}
+.lineLabel{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ct)}
+.body{display:block;width:100%;border:0;background:transparent;text-align:left;cursor:pointer;border-radius:10px}
+.lineLabel,.st-title,.office{display:block}
+.st-title{margin:1px 0 2px;font-size:16px;font-weight:700;line-height:1.25;letter-spacing:-.005em}
+ol.map{list-style:none;margin:0}
+.office{font-size:12.5px;color:var(--fahrplan);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--leise);color:var(--asphalt);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip.legal{background:var(--asphalt);color:#fff}
+.chip.illu{background:#fff;border:1.5px dashed #14232b66;padding:2px 8px}
+.chip.late{background:var(--alarm);color:#fff}
+.chip.soon{background:#fff1d6;color:#6b3d00}
+.chip.ok{background:#e3f4e8;color:#14532d}
+.chip.expect{background:#e9e4f7;color:#3c2580}
+.station.done .st-title{text-decoration:line-through;text-decoration-thickness:2px;color:var(--fahrplan)}
+.tick{
+  margin:12px 0 0 4px;width:40px;height:40px;border-radius:12px;border:2px solid #14232b40;background:#fff;
+  display:grid;place-items:center;transition:background .2s var(--ease),border-color .2s var(--ease);
+}
+.tick svg{width:20px;height:20px;opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s var(--ease)}
+.tick:hover{border-color:var(--asphalt)}
+.station.done .tick{background:var(--asphalt);border-color:var(--asphalt);color:#fff}
+.station.done .tick svg{opacity:1;transform:none}
+.station::before{ /* selection plate */
+  content:"";position:absolute;inset:2px -8px 6px -8px;border-radius:14px;background:transparent;z-index:-1;
+  transition:background .2s var(--ease);
+}
+.station:hover::before{background:#14232b08}
+.station.sel::before{background:var(--leise);box-shadow:inset 0 0 0 1.5px #14232b1f}
+.map{isolation:isolate}
+.tram{
+  position:absolute;left:calc(18px + var(--dcol) + var(--tcol)/2);top:0;z-index:4;width:34px;height:34px;
+  transform:translate(-50%,-50%);pointer-events:none;
+  transition:top .7s var(--ease),opacity .3s;
+}
+.tram .pill{position:absolute;inset:0;border-radius:10px;background:var(--asphalt);display:grid;place-items:center;box-shadow:0 4px 10px #14232b40}
+.tram svg{width:20px;height:20px}
+.tram .pulse{position:absolute;inset:-8px;border-radius:16px;border:3px solid var(--asphalt);opacity:0;animation:pulse 2.2s var(--ease) infinite}
+@keyframes pulse{0%{opacity:.5;transform:scale(.8)}80%,100%{opacity:0;transform:scale(1.25)}}
+.station.next .dotm{opacity:0}
+.terminus{display:flex;align-items:center;gap:10px;padding:6px 0 0 calc(var(--dcol) + 2px);font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--fahrplan)}
+.terminus i{width:40px;height:12px;border-radius:6px;background:var(--asphalt)}
+.terminus.start{padding:0 0 0 var(--dcol);align-items:flex-end}
+.terminus.start span{padding-bottom:4px}
+.terminus.start i{width:8px;height:34px;flex:none;border-radius:4px 4px 0 0;margin-left:calc(var(--tcol)/2 - 4px);margin-right:calc(var(--tcol)/2 - 4px);border-radius:6px;background:var(--wohnen)}
+.terminus b{color:var(--asphalt);letter-spacing:0;text-transform:none;font-size:13px}
+
+/* ---------- Detail ---------- */
+#detail{display:flex;flex-direction:column}
+.dcard{padding:0 0 18px;position:relative}
+.stripe{height:10px;background:var(--c)}
+.dhead{padding:16px 20px 12px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.dicon{width:48px;height:48px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center}
+.dicon svg{width:26px;height:26px}
+.dhead h2{margin:0;font-size:22px;overflow-wrap:anywhere;hyphens:auto;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.dhead .lineLabel{display:block;margin-bottom:2px}
+.facts{margin:0 20px;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;padding:12px 0;border-top:1px solid #14232b14;border-bottom:1px solid #14232b14;font-size:14px}
+.facts dt{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--fahrplan);padding-top:2px}
+.facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.facts dd .sub{display:block;font-weight:500;color:var(--fahrplan);font-size:12.5px}
+.why{margin:14px 20px 0;font-size:14px;line-height:1.55}
+.why p{margin:0 0 8px}
+.docs{margin:14px 20px 0}
+.docs h3{margin:0 0 8px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--fahrplan);display:flex;justify-content:space-between}
+.docs ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.docs li label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--leise);cursor:pointer;font-size:13.5px;min-height:40px}
+.docs input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--asphalt);flex:none}
+.docs input:checked+span{text-decoration:line-through;color:var(--fahrplan)}
+.dactions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 20px 0}
+.dnav{display:flex;justify-content:space-between;gap:8px;margin:12px 20px 0}
+.dnav .btn{flex:1;justify-content:center}
+.disclaimer{margin:16px 20px 0;font-size:12px;color:var(--fahrplan);border-left:3px solid var(--isar-tief);padding:4px 0 4px 10px}
+
+/* ---------- Tabs (mobile) ---------- */
+.tabs{display:none}
+.toast{
+  position:fixed;left:50%;bottom:64px;transform:translate(-50%,20px);opacity:0;z-index:300;
+  background:var(--asphalt);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;font-size:13.5px;
+  transition:opacity .25s var(--ease),transform .25s var(--ease);pointer-events:none;max-width:90vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Help ---------- */
+dialog{border:0;border-radius:18px;padding:0;max-width:640px;width:calc(100% - 32px);box-shadow:0 24px 64px #14232b55;color:var(--asphalt)}
+dialog::backdrop{background:#14232b80}
+.dlg{padding:22px 24px 20px;max-height:85dvh;overflow:auto}
+.dlg h2{margin:0 0 6px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.dlg p{margin:0 0 12px;font-size:14px}
+.dlg table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 14px}
+.dlg th,.dlg td{text-align:left;padding:7px 8px;border-bottom:1px solid #14232b18;vertical-align:top}
+.dlg th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fahrplan)}
+.dlg kbd{font:700 11px/1 var(--font);border:1px solid #14232b55;border-radius:4px;padding:2px 5px;background:var(--leise)}
+.dlg .close{float:right;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--asphalt);background:#fff;font-size:18px;font-weight:700}
+
+#printSheet{display:none}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1180px){
+  #app{grid-template-columns:290px minmax(0,1fr) 330px;gap:12px;padding:12px}
+  .map{--dcol:88px}
+}
+@media (max-width:900px){
+  body{overflow:hidden}
+  #app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;padding:10px 10px 0;gap:0}
+  .panel{grid-row:1;grid-column:1;border-radius:14px 14px 0 0}
+  #app[data-tab="q"] #route,#app[data-tab="q"] #detail,
+  #app[data-tab="r"] #questions,#app[data-tab="r"] #detail,
+  #app[data-tab="d"] #questions,#app[data-tab="d"] #route{display:none}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);grid-row:2;background:var(--bahnsteig);border-top:1px solid #14232b18;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+  .tabs button{border:0;background:transparent;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:700;border-radius:10px;color:var(--fahrplan)}
+  .tabs button svg{width:20px;height:20px}
+  .tabs button[aria-selected="true"]{color:var(--asphalt);background:var(--leise)}
+  .map{--dcol:62px;--tcol:34px;padding:14px 10px 24px}
+  .tram{left:calc(10px + var(--dcol) + var(--tcol)/2);width:30px;height:30px}
+  .when b{font-size:15px}
+  .when small{font-size:10.5px}
+  .station{min-height:84px}
+  .st-title{font-size:15px}
+  .tools .btn span.l{display:none}
+  .tools .btn{padding:6px 11px}
+  .btn kbd{display:none}
+  .toast{bottom:84px}
+}
+@media (max-width:600px){
+  .shell-collection{display:none}
+  .shell-header{gap:8px;padding:0 10px}
+  .shell-home span{display:none}
+  .shell-title{font-size:14px}
+  .shell-footer{font-size:10.5px;gap:0 6px;padding:4px 10px;min-height:32px}
+  .route-top h2{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+
+/* ---------- Print ---------- */
+@media print{
+  @page{size:A4;margin:14mm 14mm 16mm}
+  html,body{background:#fff!important;height:auto!important;overflow:visible!important;display:block!important;font-size:10.5pt}
+  body>*:not(#printSheet){display:none!important}
+  #printSheet{display:block!important;color:#000}
+  #printSheet h1{font-size:20pt;margin:0 0 2mm;letter-spacing:-.02em}
+  #printSheet .meta{font-size:9.5pt;margin:0 0 5mm;color:#333}
+  #printSheet table{width:100%;border-collapse:collapse}
+  #printSheet th{font-size:8pt;text-transform:uppercase;letter-spacing:.08em;text-align:left;border-bottom:1.5pt solid #000;padding:1.5mm 2mm}
+  #printSheet td{border-bottom:.5pt solid #999;padding:2mm;vertical-align:top;font-size:9.5pt}
+  #printSheet tr{break-inside:avoid}
+  #printSheet .box{display:inline-block;width:4.5mm;height:4.5mm;border:1.2pt solid #000;border-radius:1mm;text-align:center;line-height:4mm;font-weight:800}
+  #printSheet .ln{display:inline-block;width:3mm;height:3mm;border-radius:50%;margin-right:1.5mm;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printSheet ul{margin:1mm 0 0;padding-left:4mm;font-size:8.5pt;color:#222}
+  #printSheet .foot{margin-top:5mm;font-size:8.5pt;color:#333}
+  #printSheet .dn td{color:#666}
+}
+</style>
+</head>
+<body data-project="07" data-slug="paper-trail" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="app">
+<a class="skip" href="#app">Skip to content</a>
+<header class="shell-header">
+  <a class="shell-home" href="https://mehditalebi.dev">← <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#d7efee"/><path d="M8 6v8a6 6 0 0 0 6 6h4a6 6 0 0 1 6 6" fill="none" stroke="#00877a" stroke-width="4" stroke-linecap="round"/><circle cx="8" cy="7" r="3.5" fill="#fff" stroke="#14232b" stroke-width="2"/><circle cx="24" cy="26" r="3.5" fill="#14232b"/></svg><span>mehditalebi.dev</span></a>
+  <a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>
+  <span class="shell-index">07 / 10</span>
+  <span class="shell-spacer"></span>
+  <span class="shell-title">Paper Trail</span>
+  <div class="lang" role="group" aria-label="Sprache / Language">
+    <button type="button" data-lang="de" aria-pressed="true">DE</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+  <button type="button" class="shell-help" aria-label="Help">?</button>
+</header>
+
+<main id="app" data-tab="r" tabindex="-1">
+  <section class="panel" id="questions" aria-labelledby="qTitle">
+    <div class="panel-head">
+      <p class="kicker" data-t="qKicker"></p>
+      <h2 id="qTitle" data-t="qTitle"></h2>
+    </div>
+    <form id="qForm" novalidate>
+      <fieldset class="q">
+        <legend><span class="qn">1</span><span data-t="q1"></span></legend>
+        <div class="field">
+          <label for="fMove" data-t="moveLabel"></label>
+          <input type="date" id="fMove" required aria-describedby="eMove">
+          <div class="err" id="eMove" role="alert"></div>
+        </div>
+        <div class="field">
+          <label for="fStart" data-t="startLabel"></label>
+          <input type="date" id="fStart" aria-describedby="eStart hStart">
+          <p class="hint" id="hStart" data-t="startHint"></p>
+          <div class="err" id="eStart" role="alert"></div>
+        </div>
+      </fieldset>
+      <fieldset class="q">
+        <legend><span class="qn">2</span><span data-t="q2"></span></legend>
+        <div class="seg" id="segC"></div>
+        <div class="field visa" id="visaBox" hidden>
+          <label for="fVisa" data-t="visaLabel"></label>
+          <input type="number" id="fVisa" min="14" max="365" step="1" inputmode="numeric" aria-describedby="eVisa hVisa">
+          <p class="hint" id="hVisa" data-t="visaHint"></p>
+          <div class="err" id="eVisa" role="alert"></div>
+        </div>
+      </fieldset>
+      <fieldset class="q">
+        <legend><span class="qn">3</span><span data-t="q3"></span></legend>
+        <div class="seg" id="segW"></div>
+      </fieldset>
+      <fieldset class="q">
+        <legend><span class="qn">4</span><span data-t="q4"></span></legend>
+        <div class="seg" id="segP"></div>
+        <div class="stepper">
+          <button type="button" id="kMinus" aria-label="−">−</button>
+          <output id="kOut" aria-live="polite"></output>
+          <button type="button" id="kPlus" aria-label="+">+</button>
+        </div>
+      </fieldset>
+      <fieldset class="q">
+        <legend><span class="qn">5</span><span data-t="q5"></span></legend>
+        <div class="seg" id="segH"></div>
+      </fieldset>
+      <fieldset class="q">
+        <legend><span class="qn">6</span><span data-t="q6"></span></legend>
+        <div class="checks" id="chkX"></div>
+      </fieldset>
+      <button type="button" class="btn" id="resetBtn"></button>
+    </form>
+  </section>
+
+  <section class="panel" id="route" aria-labelledby="rTitle">
+    <div class="panel-head">
+      <div class="route-top">
+        <div>
+          <p class="kicker" data-t="rKicker"></p>
+          <h2 id="rTitle" data-t="rTitle"></h2>
+          <p class="route-sum" id="rSum" aria-live="polite"></p>
+        </div>
+        <div class="tools">
+          <button type="button" class="btn primary" id="icsBtn"></button>
+          <button type="button" class="btn" id="printBtn"></button>
+          <button type="button" class="btn" id="linkBtn"></button>
+        </div>
+      </div>
+      <div class="progress">
+        <div class="pbar" role="progressbar" aria-valuemin="0" id="pbar"><i></i></div>
+        <span class="ptext" id="ptext" aria-live="polite"></span>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="banner warn" id="warnBanner" hidden></div>
+    <div class="banner done" id="doneBanner" hidden></div>
+    <ol class="map" id="map"></ol>
+  </section>
+
+  <section class="panel" id="detail" aria-labelledby="dTitle" aria-live="polite"></section>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+</main>
+
+<footer class="shell-footer">
+  <span>Nº 07 · Paper Trail</span><span class="dot">·</span>
+  <span>Built by Claude Opus 5.5 from one prompt</span><span class="dot">·</span>
+  <span>Style: Metropolitan</span><span class="dot">·</span>
+  <span>Ohne Gewähr</span><span class="dot">·</span>
+  <a href="07-paper-trail.txt">Prompt</a><span class="dot">·</span>
+  <a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a><span class="dot">·</span>
+  <span>© 2026 Mehdi Talebi</span>
+</footer>
+
+<dialog id="help" aria-labelledby="hTitle">
+  <div class="dlg" id="helpBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printSheet" aria-hidden="true"></div>
+
+<script>
+// Edit this block to adapt the page.
+const CONFIG = {
+  shell: true,
+  defaultLang: 'de',          // German first …
+  autoEnglish: true,          // … but open in English when the browser language is not German and nothing is saved
+  storageKey: 'paper-trail-07',
+  city: 'München',
+  icsFile: 'paper-trail-muenchen.ics',
+  printFoot: 'Paper Trail · mehditalebi.dev',
+
+  // Rule constants. "illustrative" = typical value, not a fixed legal number. Check before you rely on it.
+  rules: {
+    anmeldungDays:   { value: 14,  year: 2026, illustrative: false, ref: '§17 Abs. 1 BMG' },
+    wohnungsgeberDays:{ value: 14, year: 2026, illustrative: false, ref: '§19 BMG' },
+    rundfunk:        { amount: 18.36, days: 30, year: 2025, illustrative: true },   // € per month and flat
+    deutschlandticket:{ amount: 63, year: 2026, illustrative: false, leadDays: 7 },  // € per month
+    kindergeld:      { amount: 259, year: 2026, illustrative: true, backMonths: 6 },  // € per child and month
+    visaDays:        { value: 90,  year: 2026, illustrative: true },   // default validity of the entry visa
+    steuerIdDays:    { value: 21,  year: 2026, illustrative: true },   // typical post delay after Anmeldung
+    bankDays:        { value: 7,   year: 2026, illustrative: true },
+    finanzamt:       { months: 1,  year: 2026, illustrative: false, ref: '§138 Abs. 1b AO' },
+    licence:         { months: 6,  year: 2026, illustrative: false, ref: '§29 FeV' },
+    carDays:         { value: 30,  year: 2026, illustrative: true },
+    employerDays:    { value: 3,   year: 2026, illustrative: true },
+    enrolDays:       { value: -14, year: 2026, illustrative: true },
+    alarmDays: 3,
+    soonDays: 7
+  },
+
+  // Sample answers on first load (move-in date is computed: first day of next month).
+  sample: { c: 'eu', w: 'emp', p: 0, k: 0, h: 'yes', x: ['bank'], v: 90 },
+
+  lines: [
+    { id: 'wohnen',  color: '#00877a', text: '#00756a', de: 'Wohnen',      en: 'Housing',  icon: 'house' },
+    { id: 'geld',    color: '#9a5c00', text: '#8a5200', de: 'Geld & Steuer', en: 'Money & tax', icon: 'coin' },
+    { id: 'gesund',  color: '#c4314b', text: '#b02a42', de: 'Gesundheit',  en: 'Health',   icon: 'cross' },
+    { id: 'familie', color: '#6a46b8', text: '#5b3aa5', de: 'Familie & Aufenthalt', en: 'Family & residence', icon: 'family' },
+    { id: 'mobil',   color: '#1667b5', text: '#145ea6', de: 'Mobilität',   en: 'Mobility', icon: 'tram' }
+  ],
+
+  questions: {
+    c: [ { v: 'eu', de: 'EU / EWR / Schweiz', en: 'EU / EEA / Switzerland' },
+         { v: 'non', de: 'Nicht-EU', en: 'Non-EU' } ],
+    w: [ { v: 'emp', de: 'Angestellt', en: 'Employed' },
+         { v: 'self', de: 'Selbstständig', en: 'Self-employed' },
+         { v: 'stud', de: 'Studium', en: 'Student' } ],
+    p: [ { v: 0, de: 'Allein', en: 'On my own' },
+         { v: 1, de: 'Mit Partner/in', en: 'With partner' } ],
+    h: [ { v: 'yes', de: 'Mietvertrag', en: 'Rental contract' },
+         { v: 'sub', de: 'Untermiete / befristet', en: 'Sublet / temporary' },
+         { v: 'no', de: 'Noch keine Wohnung', en: 'No flat yet' } ],
+    x: [ { v: 'bank', de: 'Ich brauche ein Bankkonto', en: 'I need a bank account' },
+         { v: 'car', de: 'Ich bringe ein Auto mit', en: 'I bring a car' },
+         { v: 'licence', de: 'Ich habe einen Nicht-EU-Führerschein', en: 'I have a non-EU driving licence' },
+         { v: 'ticket', de: 'Ich will das Deutschlandticket', en: 'I want the Deutschlandticket' } ],
+    maxKids: 6
+  },
+
+  // The route. need: all tags must apply. after: steps that must come first (if present).
+  // anchor: move | start | anm | sid.  offset: days, or a rule key.  kind: legal | illustrative | expect | warn
+  steps: [
+    { id: 'flat', line: 'wohnen', need: ['noflat'], anchor: 'move', offset: 0, kind: 'warn', first: true,
+      de: { t: 'Zuerst eine Wohnung finden', o: 'Wohnungsmarkt · Vermieter/in', w: 'Die Anmeldung braucht eine Adresse, in der du wirklich wohnst. Ohne Wohnung gibt es keine Anmeldung, und ohne Anmeldung keine Steuer-ID. Ein Hotel oder eine Ferienwohnung zählt meist nicht. Auch ein Zimmer zur Untermiete genügt, wenn der Hauptmieter die Wohnungsgeberbestätigung unterschreibt.' },
+      en: { t: 'Find a flat first', o: 'Housing market · landlord', w: 'The Anmeldung needs an address where you really live. No flat means no Anmeldung, and no Anmeldung means no tax ID. A hotel or a holiday flat usually does not count. A sublet room is enough if the main tenant signs the landlord confirmation.' },
+      docs: [ { de: 'Pass oder Personalausweis', en: 'Passport or ID card' },
+              { de: 'Einkommensnachweis oder Arbeitsvertrag', en: 'Proof of income or employment contract' },
+              { de: 'SCHUFA-Auskunft (falls vorhanden)', en: 'SCHUFA credit report (if you have one)' } ] },
+
+    { id: 'wgb', line: 'wohnen', need: ['addr'], anchor: 'move', offset: 0, kind: 'illustrative', ref: 'wohnungsgeberDays',
+      de: { t: 'Wohnungsgeberbestätigung holen', o: 'Vermieter/in oder Hauptmieter/in', w: 'Der Wohnungsgeber bestätigt schriftlich, dass du eingezogen bist. Er muss das innerhalb von {wgbDays} Tagen tun (§19 BMG). Bitte am Einzugstag darum, dann ist die Anmeldung rechtzeitig möglich. Ein Mietvertrag ersetzt diese Bestätigung nicht.' },
+      en: { t: 'Get the landlord confirmation', o: 'Landlord or main tenant', w: 'The landlord confirms in writing that you moved in ("Wohnungsgeberbestätigung"). The law gives them {wgbDays} days (§19 BMG). Ask for it on move-in day, so that you can register in time. A rental contract does not replace this form.' },
+      docs: [ { de: 'Formular „Wohnungsgeberbestätigung“, unterschrieben', en: 'Form "Wohnungsgeberbestätigung", signed' },
+              { de: 'Namen aller Personen, die einziehen', en: 'Names of all persons who move in' },
+              { de: 'Einzugsdatum und vollständige Adresse', en: 'Move-in date and full address' } ] },
+
+    { id: 'anm', line: 'wohnen', need: [], after: ['flat', 'wgb'], anchor: 'move', offset: 'anmeldungDays', kind: 'legal', ref: 'anmeldungDays',
+      de: { t: 'Anmeldung beim Bürgerbüro', o: 'Bürgerbüro · Kreisverwaltungsreferat (KVR)', w: 'Wer in eine Wohnung zieht, muss sich innerhalb von {anmDays} Tagen anmelden (§17 Bundesmeldegesetz). Buche den Termin früh, denn freie Termine sind oft Wochen entfernt. Familienmitglieder können im selben Termin mitkommen. Du bekommst sofort eine Meldebescheinigung: Bank, Arbeitgeber und Ausländerbehörde wollen sie sehen.' },
+      en: { t: 'Register your address (Anmeldung)', o: 'Bürgerbüro · Kreisverwaltungsreferat (KVR)', w: 'Everyone who moves into a flat must register within {anmDays} days (§17 Federal Registration Act). Book the appointment early, because free slots are often weeks away. Family members can come to the same appointment. You get a registration certificate ("Meldebescheinigung") at once: the bank, the employer and the immigration office ask for it.' },
+      docs: [ { de: 'Pass oder Personalausweis (jede Person)', en: 'Passport or ID card (each person)' },
+              { de: 'Wohnungsgeberbestätigung', en: 'Landlord confirmation (Wohnungsgeberbestätigung)' },
+              { de: 'Anmeldeformular, ausgefüllt und unterschrieben', en: 'Registration form, filled in and signed' },
+              { de: 'Visum oder Aufenthaltstitel im Pass', en: 'Visa or residence title in the passport', need: ['non'] },
+              { de: 'Heiratsurkunde (mit beglaubigter Übersetzung)', en: 'Marriage certificate (with certified translation)', need: ['partner'] },
+              { de: 'Geburtsurkunden der Kinder (mit Übersetzung)', en: 'Birth certificates of the children (with translation)', need: ['kids'] } ] },
+
+    { id: 'kv', line: 'gesund', need: [], anchor: 'start', offset: 0, kind: 'legal', refText: { de: 'Versicherungspflicht', en: 'Mandatory insurance' },
+      de: { t: 'Krankenversicherung abschließen', o: 'Gesetzliche Krankenkasse oder private Versicherung', w: 'In Deutschland muss jede Person krankenversichert sein. Angestellte wählen eine gesetzliche Kasse und geben die Mitgliedsbescheinigung dem Arbeitgeber, vor dem ersten Arbeitstag. Studierende brauchen den Nachweis für die Einschreibung. Selbstständige wählen selbst zwischen gesetzlich und privat. Nach der Anmeldung bei der Kasse kommt die Sozialversicherungsnummer per Post.' },
+      en: { t: 'Get health insurance', o: 'Statutory health fund (Krankenkasse) or private insurer', w: 'Everyone in Germany must have health insurance. Employees choose a statutory fund and give the membership certificate to the employer before the first working day. Students need the proof to enrol. The self-employed choose statutory or private cover themselves. After you join a fund, the social security number arrives by post.' },
+      docs: [ { de: 'Pass oder Personalausweis', en: 'Passport or ID card' },
+              { de: 'Arbeitsvertrag oder Name des Arbeitgebers', en: 'Employment contract or employer name', need: ['emp'] },
+              { de: 'Zulassungsbescheid der Hochschule', en: 'Admission letter of the university', need: ['stud'] },
+              { de: 'Nachweis der bisherigen Versicherung (z. B. EHIC, Vorversicherung)', en: 'Proof of previous insurance (e.g. EHIC, previous policy)' },
+              { de: 'Passfoto für die Gesundheitskarte', en: 'Photo for the health card' } ] },
+
+    { id: 'enrol', line: 'gesund', need: ['stud'], after: ['kv'], anchor: 'start', offset: 'enrolDays', kind: 'illustrative',
+      de: { t: 'Einschreibung an der Hochschule', o: 'Studierendensekretariat der Hochschule', w: 'Für die Einschreibung brauchst du den Versicherungsnachweis der Krankenkasse. Die genaue Frist steht im Zulassungsbescheid; hier rechnen wir mit zwei Wochen vor Studienbeginn.' },
+      en: { t: 'Enrol at the university', o: 'Student office of the university', w: 'To enrol, you need the insurance proof from your health fund. The exact deadline is in your admission letter; here we assume two weeks before your studies start.' },
+      docs: [ { de: 'Zulassungsbescheid', en: 'Admission letter' },
+              { de: 'Versicherungsnachweis der Krankenkasse', en: 'Insurance proof from the health fund' },
+              { de: 'Zahlungsnachweis Semesterbeitrag', en: 'Proof of payment of the semester fee' },
+              { de: 'Pass und Passfoto', en: 'Passport and photo' } ] },
+
+    { id: 'rf', line: 'geld', need: ['addr'], after: ['anm'], anchor: 'move', offset: 'rundfunkDays', kind: 'illustrative',
+      de: { t: 'Rundfunkbeitrag anmelden', o: 'ARD ZDF Deutschlandradio Beitragsservice', w: 'Für jede Wohnung zahlt eine Person den Rundfunkbeitrag: {rundfunk} pro Monat (Stand {rundfunkYear}, illustrativ). Zahlt schon jemand in deiner WG, musst du nur dessen Beitragsnummer angeben. Melde dich bald nach dem Einzug an, sonst kommen später Nachforderungen. Wer BAföG bekommt, kann eine Befreiung beantragen.' },
+      en: { t: 'Register for the broadcasting fee', o: 'ARD ZDF Deutschlandradio Beitragsservice', w: 'One person in each flat pays the broadcasting fee ("Rundfunkbeitrag"): {rundfunk} per month (as of {rundfunkYear}, illustrative). If a flatmate already pays, give their contribution number instead. Register soon after you move in, or back payments follow later. Students with BAföG can apply for an exemption.' },
+      docs: [ { de: 'Neue Adresse und Einzugsdatum', en: 'New address and move-in date' },
+              { de: 'Beitragsnummer der Mitbewohner (falls vorhanden)', en: 'Contribution number of a flatmate (if any)' },
+              { de: 'IBAN für das Lastschriftmandat', en: 'IBAN for the direct debit' } ] },
+
+    { id: 'bank', line: 'geld', need: ['bank'], after: ['anm'], anchor: 'anm', offset: 'bankDays', kind: 'illustrative',
+      de: { t: 'Girokonto eröffnen', o: 'Bank oder Sparkasse', w: 'Mit Meldebescheinigung geht die Kontoeröffnung am schnellsten. Arbeitgeber, Vermieter und Krankenkasse wollen eine deutsche oder europäische IBAN. Jede Person mit legalem Aufenthalt in der EU hat Anspruch auf ein Basiskonto.' },
+      en: { t: 'Open a bank account', o: 'Bank or savings bank (Sparkasse)', w: 'With the registration certificate, a bank account opens fastest. Employers, landlords and health funds want a German or European IBAN. Everyone with a legal stay in the EU has a right to a basic account ("Basiskonto").' },
+      docs: [ { de: 'Pass oder Personalausweis', en: 'Passport or ID card' },
+              { de: 'Meldebescheinigung', en: 'Registration certificate (Meldebescheinigung)' },
+              { de: 'Aufenthaltstitel oder Visum', en: 'Residence title or visa', need: ['non'] },
+              { de: 'Arbeitsvertrag oder Immatrikulation (manche Banken)', en: 'Employment contract or enrolment (some banks)' } ] },
+
+    { id: 'sid', line: 'geld', need: [], after: ['anm'], anchor: 'anm', offset: 'steuerIdDays', kind: 'expect',
+      de: { t: 'Steuer-ID kommt per Post', o: 'Bundeszentralamt für Steuern (Brief)', w: 'Nach der Anmeldung schickt das Bundeszentralamt für Steuern deine steuerliche Identifikationsnummer per Post, meist nach etwa {sidDays} Tagen (illustrativ). Du musst dafür nichts tun. Achte darauf, dass dein Name am Briefkasten steht. Kommt nach sechs Wochen nichts, frag beim Bundeszentralamt nach.' },
+      en: { t: 'Tax ID arrives by post', o: 'Federal Central Tax Office (letter)', w: 'After your Anmeldung, the Federal Central Tax Office sends your tax ID ("Steuer-ID") by post, usually after about {sidDays} days (illustrative). You do not need to apply. Make sure your name is on the letterbox. If nothing comes after six weeks, ask the office.' },
+      docs: [ { de: 'Name am Briefkasten', en: 'Your name on the letterbox' },
+              { de: 'Brief sicher aufbewahren (gilt lebenslang)', en: 'Keep the letter safe (the number is for life)' } ] },
+
+    { id: 'emp', line: 'geld', need: ['emp'], after: ['sid', 'kv', 'bank'], anchor: 'sid', offset: 'employerDays', kind: 'illustrative',
+      de: { t: 'Unterlagen an den Arbeitgeber', o: 'Personalabteilung deines Arbeitgebers', w: 'Gib der Personalabteilung Steuer-ID, Sozialversicherungsnummer, Krankenkasse und IBAN. Ohne Steuer-ID rechnet die Lohnabrechnung mit Steuerklasse VI, also mit zu hohem Abzug. Das Geld kommt später über die Steuererklärung zurück, aber es fehlt erst einmal.' },
+      en: { t: 'Send your details to the employer', o: 'HR department of your employer', w: 'Give HR your tax ID, social security number, health fund and IBAN. Without a tax ID, payroll uses tax class VI, so too much tax is deducted. You get it back with the tax return, but you miss the money first.' },
+      docs: [ { de: 'Steuer-ID', en: 'Tax ID (Steuer-ID)' },
+              { de: 'Sozialversicherungsnummer', en: 'Social security number' },
+              { de: 'Mitgliedsbescheinigung der Krankenkasse', en: 'Health fund membership certificate' },
+              { de: 'IBAN', en: 'IBAN' },
+              { de: 'Aufenthaltstitel mit Arbeitserlaubnis', en: 'Residence title with work permit', need: ['non'] } ] },
+
+    { id: 'fa', line: 'geld', need: ['self'], after: ['anm'], anchor: 'start', offset: 'finanzamtMonths', kind: 'legal', ref: 'finanzamt',
+      de: { t: 'Finanzamt: steuerliche Erfassung', o: 'Finanzamt München · Gewerbeamt (bei Gewerbe)', w: 'Selbstständige schicken innerhalb eines Monats nach Beginn den „Fragebogen zur steuerlichen Erfassung“ an das Finanzamt (§138 AO). Danach bekommst du eine Steuernummer für deine Rechnungen. Wer ein Gewerbe betreibt (nicht Freiberufler), meldet es vor dem Start beim Gewerbeamt an.' },
+      en: { t: 'Tax office: register your business', o: 'Finanzamt München · trade office (for a trade)', w: 'Within one month of starting, the self-employed send the "Fragebogen zur steuerlichen Erfassung" to the tax office (§138 AO). You then get a tax number for your invoices. A trade business (not a liberal profession) also registers with the trade office before it starts.' },
+      docs: [ { de: 'Steuer-ID', en: 'Tax ID' },
+              { de: 'Geschätzter Umsatz und Gewinn für das erste Jahr', en: 'Estimated turnover and profit for the first year' },
+              { de: 'IBAN für Erstattungen', en: 'IBAN for refunds' },
+              { de: 'Aufenthaltstitel, der Selbstständigkeit erlaubt', en: 'Residence title that allows self-employment', need: ['non'] } ] },
+
+    { id: 'abh', line: 'familie', need: ['non'], after: ['anm', 'kv'], anchor: 'move', offset: 'visaDays', kind: 'illustrative',
+      de: { t: 'Aufenthaltstitel beantragen', o: 'Ausländerbehörde · Kreisverwaltungsreferat (KVR)', w: 'Beantrage den Aufenthaltstitel, bevor dein Einreisevisum abläuft. Die Frist hängt von deinem Visum ab; wir rechnen mit {visaDays} Tagen nach dem Einzug (in Frage 2 änderbar). Termine sind knapp, also früh buchen. Wenn der Antrag rechtzeitig vorliegt, darfst du in der Regel bis zur Entscheidung bleiben.' },
+      en: { t: 'Apply for the residence permit', o: 'Ausländerbehörde (immigration office) · KVR', w: 'Apply for your residence permit before your entry visa ends. The deadline depends on your visa; we assume {visaDays} days after you move in (change it in question 2). Appointments are rare, so book early. If you apply in time, you can normally stay until the decision.' },
+      docs: [ { de: 'Pass mit Visum', en: 'Passport with visa' },
+              { de: 'Biometrisches Passfoto', en: 'Biometric passport photo' },
+              { de: 'Meldebescheinigung', en: 'Registration certificate' },
+              { de: 'Nachweis der Krankenversicherung', en: 'Proof of health insurance' },
+              { de: 'Arbeitsvertrag', en: 'Employment contract', need: ['emp'] },
+              { de: 'Immatrikulationsbescheinigung und Finanzierungsnachweis', en: 'Enrolment certificate and proof of funds', need: ['stud'] },
+              { de: 'Geschäftsplan und Finanzierung', en: 'Business plan and financing', need: ['self'] },
+              { de: 'Mietvertrag', en: 'Rental contract' },
+              { de: 'Heirats- und Geburtsurkunden (Familiennachzug)', en: 'Marriage and birth certificates (family members)', need: ['fam'] } ] },
+
+    { id: 'kg', line: 'familie', need: ['kids'], after: ['sid', 'anm'], anchor: 'move', offset: 'kindergeldMonths', kind: 'legal', refText: { de: '§66 Abs. 3 EStG', en: '§66(3) EStG' },
+      de: { t: 'Kindergeld beantragen', o: 'Familienkasse der Bundesagentur für Arbeit', w: 'Kindergeld: {kindergeld} pro Kind und Monat (Stand {kindergeldYear}, illustrativ), für {kids} also {kgTotal} im Monat. Die Familienkasse zahlt höchstens {kgMonths} Monate rückwirkend. Stelle den Antrag also bald, nachdem die Steuer-IDs von dir und den Kindern da sind. Nicht-EU-Familien brauchen einen passenden Aufenthaltstitel.' },
+      en: { t: 'Apply for child benefit (Kindergeld)', o: 'Familienkasse (family benefits office)', w: 'Child benefit: {kindergeld} per child per month (as of {kindergeldYear}, illustrative), so {kgTotal} a month for {kids}. The office pays back for at most {kgMonths} months. Apply soon after the tax IDs for you and the children arrive. Non-EU families need a suitable residence title.' },
+      docs: [ { de: 'Steuer-ID von dir und jedem Kind', en: 'Tax ID of you and each child' },
+              { de: 'Geburtsurkunden der Kinder', en: 'Birth certificates of the children' },
+              { de: 'Meldebescheinigung', en: 'Registration certificate' },
+              { de: 'IBAN', en: 'IBAN' },
+              { de: 'Aufenthaltstitel', en: 'Residence title', need: ['non'] } ] },
+
+    { id: 'car', line: 'mobil', need: ['car'], after: ['anm'], anchor: 'move', offset: 'carDays', kind: 'illustrative',
+      de: { t: 'Auto ummelden oder zulassen', o: 'Kfz-Zulassungsstelle · KVR', w: 'Mit dem Umzug ändert sich die Adresse in den Fahrzeugpapieren. Ein Auto aus dem Ausland braucht eine deutsche Zulassung. Plane das kurz nach der Anmeldung ein; die Frist hier ist illustrativ.' },
+      en: { t: 'Register your car', o: 'Vehicle registration office (Kfz-Zulassungsstelle) · KVR', w: 'After the move, the address in the vehicle papers changes. A car from abroad needs a German registration. Plan it soon after your Anmeldung; the deadline here is illustrative.' },
+      docs: [ { de: 'Zulassungsbescheinigung Teil I und II', en: 'Registration certificate parts I and II' },
+              { de: 'eVB-Nummer der Kfz-Versicherung', en: 'Insurance confirmation number (eVB)' },
+              { de: 'Pass und Meldebescheinigung', en: 'Passport and registration certificate' },
+              { de: 'SEPA-Mandat für die Kfz-Steuer', en: 'SEPA mandate for the vehicle tax' },
+              { de: 'Gültige Hauptuntersuchung (TÜV)', en: 'Valid roadworthiness test (TÜV)' } ] },
+
+    { id: 'lic', line: 'mobil', need: ['licence'], after: ['anm'], anchor: 'move', offset: 'licenceMonths', kind: 'legal', ref: 'licence',
+      de: { t: 'Führerschein umschreiben', o: 'Führerscheinstelle · KVR', w: 'Ein Führerschein aus einem Nicht-EU-Staat gilt nach der Wohnsitznahme noch sechs Monate. Danach brauchst du einen deutschen Führerschein. Für manche Länder geht das ohne Prüfung, für andere mit Theorie- und Praxisprüfung. Starte früh, denn die Umschreibung dauert Wochen.' },
+      en: { t: 'Exchange your driving licence', o: 'Driving licence office (Führerscheinstelle) · KVR', w: 'A licence from a non-EU country stays valid for six months after you take up residence. After that you need a German licence. For some countries no test is needed, for others theory and driving tests are needed. Start early, because the exchange takes weeks.' },
+      docs: [ { de: 'Ausländischer Führerschein mit Übersetzung', en: 'Foreign licence with translation' },
+              { de: 'Biometrisches Passfoto', en: 'Biometric passport photo' },
+              { de: 'Pass und Meldebescheinigung', en: 'Passport and registration certificate' },
+              { de: 'Sehtest-Bescheinigung', en: 'Eye test certificate' } ] },
+
+    { id: 'dt', line: 'mobil', need: ['ticket'], anchor: 'start', offset: 'ticketLead', kind: 'illustrative',
+      de: { t: 'Deutschlandticket bestellen', o: 'MVG · Abo-Service', w: 'Das Deutschlandticket kostet {dticket} im Monat (Stand {dticketYear}) und gilt im Nahverkehr in ganz Deutschland, auch für U-Bahn, Tram und Bus in München. Es ist ein monatlich kündbares Abo. Bestelle es einige Tage vor dem Monat, in dem du es brauchst. Viele Arbeitgeber geben einen Zuschuss als Jobticket.' },
+      en: { t: 'Order the Deutschlandticket', o: 'MVG · subscription service', w: 'The Deutschlandticket costs {dticket} per month (as of {dticketYear}) and covers local transport in all of Germany, including Munich’s U-Bahn, trams and buses. It is a monthly subscription that you can cancel. Order it a few days before the month in which you need it. Many employers pay a share as a job ticket.' },
+      docs: [ { de: 'IBAN für das Abo', en: 'IBAN for the subscription' },
+              { de: 'E-Mail-Adresse und Smartphone (Handyticket)', en: 'E-mail address and smartphone (mobile ticket)' },
+              { de: 'Jobticket-Bescheinigung des Arbeitgebers (falls vorhanden)', en: 'Job ticket form from the employer (if any)' } ] }
+  ],
+
+  strings: {
+    de: {
+      qKicker: 'Sechs Fragen', qTitle: 'Deine Ausgangslage',
+      q1: 'Wann ziehst du ein?', moveLabel: 'Einzugsdatum in München', startLabel: 'Beginn von Arbeit oder Studium',
+      startHint: 'Leer lassen = Einzugsdatum.',
+      q2: 'Staatsangehörigkeit', visaLabel: 'Visum gültig für (Tage ab Einzug)', visaHint: 'Steht im Visum. Standard {n} Tage (illustrativ).',
+      q3: 'Was machst du hier?', q4: 'Wer zieht mit?', kids0: 'keine Kinder', kids1: '1 Kind', kidsN: '{n} Kinder',
+      kidsMinus: 'Ein Kind weniger', kidsPlus: 'Ein Kind mehr',
+      q5: 'Hast du eine Wohnung?', q6: 'Was brauchst du noch?', reset: 'Zurücksetzen',
+      errDate: 'Dieses Datum stimmt nicht. Format: TT.MM.JJJJ.', errRange: 'Bitte ein Datum zwischen {a} und {b}.',
+      errVisa: 'Bitte eine Zahl zwischen 14 und 365.', errStart: 'Der Beginn liegt mehr als 6 Monate vor dem Einzug.',
+      rKicker: 'Linienplan', rTitle: 'Deine Papier-Route',
+      sum: '{n} Stationen · Einzug {d}', sumNext: 'Nächste Station: {t}',
+      progress: '{a} von {b} Stationen', ics: 'Kalender', icsLong: 'Kalender laden (.ics)', print: 'Drucken', link: 'Link',
+      copied: 'Link kopiert. Du kannst ihn jetzt teilen.', copyFail: 'Kopieren ging nicht. Der Link steht in der Adresszeile.',
+      icsDone: 'Kalenderdatei mit {n} Terminen geladen.', icsNone: 'Keine offenen Fristen für den Kalender.',
+      by: 'bis', expected: 'erwartet ca.', today: 'heute', tomorrow: 'morgen', inDays: 'in {n} Tagen', agoDays: 'vor {n} Tagen',
+      late: 'überfällig', lateDays: 'überfällig seit {n} Tagen', done: 'erledigt', legal: 'Gesetzliche Frist', illu: 'illustrativ',
+      expectChip: 'kommt per Post', warnChip: 'zuerst', kindLegal: 'Gesetzliche Frist', kindIllu: 'Richtwert (illustrativ)',
+      kindExpect: 'Erwartetes Datum (illustrativ)', kindWarn: 'Voraussetzung',
+      what: 'Was', where: 'Wo', when: 'Wann', rule: 'Regel', docs: 'Mitbringen', docsCount: '{a}/{b}',
+      markDone: 'Als erledigt markieren', markOpen: 'Wieder öffnen', prev: 'Vorherige', next: 'Nächste',
+      tickAria: '{t} als erledigt markieren', stationAria: '{t}, {d}',
+      allDone: 'Endstation erreicht. Alle Stationen sind erledigt. Willkommen in München!',
+      lateBanner: '{n} Frist(en) überschritten. Erledige diese Stationen zuerst; meist reicht es, es sofort nachzuholen.',
+      noFlatBanner: 'Ohne Wohnung keine Anmeldung: Die Route beginnt mit der Wohnungssuche.',
+      terminus: 'Endstation', origin: 'Start · Einzug',
+      disclaimer: 'Ohne Gewähr · keine Rechtsberatung. Fristen mit „illustrativ“ sind typische Werte. Maßgeblich sind die Angaben der Behörden.',
+      tabQ: 'Fragen', tabR: 'Route', tabD: 'Station',
+      printTitle: 'Meine Papier-Route in München', printMeta: 'Einzug {m} · Beginn {s} · erstellt am {t}',
+      pBox: '✓', pStation: 'Station', pBy: 'Frist', pWhere: 'Wo', pDocs: 'Mitbringen',
+      icsDesc: 'Ort: {o}\\nMitbringen: {d}\\n\\nOhne Gewähr · keine Rechtsberatung', icsPrefix: 'Paper Trail: ',
+      helpTitle: 'So funktioniert Paper Trail',
+      helpP1: 'Beantworte links sechs Fragen. Die Route in der Mitte zeigt jeden Behördenschritt als Station, in der richtigen Reihenfolge und mit Frist ab deinem Einzugsdatum. Rechts stehen Ort, Grund und die Unterlagen zum Mitbringen.',
+      helpP2: 'Hake erledigte Stationen ab: Die Bahn fährt zur nächsten Station. Alles wird nur in deinem Browser gespeichert. Der Link enthält deine Antworten, aber keine Namen.',
+      hAction: 'Aktion', hMouse: 'Maus / Touch', hKey: 'Tastatur',
+      helpRows: [ ['Frage beantworten', 'Feld anklicken / antippen', 'Tab, Pfeile, Leertaste'],
+                  ['Station wählen', 'Station anklicken', '↑ / ↓ oder J / K'],
+                  ['Station abhaken', 'Kästchen rechts', 'Leertaste oder X'],
+                  ['Kalender laden (.ics)', 'Kalender', 'I'],
+                  ['Checkliste drucken', 'Drucken', 'P'],
+                  ['Link kopieren', 'Link', 'L'],
+                  ['Hilfe', '? oben rechts', '? / Esc'] ],
+      close: 'Schließen'
+    },
+    en: {
+      qKicker: 'Six questions', qTitle: 'Your starting point',
+      q1: 'When do you move in?', moveLabel: 'Move-in date in Munich', startLabel: 'Start of work or studies',
+      startHint: 'Leave empty = move-in date.',
+      q2: 'Citizenship', visaLabel: 'Visa valid for (days after move-in)', visaHint: 'See your visa. Default {n} days (illustrative).',
+      q3: 'What do you do here?', q4: 'Who moves with you?', kids0: 'no children', kids1: '1 child', kidsN: '{n} children',
+      kidsMinus: 'One child less', kidsPlus: 'One child more',
+      q5: 'Do you have a flat?', q6: 'What else do you need?', reset: 'Reset',
+      errDate: 'This date is not valid. Format: DD/MM/YYYY.', errRange: 'Please use a date between {a} and {b}.',
+      errVisa: 'Please use a number from 14 to 365.', errStart: 'The start is more than 6 months before the move-in.',
+      rKicker: 'Line map', rTitle: 'Your paperwork route',
+      sum: '{n} stations · move-in {d}', sumNext: 'Next station: {t}',
+      progress: '{a} of {b} stations', ics: 'Calendar', icsLong: 'Download calendar (.ics)', print: 'Print', link: 'Link',
+      copied: 'Link copied. You can share it now.', copyFail: 'Copy failed. The link is in the address bar.',
+      icsDone: 'Calendar file with {n} deadlines downloaded.', icsNone: 'No open deadlines for the calendar.',
+      by: 'by', expected: 'expected approx.', today: 'today', tomorrow: 'tomorrow', inDays: 'in {n} days', agoDays: '{n} days ago',
+      late: 'overdue', lateDays: 'overdue by {n} days', done: 'done', legal: 'Legal deadline', illu: 'illustrative',
+      expectChip: 'arrives by post', warnChip: 'first', kindLegal: 'Legal deadline', kindIllu: 'Typical value (illustrative)',
+      kindExpect: 'Expected date (illustrative)', kindWarn: 'Precondition',
+      what: 'What', where: 'Where', when: 'When', rule: 'Rule', docs: 'Bring', docsCount: '{a}/{b}',
+      markDone: 'Mark as done', markOpen: 'Open again', prev: 'Previous', next: 'Next',
+      tickAria: 'Mark {t} as done', stationAria: '{t}, {d}',
+      allDone: 'Terminus reached. All stations are done. Welcome to Munich!',
+      lateBanner: '{n} deadline(s) passed. Do these stations first; in most cases it is enough to catch up at once.',
+      noFlatBanner: 'No flat, no Anmeldung: your route starts with the flat search.',
+      terminus: 'Terminus', origin: 'Start · move-in',
+      disclaimer: 'Ohne Gewähr · keine Rechtsberatung (no warranty, no legal advice). Deadlines marked "illustrative" are typical values. The offices’ own information applies.',
+      tabQ: 'Questions', tabR: 'Route', tabD: 'Station',
+      printTitle: 'My paperwork route in Munich', printMeta: 'Move-in {m} · start {s} · made on {t}',
+      pBox: '✓', pStation: 'Station', pBy: 'Deadline', pWhere: 'Where', pDocs: 'Bring',
+      icsDesc: 'Where: {o}\\nBring: {d}\\n\\nOhne Gewähr · keine Rechtsberatung', icsPrefix: 'Paper Trail: ',
+      helpTitle: 'How Paper Trail works',
+      helpP1: 'Answer six questions on the left. The route in the middle shows each paperwork step as a station, in the correct order, with a deadline from your move-in date. The right side shows where to go, why, and what to bring.',
+      helpP2: 'Tick a station when it is done: the tram moves on to the next one. Everything stays in your browser. The link holds your answers, but no names.',
+      hAction: 'Action', hMouse: 'Mouse / touch', hKey: 'Keyboard',
+      helpRows: [ ['Answer a question', 'Click / tap the field', 'Tab, arrows, Space'],
+                  ['Select a station', 'Click the station', '↑ / ↓ or J / K'],
+                  ['Tick a station', 'Box on the right', 'Space or X'],
+                  ['Download calendar (.ics)', 'Calendar', 'I'],
+                  ['Print checklist', 'Print', 'P'],
+                  ['Copy link', 'Link', 'L'],
+                  ['Help', '? top right', '? / Esc'] ],
+      close: 'Close'
+    }
+  }
+};
+
+/* =====================================================================
+   Paper Trail · logic
+   ===================================================================== */
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const R = CONFIG.rules;
+const DAY = 864e5;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(CONFIG.storageKey) || 'null'); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+};
+
+/* ---------- Dates (date-only values live at 12:00 UTC) ---------- */
+function parseISO(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12));
+  return d.getUTCMonth() === +m[2] - 1 ? d : null;
+}
+const iso = d => d.toISOString().slice(0, 10);
+const addDays = (d, n) => new Date(d.getTime() + n * DAY);
+function addMonths(d, n) {
+  const y = d.getUTCFullYear(), m = d.getUTCMonth() + n, day = d.getUTCDate();
+  const last = new Date(Date.UTC(y, m + 1, 0, 12)).getUTCDate();
+  return new Date(Date.UTC(y, m, Math.min(day, last), 12));
+}
+const diffDays = (a, b) => Math.round((b - a) / DAY);
+function todayBerlin() {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const g = t => p.find(x => x.type === t).value;
+  return parseISO(`${g('year')}-${g('month')}-${g('day')}`);
+}
+const TODAY = todayBerlin();
+function defaultMove() {
+  return new Date(Date.UTC(TODAY.getUTCFullYear(), TODAY.getUTCMonth() + 1, 1, 12));
+}
+
+/* ---------- State ---------- */
+let lang = CONFIG.defaultLang;
+let state = null;          // answers + done ids
+let docTicks = {};         // { stepId: [docIndex, …] }
+let selId = null;
+let route = [];
+let firstPaint = true;
+
+function sampleState() {
+  const s = CONFIG.sample;
+  return { m: iso(defaultMove()), s: '', c: s.c, w: s.w, p: s.p, k: s.k, h: s.h, v: s.v, x: s.x.slice(), d: [] };
+}
+function sanitize(o) {
+  const q = CONFIG.questions, base = sampleState();
+  const pick = (val, list, def) => list.some(x => String(x.v) === String(val)) ? list.find(x => String(x.v) === String(val)).v : def;
+  const out = {
+    m: parseISO(o.m) ? o.m : base.m,
+    s: parseISO(o.s) ? o.s : '',
+    c: pick(o.c, q.c, base.c), w: pick(o.w, q.w, base.w), p: pick(o.p, q.p, base.p), h: pick(o.h, q.h, base.h),
+    k: Math.max(0, Math.min(q.maxKids, parseInt(o.k, 10) || 0)),
+    v: Math.max(14, Math.min(365, parseInt(o.v, 10) || R.visaDays.value)),
+    x: (Array.isArray(o.x) ? o.x : []).filter(v => q.x.some(e => e.v === v)),
+    d: (Array.isArray(o.d) ? o.d : []).filter(v => CONFIG.steps.some(st => st.id === v))
+  };
+  return out;
+}
+function fromHash() {
+  const h = (location.hash || '').replace(/^#/, '');
+  if (!h || !/(^|&)m=/.test(h)) return null;
+  const p = new URLSearchParams(h);
+  const list = k => (p.get(k) || '').split(',').filter(Boolean);
+  return { state: sanitize({ m: p.get('m'), s: p.get('s'), c: p.get('c'), w: p.get('w'), p: p.get('p'), k: p.get('k'), h: p.get('h'), v: p.get('v'), x: list('x'), d: list('d') }),
+           lang: p.get('l') };
+}
+function toHash() {
+  const p = new URLSearchParams();
+  p.set('m', state.m); if (state.s) p.set('s', state.s);
+  p.set('c', state.c); p.set('w', state.w); p.set('p', state.p); p.set('k', state.k); p.set('h', state.h);
+  if (state.c === 'non') p.set('v', state.v);
+  if (state.x.length) p.set('x', state.x.join(','));
+  if (state.d.length) p.set('d', state.d.join(','));
+  p.set('l', lang);
+  return '#' + p.toString().replace(/%2C/g, ',');
+}
+function save() {
+  store.set({ lang, state, docTicks });
+  try { history.replaceState(null, '', toHash()); } catch (e) { /* file:// in some browsers */ }
+}
+
+/* ---------- Text helpers ---------- */
+const T = k => (CONFIG.strings[lang][k] ?? CONFIG.strings.de[k] ?? k);
+const fmt = (s, v = {}) => String(s).replace(/\{(\w+)\}/g, (_, k) => (k in v ? v[k] : `{${k}}`));
+const loc = () => (lang === 'de' ? 'de-DE' : 'en-GB');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => new Intl.NumberFormat(loc(), { style: 'currency', currency: 'EUR' }).format(n);
+const dFull = d => new Intl.DateTimeFormat(loc(), { timeZone: 'Europe/Berlin', weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
+const dDate = d => new Intl.DateTimeFormat(loc(), { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
+const dShort = d => new Intl.DateTimeFormat(loc(), { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit' }).format(d) + (lang === 'de' ? '' : '');
+const dWk = d => new Intl.DateTimeFormat(loc(), { timeZone: 'Europe/Berlin', weekday: 'short' }).format(d).replace('.', '');
+const lineOf = id => CONFIG.lines.find(l => l.id === id);
+function kidsText(n) { return n === 0 ? T('kids0') : n === 1 ? T('kids1') : fmt(T('kidsN'), { n }); }
+function vars() {
+  return {
+    wgbDays: R.wohnungsgeberDays.value, anmDays: R.anmeldungDays.value,
+    rundfunk: money(R.rundfunk.amount), rundfunkYear: R.rundfunk.year,
+    dticket: money(R.deutschlandticket.amount), dticketYear: R.deutschlandticket.year,
+    kindergeld: money(R.kindergeld.amount), kindergeldYear: R.kindergeld.year,
+    kgTotal: money(R.kindergeld.amount * state.k), kgMonths: R.kindergeld.backMonths,
+    kids: kidsText(state.k), visaDays: state.v, sidDays: R.steuerIdDays.value
+  };
+}
+
+/* ---------- Icons ---------- */
+const ICON = {
+  house: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
+  coin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5a4 4 0 1 0 0 7"/><path d="M7 11h6M7 13.5h6"/></svg>',
+  cross: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>',
+  family: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="2.5"/><circle cx="16" cy="6" r="2.5"/><circle cx="12" cy="13" r="2"/><path d="M4 21v-6a4 4 0 0 1 8 0"/><path d="M12 15a4 4 0 0 1 8 0v6"/><path d="M10 21v-3a2 2 0 0 1 4 0v3"/></svg>',
+  tram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="13" rx="3"/><path d="M5 12h14"/><path d="M9 2h6M12 2v3"/><circle cx="9" cy="15" r=".6" fill="currentColor"/><circle cx="15" cy="15" r=".6" fill="currentColor"/><path d="m8 18-2 3M16 18l2 3"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13v5M9.5 15.5 12 18l2.5-2.5"/></svg>',
+  print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>',
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>',
+  route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v4a4 4 0 0 0 4 4h4a4 4 0 0 1 4 2"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>'
+};
+
+/* ---------- Route engine ---------- */
+function tagsOf(s) {
+  const t = new Set([s.c, s.w]);
+  if (s.p) t.add('partner');
+  if (s.k > 0) t.add('kids');
+  if (s.p || s.k > 0) t.add('fam');
+  t.add(s.h === 'yes' ? 'flat' : s.h === 'sub' ? 'sublet' : 'noflat');
+  if (s.h !== 'no') t.add('addr');
+  s.x.forEach(x => t.add(x));
+  return t;
+}
+function resolveOffset(o, base) {
+  if (typeof o === 'number') return addDays(base, o);
+  switch (o) {
+    case 'anmeldungDays': return addDays(base, R.anmeldungDays.value);
+    case 'rundfunkDays': return addDays(base, R.rundfunk.days);
+    case 'visaDays': return addDays(base, state.v);
+    case 'kindergeldMonths': return addMonths(base, R.kindergeld.backMonths);
+    case 'finanzamtMonths': return addMonths(base, R.finanzamt.months);
+    case 'licenceMonths': return addMonths(base, R.licence.months);
+    case 'ticketLead': return addDays(base, -R.deutschlandticket.leadDays);
+    default: return addDays(base, (R[o] && R[o].value) || 0);
+  }
+}
+function computeRoute() {
+  const tags = tagsOf(state);
+  const move = parseISO(state.m) || defaultMove();
+  const start = parseISO(state.s) || move;
+  const anm = addDays(move, R.anmeldungDays.value);
+  const anchors = { move, start, anm, sid: addDays(anm, R.steuerIdDays.value) };
+  const items = CONFIG.steps
+    .map((st, i) => ({ st, i }))
+    .filter(({ st }) => st.need.every(n => tags.has(n)))
+    .map(({ st, i }) => ({ st, i, id: st.id, date: resolveOffset(st.offset, anchors[st.anchor] || move) }));
+  const present = new Set(items.map(x => x.id));
+  const placed = [], placedIds = new Set();
+  let rest = items.slice();
+  while (rest.length) {
+    const ready = rest.filter(x => (x.st.after || []).every(a => !present.has(a) || placedIds.has(a)));
+    const pool = ready.length ? ready : rest;   // safety: never loop forever
+    pool.sort((a, b) => (b.st.first ? 1 : 0) - (a.st.first ? 1 : 0) || a.date - b.date || a.i - b.i);
+    const pick = pool[0];
+    placed.push(pick); placedIds.add(pick.id);
+    rest = rest.filter(x => x !== pick);
+  }
+  return placed;
+}
+const isDone = id => state.d.includes(id);
+function nextOpen() { return route.find(r => !isDone(r.id)) || null; }
+function docsOf(st) {
+  const tags = tagsOf(state);
+  return st.docs.map((d, i) => ({ ...d, i })).filter(d => !d.need || d.need.every(n => tags.has(n)));
+}
+function refText(st) {
+  if (st.refText) return st.refText[lang];
+  if (st.ref && R[st.ref] && R[st.ref].ref) return R[st.ref].ref;
+  return '';
+}
+function status(item) {
+  const n = diffDays(TODAY, item.date);
+  if (isDone(item.id)) return { cls: 'ok', text: T('done'), n };
+  if (item.st.kind === 'expect') {
+    const rel = n === 0 ? T('today') : n > 0 ? fmt(T('inDays'), { n }) : fmt(T('agoDays'), { n: -n });
+    return { cls: 'expect', text: n === 1 ? T('tomorrow') : rel, n };
+  }
+  if (n < 0) return { cls: 'late', text: n === -1 ? T('late') : fmt(T('lateDays'), { n: -n }), n, late: true };
+  if (n === 0) return { cls: 'soon', text: T('today'), n };
+  if (n === 1) return { cls: 'soon', text: T('tomorrow'), n };
+  return { cls: n <= R.soonDays ? 'soon' : '', text: fmt(T('inDays'), { n }), n };
+}
+function kindChip(st) {
+  const k = st.kind;
+  if (k === 'legal') return `<span class="chip legal" title="${esc(T('kindLegal'))}">§ ${esc(refText(st).replace(/^§\s?/, ''))}</span>`;
+  if (k === 'illustrative') return `<span class="chip illu" title="${esc(T('kindIllu'))}">${esc(T('illu'))}</span>`;
+  if (k === 'expect') return `<span class="chip illu" title="${esc(T('kindExpect'))}">${esc(T('expectChip'))}</span>`;
+  return `<span class="chip late">${ICON.warn.replace('<svg', '<svg width="12" height="12"')} ${esc(T('warnChip'))}</span>`;
+}
+
+/* ---------- Render: questions ---------- */
+function segHTML(name, list, cur) {
+  return list.map(o => `<label><input type="radio" name="${name}" value="${o.v}" ${String(o.v) === String(cur) ? 'checked' : ''}><span>${esc(o[lang])}</span></label>`).join('');
+}
+function renderQuestions() {
+  const q = CONFIG.questions;
+  $('#segC').innerHTML = segHTML('c', q.c, state.c);
+  $('#segW').innerHTML = segHTML('w', q.w, state.w);
+  $('#segP').innerHTML = segHTML('p', q.p, state.p);
+  $('#segH').innerHTML = segHTML('h', q.h, state.h);
+  $('#chkX').innerHTML = q.x.map(o => `<label><input type="checkbox" name="x" value="${o.v}" ${state.x.includes(o.v) ? 'checked' : ''}><span>${esc(o[lang])}</span></label>`).join('');
+  $('#fMove').value = state.m;
+  $('#fStart').value = state.s;
+  $('#fVisa').value = state.v;
+  $('#visaBox').hidden = state.c !== 'non';
+  $('#kOut').textContent = kidsText(state.k);
+  $('#kMinus').setAttribute('aria-label', T('kidsMinus'));
+  $('#kPlus').setAttribute('aria-label', T('kidsPlus'));
+  $('#kMinus').disabled = state.k <= 0;
+  $('#kPlus').disabled = state.k >= q.maxKids;
+}
+
+/* ---------- Render: route map (hero) ---------- */
+const map = $('#map');
+const tram = document.createElement('div');
+tram.className = 'tram';
+tram.setAttribute('aria-hidden', 'true');
+tram.innerHTML = `<span class="pulse"></span><span class="pill" style="color:#fff">${ICON.tram}</span>`;
+
+function renderMap() {
+  const nxt = nextOpen();
+  const nIdx = nxt ? route.indexOf(nxt) : route.length;
+  let html = `<li class="terminus start" aria-hidden="true"><i style="background:${route[0] ? lineOf(route[0].st.line).color : ''}"></i><span>${esc(T('origin'))} · <b>${esc(dFull(parseISO(state.m)))}</b></span></li>`;
+  route.forEach((item, idx) => {
+    const st = item.st, ln = lineOf(st.line), prev = route[idx - 1];
+    const pl = prev ? lineOf(prev.st.line) : ln;
+    const s = status(item);
+    const cls = ['station'];
+    if (isDone(item.id)) cls.push('done');
+    if (nxt && item.id === nxt.id) cls.push('next');
+    if (item.id === selId) cls.push('sel');
+    if (prev && prev.st.line !== st.line) cls.push('interchange');
+    if (st.kind === 'warn' && !isDone(item.id)) cls.push('warn');
+    if (idx === route.length - 1) cls.push('last');
+    if (idx >= nIdx) cls.push('pale');
+    if (idx > nIdx) cls.push('pale-in');
+    const text = st[lang];
+    const when = (st.kind === 'expect' ? '~' : '') + dShort(item.date);
+    html += `<li class="${cls.join(' ')}" data-id="${item.id}" style="--c:${ln.color};--ct:${ln.text};--cin:${pl.color};--cout:${ln.color}">
+      <div class="when"><b>${esc(when)}</b><small>${esc(dWk(item.date))} · ${item.date.getUTCFullYear()}</small></div>
+      <div class="track"><span class="dotm" style="color:#fff">${ICON.check}</span></div>
+      <button type="button" class="body pick" aria-current="${item.id === selId ? 'step' : 'false'}" aria-label="${esc(fmt(T('stationAria'), { t: text.t, d: (st.kind === 'expect' ? T('expected') : T('by')) + ' ' + dFull(item.date) + ', ' + s.text }))}">
+        <span class="lineLabel">${esc(ln[lang])}</span>
+        <span class="st-title">${esc(text.t)}</span>
+        <span class="office">${esc(text.o)}</span>
+        <span class="chips"><span class="chip ${s.cls}">${esc(s.text)}</span>${kindChip(st)}</span>
+      </button>
+      <button type="button" class="tick" aria-pressed="${isDone(item.id)}" aria-label="${esc(fmt(T('tickAria'), { t: text.t }))}">${ICON.check}</button>
+    </li>`;
+  });
+  html += `<li class="terminus" aria-hidden="true"><i></i>${esc(T('terminus'))}</li>`;
+  map.innerHTML = html;
+  map.appendChild(tram);
+  placeTram();
+}
+function placeTram() {
+  const nxt = nextOpen();
+  if (!nxt) { tram.style.opacity = '0'; return; }
+  const el = map.querySelector(`[data-id="${nxt.id}"] .dotm`);
+  if (!el) return;
+  const mr = map.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const y = r.top + r.height / 2 - mr.top;
+  if (firstPaint || reduceMotion.matches) {
+    tram.style.transition = 'none';
+    tram.style.top = y + 'px';
+    void tram.offsetWidth;
+    tram.style.transition = '';
+  } else {
+    tram.style.top = y + 'px';
+  }
+  tram.style.opacity = '1';
+}
+// Keep the tram on its previous spot while the list re-renders, then glide.
+let lastTramTop = null;
+function renderMapAnimated() {
+  lastTramTop = tram.style.top;
+  renderMap();
+  if (lastTramTop && !reduceMotion.matches && !firstPaint) {
+    const target = tram.style.top;
+    tram.style.transition = 'none';
+    tram.style.top = lastTramTop;
+    void tram.offsetWidth;
+    tram.style.transition = '';
+    requestAnimationFrame(() => { tram.style.top = target; });
+  }
+}
+
+/* ---------- Render: header of the route ---------- */
+function renderTop() {
+  const done = route.filter(r => isDone(r.id)).length, total = route.length;
+  $('#ptext').textContent = fmt(T('progress'), { a: done, b: total });
+  const pb = $('#pbar');
+  pb.setAttribute('aria-valuemax', total); pb.setAttribute('aria-valuenow', done);
+  pb.setAttribute('aria-label', fmt(T('progress'), { a: done, b: total }));
+  pb.firstElementChild.style.width = (total ? (done / total) * 100 : 0) + '%';
+  const nxt = nextOpen();
+  const move = parseISO(state.m);
+  $('#rSum').textContent = fmt(T('sum'), { n: total, d: dFull(move) }) + (nxt ? ' · ' + fmt(T('sumNext'), { t: nxt.st[lang].t }) : '');
+  const used = [...new Set(route.map(r => r.st.line))];
+  $('#legend').innerHTML = CONFIG.lines.filter(l => used.includes(l.id)).map(l => `<span style="--c:${l.color}"><i></i>${esc(l[lang])}</span>`).join('');
+  const late = route.filter(r => !isDone(r.id) && r.st.kind !== 'expect' && diffDays(TODAY, r.date) < 0).length;
+  const warn = $('#warnBanner');
+  const msgs = [];
+  if (state.h === 'no' && !isDone('flat')) msgs.push(T('noFlatBanner'));
+  if (late) msgs.push(fmt(T('lateBanner'), { n: late }));
+  warn.hidden = !msgs.length;
+  warn.innerHTML = msgs.length ? `${ICON.warn}<span>${msgs.map(esc).join('<br>')}</span>` : '';
+  const db = $('#doneBanner');
+  db.hidden = !(total && done === total);
+  db.innerHTML = `${ICON.flag}<span>${esc(T('allDone'))}</span>`;
+  $('#icsBtn').innerHTML = `${ICON.cal}<span class="l">${esc(T('ics'))}</span><kbd>I</kbd>`;
+  $('#icsBtn').setAttribute('aria-label', T('icsLong'));
+  $('#printBtn').innerHTML = `${ICON.print}<span class="l">${esc(T('print'))}</span><kbd>P</kbd>`;
+  $('#printBtn').setAttribute('aria-label', T('print'));
+  $('#linkBtn').innerHTML = `${ICON.link}<span class="l">${esc(T('link'))}</span><kbd>L</kbd>`;
+  $('#linkBtn').setAttribute('aria-label', T('link'));
+}
+
+/* ---------- Render: station detail ---------- */
+function renderDetail() {
+  const box = $('#detail');
+  const item = route.find(r => r.id === selId) || route[0];
+  if (!item) { box.innerHTML = ''; return; }
+  const st = item.st, ln = lineOf(st.line), text = st[lang], s = status(item);
+  const docs = docsOf(st), ticks = docTicks[st.id] || [];
+  const nTick = docs.filter(d => ticks.includes(d.i)).length;
+  const idx = route.indexOf(item);
+  const kindTxt = { legal: T('kindLegal'), illustrative: T('kindIllu'), expect: T('kindExpect'), warn: T('kindWarn') }[st.kind];
+  const ref = refText(st);
+  const whenLabel = st.kind === 'expect' ? T('expected') : T('by');
+  box.style.setProperty('--c', ln.color);
+  box.innerHTML = `
+    <div class="dcard">
+      <div class="stripe" aria-hidden="true"></div>
+      <div class="dhead">
+        <span class="dicon" aria-hidden="true">${ICON[ln.icon]}</span>
+        <div>
+          <span class="lineLabel" style="--ct:${ln.text}">${esc(ln[lang])} · ${idx + 1}/${route.length}</span>
+          <h2 id="dTitle">${esc(text.t)}</h2>
+        </div>
+      </div>
+      <dl class="facts">
+        <dt>${esc(T('where'))}</dt><dd>${esc(text.o)}</dd>
+        <dt>${esc(T('when'))}</dt><dd>${esc(whenLabel)} ${esc(dFull(item.date))}<span class="sub"><span class="chip ${s.cls}">${esc(s.text)}</span></span></dd>
+        <dt>${esc(T('rule'))}</dt><dd>${esc(kindTxt)}${ref ? ` · ${esc(ref)}` : ''}</dd>
+      </dl>
+      <div class="why"><p>${esc(fmt(text.w, vars()))}</p></div>
+      <div class="docs">
+        <h3><span>${esc(T('docs'))}</span><span class="num">${fmt(T('docsCount'), { a: nTick, b: docs.length })}</span></h3>
+        <ul>${docs.map(d => `<li><label><input type="checkbox" data-doc="${d.i}" ${ticks.includes(d.i) ? 'checked' : ''}><span>${esc(d[lang])}</span></label></li>`).join('')}</ul>
+      </div>
+      <div class="dactions">
+        <button type="button" class="btn ${isDone(st.id) ? '' : 'primary'}" id="dDone">${ICON.check.replace('<svg', '<svg width="16" height="16"')}${esc(isDone(st.id) ? T('markOpen') : T('markDone'))}</button>
+      </div>
+      <div class="dnav">
+        <button type="button" class="btn" id="dPrev" ${idx <= 0 ? 'disabled' : ''}>↑ ${esc(T('prev'))}</button>
+        <button type="button" class="btn" id="dNext" ${idx >= route.length - 1 ? 'disabled' : ''}>${esc(T('next'))} ↓</button>
+      </div>
+      <p class="disclaimer">${esc(T('disclaimer'))}</p>
+    </div>`;
+}
+
+/* ---------- Tabs (mobile) ---------- */
+let tab = 'r';
+function renderTabs() {
+  const tabs = [['q', T('tabQ'), ICON.list], ['r', T('tabR'), ICON.route], ['d', T('tabD'), ICON.pin]];
+  $('#tabs').innerHTML = tabs.map(([k, l, ic]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}" aria-controls="${{ q: 'questions', r: 'route', d: 'detail' }[k]}">${ic}<span>${esc(l)}</span></button>`).join('');
+}
+function setTab(k) {
+  tab = k; $('#app').dataset.tab = k; renderTabs();
+  if (k === 'r') requestAnimationFrame(placeTram);
+}
+const isMobile = () => matchMedia('(max-width: 900px)').matches;
+
+/* ---------- Help ---------- */
+function renderHelp() {
+  const rows = T('helpRows');
+  $('#helpBody').innerHTML = `
+    <button type="button" class="close" id="helpClose" aria-label="${esc(T('close'))}">×</button>
+    <h2 id="hTitle">${esc(T('helpTitle'))}</h2>
+    <p>${esc(T('helpP1'))}</p>
+    <p>${esc(T('helpP2'))}</p>
+    <table><thead><tr><th>${esc(T('hAction'))}</th><th>${esc(T('hMouse'))}</th><th>${esc(T('hKey'))}</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${r[2].split(/( \/ | oder | or |, )/).map(x => /^( \/ | oder | or |, )$/.test(x) ? esc(x) : `<kbd>${esc(x)}</kbd>`).join('')}</td></tr>`).join('')}</tbody></table>
+    <p class="disclaimer" style="margin:0">${esc(T('disclaimer'))}</p>`;
+}
+const dlg = $('#help'), helpBtn = $('.shell-help');
+function openHelp() { if (!dlg.open) { renderHelp(); dlg.showModal(); $('#helpClose').focus(); } }
+function closeHelp() { if (dlg.open) dlg.close(); }
+dlg.addEventListener('close', () => helpBtn.focus());
+dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('#helpClose')) closeHelp(); });
+helpBtn.addEventListener('click', () => (dlg.open ? closeHelp() : openHelp()));
+
+/* ---------- Toast ---------- */
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ---------- Exports: .ics ---------- */
+function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r?\n/g, '\\n'); }
+function icsFold(line) {
+  const out = []; let cur = '';
+  for (const ch of line) {
+    if (new TextEncoder().encode(cur + ch).length > 73) { out.push(cur); cur = ' ' + ch; } else cur += ch;
+  }
+  out.push(cur); return out.join('\r\n');
+}
+function buildICS() {
+  const open = route.filter(r => !isDone(r.id));
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//mehditalebi.dev//Paper Trail 07//' + lang.toUpperCase(), 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'X-WR-CALNAME:' + icsEscape('Paper Trail · ' + CONFIG.city)];
+  for (const r of open) {
+    const st = r.st, tx = st[lang];
+    const docs = docsOf(st).map(d => d[lang]).join(', ');
+    const desc = fmt(T('icsDesc'), { o: tx.o, d: docs });
+    lines.push('BEGIN:VEVENT',
+      'UID:' + st.id + '-' + state.m + '@paper-trail.mehditalebi.dev',
+      'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + iso(r.date).replace(/-/g, ''),
+      'DTEND;VALUE=DATE:' + iso(addDays(r.date, 1)).replace(/-/g, ''),
+      'SUMMARY:' + icsEscape(T('icsPrefix') + tx.t),
+      'DESCRIPTION:' + icsEscape(desc.replace(/\\n/g, '\n')),
+      'LOCATION:' + icsEscape(tx.o + ', ' + CONFIG.city),
+      'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape(tx.t), 'TRIGGER:-P' + R.alarmDays + 'D', 'END:VALARM',
+      'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  return { text: lines.map(icsFold).join('\r\n') + '\r\n', n: open.length };
+}
+function downloadICS() {
+  const { text, n } = buildICS();
+  if (!n) { toast(T('icsNone')); return; }
+  const blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = CONFIG.icsFile;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(fmt(T('icsDone'), { n }));
+}
+
+/* ---------- Exports: print sheet ---------- */
+function buildPrint() {
+  const move = parseISO(state.m), start = parseISO(state.s) || move;
+  const rows = route.map(r => {
+    const st = r.st, tx = st[lang], ln = lineOf(st.line);
+    const kind = st.kind === 'legal' ? refText(st) : st.kind === 'expect' ? T('expectChip') : st.kind === 'illustrative' ? T('illu') : T('kindWarn');
+    return `<tr class="${isDone(r.id) ? 'dn' : ''}">
+      <td><span class="box">${isDone(r.id) ? '✓' : ''}</span></td>
+      <td><span class="ln" style="background:${ln.color}"></span><b>${esc(tx.t)}</b><br><small>${esc(ln[lang])}</small></td>
+      <td style="white-space:nowrap">${st.kind === 'expect' ? '~ ' : ''}${esc(dFull(r.date))}<br><small>${esc(kind)}</small></td>
+      <td>${esc(tx.o)}</td>
+      <td><ul>${docsOf(st).map(d => `<li>${esc(d[lang])}</li>`).join('')}</ul></td>
+    </tr>`;
+  }).join('');
+  $('#printSheet').innerHTML = `
+    <h1>${esc(T('printTitle'))}</h1>
+    <p class="meta">${esc(fmt(T('printMeta'), { m: dFull(move), s: dFull(start), t: dDate(TODAY) }))} · ${esc(fmt(T('progress'), { a: route.filter(r => isDone(r.id)).length, b: route.length }))}</p>
+    <table><thead><tr><th></th><th>${esc(T('pStation'))}</th><th>${esc(T('pBy'))}</th><th>${esc(T('pWhere'))}</th><th>${esc(T('pDocs'))}</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="foot">${esc(T('disclaimer'))}<br>${esc(CONFIG.printFoot)}</p>`;
+}
+window.addEventListener('beforeprint', buildPrint);
+
+/* ---------- Share link ---------- */
+async function copyLink() {
+  save();
+  const url = location.href.split('#')[0] + toHash();
+  try {
+    await navigator.clipboard.writeText(url);
+    toast(T('copied'));
+  } catch (e) {
+    try {
+      const ta = document.createElement('textarea'); ta.value = url; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove();
+      toast(ok ? T('copied') : T('copyFail'));
+    } catch (e2) { toast(T('copyFail')); }
+  }
+}
+
+/* ---------- Language ---------- */
+function applyLang() {
+  document.documentElement.lang = lang;
+  $$('[data-t]').forEach(el => { el.textContent = fmt(T(el.dataset.t), { n: R.visaDays.value }); });
+  $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  $('#resetBtn').textContent = T('reset');
+  document.title = 'Paper Trail · Opus 5.5 · Ten Worlds';
+}
+
+/* ---------- Full render ---------- */
+function renderAll(animate) {
+  route = computeRoute();
+  if (!route.some(r => r.id === selId)) selId = (nextOpen() || route[0] || {}).id || null;
+  renderQuestions();
+  renderTop();
+  animate ? renderMapAnimated() : renderMap();
+  renderDetail();
+  renderTabs();
+  if (dlg.open) renderHelp();
+}
+function select(id, opts = {}) {
+  if (!route.some(r => r.id === id)) return;
+  selId = id;
+  $$('.station', map).forEach(li => {
+    const on = li.dataset.id === id;
+    li.classList.toggle('sel', on);
+    li.querySelector('.pick').setAttribute('aria-current', on ? 'step' : 'false');
+  });
+  renderDetail();
+  const li = map.querySelector(`[data-id="${id}"]`);
+  if (opts.focus && li) li.querySelector('.pick').focus({ preventScroll: true });
+  if (li && opts.scroll !== false) li.scrollIntoView({ block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  if (opts.openTab && isMobile()) setTab('d');
+}
+function toggleDone(id) {
+  if (!id) return;
+  const was = isDone(id);
+  state.d = was ? state.d.filter(x => x !== id) : state.d.concat(id);
+  const keepFocus = document.activeElement && document.activeElement.closest('.station') ? document.activeElement.className.includes('tick') ? 'tick' : 'pick' : null;
+  renderTop();
+  renderMapAnimated();
+  renderDetail();
+  save();
+  if (keepFocus) { const li = map.querySelector(`[data-id="${id}"] .${keepFocus}`); if (li) li.focus({ preventScroll: true }); }
+}
+function move(delta) {
+  const i = route.findIndex(r => r.id === selId);
+  const j = Math.max(0, Math.min(route.length - 1, (i < 0 ? 0 : i) + delta));
+  if (route[j]) select(route[j].id, { focus: map.contains(document.activeElement) });
+}
+
+/* ---------- Events: questions ---------- */
+const form = $('#qForm');
+function setErr(input, box, msg) {
+  input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  $(box).textContent = msg || '';
+}
+function onAnswer() { renderAll(true); save(); }
+form.addEventListener('submit', e => e.preventDefault());
+form.addEventListener('change', e => {
+  const t = e.target;
+  if (t.name === 'c') { state.c = t.value; }
+  else if (t.name === 'w') { state.w = t.value; }
+  else if (t.name === 'p') { state.p = +t.value; }
+  else if (t.name === 'h') { state.h = t.value; }
+  else if (t.name === 'x') { state.x = $$('#chkX input:checked').map(i => i.value); }
+  else if (t.id === 'fMove') {
+    const d = parseISO(t.value), lo = addDays(TODAY, -365), hi = addDays(TODAY, 730);
+    if (!d) return setErr(t, '#eMove', T('errDate'));
+    if (d < lo || d > hi) return setErr(t, '#eMove', fmt(T('errRange'), { a: dDate(lo), b: dDate(hi) }));
+    setErr(t, '#eMove', ''); state.m = t.value;
+  } else if (t.id === 'fStart') {
+    if (!t.value) { setErr(t, '#eStart', ''); state.s = ''; }
+    else {
+      const d = parseISO(t.value), mv = parseISO(state.m);
+      if (!d) return setErr(t, '#eStart', T('errDate'));
+      if (d < addMonths(mv, -6)) return setErr(t, '#eStart', T('errStart'));
+      setErr(t, '#eStart', ''); state.s = t.value;
+    }
+  } else if (t.id === 'fVisa') {
+    const n = parseInt(t.value, 10);
+    if (!(n >= 14 && n <= 365)) return setErr(t, '#eVisa', T('errVisa'));
+    setErr(t, '#eVisa', ''); state.v = n;
+  } else return;
+  onAnswer();
+});
+$('#fMove').addEventListener('input', e => { if (!e.target.value) setErr(e.target, '#eMove', T('errDate')); });
+$('#kMinus').addEventListener('click', () => { if (state.k > 0) { state.k--; onAnswer(); } });
+$('#kPlus').addEventListener('click', () => { if (state.k < CONFIG.questions.maxKids) { state.k++; onAnswer(); } });
+$('#resetBtn').addEventListener('click', () => {
+  state = sampleState(); docTicks = {}; selId = null;
+  $$('.err').forEach(e => (e.textContent = '')); $$('[aria-invalid]').forEach(e => e.setAttribute('aria-invalid', 'false'));
+  firstPaint = true; renderAll(false); firstPaint = false; save();
+});
+
+/* ---------- Events: map, detail, tools ---------- */
+map.addEventListener('click', e => {
+  const li = e.target.closest('.station'); if (!li) return;
+  if (e.target.closest('.tick')) { toggleDone(li.dataset.id); return; }
+  select(li.dataset.id, { openTab: true, scroll: false });
+});
+map.addEventListener('keydown', e => {
+  const pick = e.target.closest('.pick');
+  if (pick && (e.key === ' ' || e.key === 'Spacebar')) { e.preventDefault(); toggleDone(pick.closest('.station').dataset.id); }
+});
+$('#detail').addEventListener('click', e => {
+  if (e.target.closest('#dDone')) { toggleDone(selId); const b = $('#dDone'); if (b) b.focus(); }
+  else if (e.target.closest('#dPrev')) { move(-1); const b = $('#dPrev'); if (b && !b.disabled) b.focus(); }
+  else if (e.target.closest('#dNext')) { move(1); const b = $('#dNext'); if (b && !b.disabled) b.focus(); }
+});
+$('#detail').addEventListener('change', e => {
+  const cb = e.target.closest('[data-doc]'); if (!cb) return;
+  const i = +cb.dataset.doc, list = new Set(docTicks[selId] || []);
+  cb.checked ? list.add(i) : list.delete(i);
+  docTicks[selId] = [...list];
+  const docs = docsOf(route.find(r => r.id === selId).st);
+  const n = docs.filter(d => list.has(d.i)).length;
+  const c = $('#detail .docs h3 .num'); if (c) c.textContent = fmt(T('docsCount'), { a: n, b: docs.length });
+  save();
+});
+$('#icsBtn').addEventListener('click', downloadICS);
+$('#printBtn').addEventListener('click', () => { buildPrint(); window.print(); });
+$('#linkBtn').addEventListener('click', copyLink);
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+$('#tabs').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const order = ['q', 'r', 'd'], i = order.indexOf(tab);
+  setTab(order[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3]);
+  $(`#tabs [data-tab="${tab}"]`).focus();
+});
+$$('.lang button').forEach(b => b.addEventListener('click', () => {
+  lang = b.dataset.lang; applyLang(); renderAll(false); save();
+}));
+
+/* ---------- Keyboard ---------- */
+document.addEventListener('keydown', e => {
+  if (e.key === '?' ) { e.preventDefault(); dlg.open ? closeHelp() : openHelp(); return; }
+  if (dlg.open || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+  const k = e.key.toLowerCase();
+  const inMap = map.contains(e.target);
+  if (k === 'arrowdown' || k === 'j') { if (inMap || tag === 'body' || k === 'j') { e.preventDefault(); move(1); } }
+  else if (k === 'arrowup' || k === 'k') { if (inMap || tag === 'body' || k === 'k') { e.preventDefault(); move(-1); } }
+  else if (k === 'x') { e.preventDefault(); const li = e.target.closest && e.target.closest('.station'); toggleDone(li ? li.dataset.id : selId); }
+  else if (k === ' ' && tag === 'body') { e.preventDefault(); toggleDone(selId); }
+  else if (k === 'i') { e.preventDefault(); downloadICS(); }
+  else if (k === 'p') { e.preventDefault(); buildPrint(); window.print(); }
+  else if (k === 'l') { e.preventDefault(); copyLink(); }
+});
+
+/* ---------- Layout changes ---------- */
+if ('ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(placeTram)).observe(map);
+window.addEventListener('hashchange', () => {
+  const h = fromHash(); if (!h) return;
+  if (toHash() === location.hash) return;
+  state = h.state; if (h.lang === 'de' || h.lang === 'en') lang = h.lang;
+  applyLang(); renderAll(false); store.set({ lang, state, docTicks });
+});
+
+/* ---------- Init ---------- */
+(function init() {
+  if (!CONFIG.shell) document.body.classList.add('no-shell');
+  const saved = store.get();
+  const h = fromHash();
+  let explicit = false;
+  if (h) state = h.state;
+  else if (saved && saved.state) state = sanitize(saved.state);
+  else state = sampleState();
+  if (h && (h.lang === 'de' || h.lang === 'en')) { lang = h.lang; explicit = true; }
+  else if (saved && saved.lang) { lang = saved.lang; explicit = true; }
+  if (saved && saved.docTicks) docTicks = saved.docTicks;
+  if (!explicit && CONFIG.autoEnglish) {
+    const nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'de';
+    if (!/^de\b/i.test(nav)) lang = 'en';
+  }
+  if (lang !== 'de' && lang !== 'en') lang = CONFIG.defaultLang;
+  applyLang();
+  renderAll(false);
+  requestAnimationFrame(() => { placeTram(); firstPaint = false; });
+  save();
+})();
+})();
+</script>
+</body>
+</html>

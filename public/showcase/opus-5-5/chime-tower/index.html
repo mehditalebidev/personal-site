@@ -1,0 +1,1839 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chime Tower · Opus 5.5 · Ten Worlds</title>
+<meta name="description" content="Chime Tower: Komponiere eine Turmuhr-Vorführung mit Glocken und tanzenden Holzfiguren in der Münchner Altstadt und teile sie als Link.">
+<meta name="theme-color" content="#d9e8f6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23d9e8f6'/%3E%3Cpath d='M10 9c0-3 12-3 12 0l1 10c1 3 3 4 4 5H5c1-1 3-2 4-5z' fill='%23d9a514' stroke='%2324272e' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='26' r='2.4' fill='%2324272e'/%3E%3Cpath d='M4 30h24' stroke='%231f5fa8' stroke-width='2.4'/%3E%3C/svg%3E">
+<style>
+:root{
+  --himmel:#d9e8f6; --himmel2:#eaf2fb; --rautenblau:#1f5fa8; --rautenblau-d:#174a85;
+  --kalk:#fbf8f1; --putz:#f1e6cf; --eisen:#24272e; --eisen2:#4a505c; --muted:#4b5361;
+  --kupfer:#3f8f7c; --ocker:#c98a2b; --ocker-d:#8a5a17; --zinnober:#c23b22; --gold:#d9a514;
+  --line:#c9cfd9; --beat:#eef3f9;
+  --display: Palatino, "Palatino Linotype", "Book Antiqua", serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r:6px; --u:8px;
+  --cw:31px; --ch:27px; --lab:112px;
+  --ease-spring: cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  display:grid;grid-template-rows:auto 1fr auto;height:100dvh;overflow:hidden;
+  background:var(--himmel);color:var(--eisen);font:15px/1.4 var(--body);
+  font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;
+}
+body.no-shell{grid-template-rows:0 1fr 0}
+body.no-shell .shell-header,body.no-shell .shell-footer{display:none}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--zinnober);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-60px;z-index:50;background:var(--eisen);color:#fff;padding:8px 12px;border-radius:var(--r)}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Shell ---------- */
+.shell-header,.shell-footer{
+  display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--kalk);
+  font-size:13px;color:var(--eisen);position:relative;z-index:5;
+}
+.shell-header{min-height:40px;border-bottom:2px solid var(--eisen)}
+.shell-header::after,.shell-footer::before{
+  content:"";position:absolute;left:0;right:0;height:4px;
+  background:repeating-linear-gradient(135deg,var(--rautenblau) 0 7px,#fff 7px 14px);
+}
+.shell-header::after{bottom:-6px}
+.shell-footer::before{top:-6px}
+.shell-footer{min-height:36px;border-top:2px solid var(--eisen);flex-wrap:wrap;gap:4px 8px;padding:6px 14px;color:var(--muted)}
+.shell-footer .dot{color:#9aa3b2}
+.shell-header a,.shell-footer a{color:var(--rautenblau-d);text-decoration:none}
+.shell-header a:hover,.shell-footer a:hover{text-decoration:underline}
+.shell-home{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}
+.shell-home svg{width:18px;height:18px}
+.shell-collection{font-family:var(--display);white-space:nowrap}
+.shell-index{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.shell-spacer{flex:1}
+.shell-title{font-family:var(--display);font-variant:small-caps;letter-spacing:.06em;font-size:16px;font-weight:700;white-space:nowrap}
+.langsw{display:inline-flex;border:2px solid var(--eisen);border-radius:var(--r);overflow:hidden}
+.langsw button{border:0;background:transparent;padding:2px 8px;min-height:28px;cursor:pointer;font-weight:600;font-size:12px}
+.langsw button[aria-pressed="true"]{background:var(--rautenblau);color:#fff}
+.shell-help{width:30px;height:30px;border-radius:50%;border:2px solid var(--eisen);background:var(--kalk);font-weight:700;cursor:pointer;font-family:var(--display);font-size:16px}
+.shell-help:hover{background:var(--gold)}
+
+/* ---------- App layout ---------- */
+main#app{
+  min-height:0;display:grid;gap:12px;padding:14px 14px 12px;
+  grid-template-columns:minmax(340px,30%) minmax(0,1fr) 300px;
+  grid-template-areas:"stage seq side";
+}
+.stage{grid-area:stage}
+.composer{grid-area:seq;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;min-height:0;min-width:0}
+.side{grid-area:side;min-height:0;display:flex;flex-direction:column}
+.tabs{display:none}
+
+.card{background:var(--kalk);border:2px solid var(--eisen);border-radius:var(--r);box-shadow:0 3px 0 rgba(36,39,46,.22)}
+h2,h3{font-family:var(--display);font-variant:small-caps;letter-spacing:.04em;margin:0;font-weight:700}
+h2{font-size:18px}
+h3{font-size:15px}
+
+/* Stage */
+.stage{position:relative;min-height:0;border:2px solid var(--eisen);border-radius:var(--r);overflow:hidden;
+  background:linear-gradient(#c9def3 0%,#dce9f6 55%,#e9f1f9 100%);box-shadow:0 3px 0 rgba(36,39,46,.22)}
+.stage svg#tower{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(251,248,241,.94);border:2px solid var(--eisen);border-radius:999px;
+  padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap;width:max-content}
+.chip small{font-weight:500;color:var(--muted)}
+.chip .dotlive{width:8px;height:8px;border-radius:50%;background:var(--kupfer)}
+.statusbar{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(251,248,241,.95);border:2px solid var(--eisen);
+  border-radius:var(--r);padding:6px 12px;font-family:var(--display);font-size:15px;text-align:center;min-height:36px;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.statusbar b{color:var(--rautenblau-d)}
+
+/* Transport */
+.transport{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;min-width:40px;padding:0 12px;
+  border:2px solid var(--eisen);border-radius:var(--r);background:#fff;cursor:pointer;font-weight:600;font-size:14px;
+  box-shadow:0 2px 0 var(--eisen);transition:transform .12s var(--ease-spring),background .15s}
+.btn:hover{background:var(--himmel2)}
+.btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--eisen)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.icon{padding:0;width:40px}
+.btn.primary{background:var(--rautenblau);color:#fff;min-width:150px;font-family:var(--display);font-size:16px;letter-spacing:.02em}
+.btn.primary:hover{background:var(--rautenblau-d)}
+.btn.primary.playing{background:var(--zinnober)}
+.btn[aria-pressed="true"]{background:var(--gold);color:var(--eisen)}
+.kbd{font:600 11px/1 var(--body);border:1px solid currentColor;border-radius:3px;padding:2px 4px;opacity:.75}
+.tempo{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.tempo input[type=range]{width:120px;accent-color:var(--rautenblau);min-height:32px}
+.tempo output{font-weight:700;color:var(--eisen);min-width:3ch;text-align:right}
+.sel{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+select,.txt{border:2px solid var(--eisen);border-radius:var(--r);background:#fff;min-height:36px;padding:0 8px;color:var(--eisen)}
+.grow{flex:1}
+
+/* Sequencer card */
+.seqcard{display:flex;flex-direction:column;min-height:0;min-width:0}
+.showbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 10px;border-bottom:2px solid var(--eisen)}
+.showbar .txt{width:220px;font-family:var(--display);font-size:16px}
+.seqscroll{overflow:auto;min-height:0;flex:1;padding:0 0 8px;overscroll-behavior:contain}
+.grid{display:grid;grid-template-columns:var(--lab) repeat(var(--len),var(--cw));gap:2px;padding:0 8px 0 0;width:max-content;position:relative}
+.grid .lab{position:sticky;left:0;z-index:2;background:var(--kalk);display:flex;align-items:center;gap:6px;padding:0 6px 0 10px;
+  font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;min-height:var(--ch);border-right:2px solid var(--line)}
+.grid .lab svg{flex:none}
+.grid .lab .nm{overflow:hidden;text-overflow:ellipsis}
+.grid .lab.locked{color:#6b7280;font-weight:500}
+.grid .secrow{grid-column:1/-1;position:sticky;left:0;display:flex;align-items:center;gap:8px;padding:8px 10px 2px;
+  font-family:var(--display);font-variant:small-caps;letter-spacing:.05em;font-size:14px;font-weight:700;color:var(--rautenblau-d);background:var(--kalk);width:100%}
+.grid .hd{position:sticky;top:0;z-index:3;background:var(--kalk);font-size:11px;text-align:center;color:var(--muted);padding:4px 0 2px;font-weight:600}
+.grid .hd.lab{z-index:4;min-height:0}
+.grid .hd{align-self:end}
+.grid .hd.bar{color:var(--eisen)}
+.grid .hd.now{color:#fff;background:var(--zinnober);border-radius:4px}
+.cell{width:var(--cw);height:var(--ch);border:1px solid var(--line);border-radius:4px;background:#fff;padding:0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;position:relative;transition:background .12s}
+.cell.g1{background:var(--beat)}
+.cell:hover{border-color:var(--eisen2)}
+.cell.on{background:var(--rautenblau);border-color:var(--rautenblau-d)}
+.cell.on::after{content:"";width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.cell.bourdon.on{background:#6a4a16;border-color:#3f2b0b}
+.cell.mv{background:#fff6e0;border-color:var(--ocker)}
+.cell.mv svg{width:18px;height:18px;color:var(--ocker-d)}
+.cell.pl{background:#e3f1ec;border-color:var(--kupfer)}
+.cell.pl svg{width:18px;height:18px;color:#24614f}
+.cell[aria-disabled="true"]{cursor:not-allowed;background:repeating-linear-gradient(135deg,#f1f2f4 0 4px,#e6e8ec 4px 8px);border-color:#dde0e5}
+.cell[aria-disabled="true"].on{background:#8aa5c7}
+.cell.now{box-shadow:inset 0 0 0 2px var(--zinnober)}
+.cell.now.on{background:var(--gold);border-color:#8a6a00}
+.cell.now.on::after{background:var(--eisen)}
+.cell.cursor{outline:3px solid var(--zinnober);outline-offset:1px;z-index:1}
+.lockrow{grid-column:1/-1;position:sticky;left:0;display:flex;align-items:center;gap:6px;padding:4px 10px;font-size:12px;color:#5b6270;background:var(--kalk);width:100%}
+.lockrow button{border:0;background:none;color:var(--rautenblau-d);text-decoration:underline;cursor:pointer;font-size:12px;padding:2px;min-height:28px}
+.grid .mhd{display:none}
+.btn .short{display:none}
+.seqfoot{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-top:2px solid var(--line);font-size:12px;color:var(--muted)}
+
+/* Side panel */
+.sidetabs{display:flex;border-bottom:2px solid var(--eisen)}
+.sidetabs button{flex:1;min-height:42px;border:0;background:transparent;font-family:var(--display);font-variant:small-caps;letter-spacing:.05em;
+  font-weight:700;font-size:15px;cursor:pointer;border-bottom:4px solid transparent}
+.sidetabs button[aria-selected="true"]{border-bottom-color:var(--rautenblau);color:var(--rautenblau-d)}
+.sidetabs .count{font-family:var(--body);font-variant:normal;font-size:12px;background:var(--gold);border-radius:999px;padding:1px 7px;margin-left:4px}
+.sidebody{overflow:auto;min-height:0;flex:1;padding:10px 12px 14px;overscroll-behavior:contain}
+.sub{display:none}
+.sub.active{display:block}
+.block{margin-bottom:16px}
+.block h3{margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.presets{display:grid;gap:6px}
+.preset{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-align:left;padding:8px 10px;border:2px solid var(--eisen);border-radius:var(--r);
+  background:#fff;cursor:pointer;box-shadow:0 2px 0 var(--eisen);min-height:44px}
+.preset:hover{background:var(--himmel2)}
+.preset .pn{font-family:var(--display);font-weight:700;font-size:15px}
+.preset .pd{grid-column:2;font-size:12px;color:var(--muted)}
+.preset .pi{grid-row:1/3;display:flex;align-items:center}
+.preset:disabled{cursor:not-allowed;background:#f3f4f6;box-shadow:none;border-style:dashed}
+.preset.current{outline:3px solid var(--gold)}
+.sharebox{display:flex;gap:6px}
+.sharebox input{flex:1;min-width:0;font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.slots{display:grid;gap:6px}
+.slot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center;padding:8px;border:2px solid var(--line);border-radius:var(--r);background:#fff}
+.slot .sn{grid-column:1/-1;font-size:13px;line-height:1.25;min-width:0}
+.slot .sn b{display:block;font-family:var(--display);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .sn span{color:var(--muted);font-size:12px}
+.slot .btn{min-height:40px;padding:0 8px;font-size:12px;box-shadow:none}
+.slot .btn.warn{border-color:var(--zinnober);color:var(--zinnober)}
+.switchrow{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}
+.switchrow input{width:22px;height:22px;accent-color:var(--rautenblau)}
+.note{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.goals{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.goal{display:grid;grid-template-columns:34px 1fr;gap:2px 10px;padding:8px 10px;border:2px solid var(--line);border-radius:var(--r);background:#fff}
+.goal .gi{grid-row:1/4;width:34px;height:34px;border-radius:50%;border:2px solid var(--eisen);display:flex;align-items:center;justify-content:center;background:#fff}
+.goal.done{border-color:var(--kupfer);background:#eef7f3}
+.goal.done .gi{background:var(--kupfer);color:#fff}
+.goal .gt{font-family:var(--display);font-weight:700;font-size:15px}
+.goal .gd{font-size:12.5px;color:var(--eisen2)}
+.goal .gr{font-size:12px;color:var(--ocker-d);font-weight:600}
+.progressbar{height:10px;border:2px solid var(--eisen);border-radius:999px;overflow:hidden;background:#fff;margin:6px 0 12px}
+.progressbar i{display:block;height:100%;background:repeating-linear-gradient(135deg,var(--rautenblau) 0 6px,#5c8fd0 6px 12px);transition:width .6s var(--ease-spring)}
+
+/* Toasts */
+.toasts{position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,440px)}
+.toast{background:var(--kalk);border:2px solid var(--eisen);border-radius:var(--r);box-shadow:0 4px 0 rgba(36,39,46,.3);padding:10px 14px;
+  font-size:14px;display:flex;gap:10px;align-items:center;animation:tin .45s var(--ease-spring);pointer-events:auto;width:100%}
+.toast.gold{background:#fff4cf;border-color:#8a6a00}
+.toast b{font-family:var(--display)}
+@keyframes tin{from{transform:translateY(-14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+
+/* Help dialog */
+dialog#help{max-width:min(640px,94vw);max-height:88dvh;border:2px solid var(--eisen);border-radius:var(--r);padding:0;background:var(--kalk);color:var(--eisen);box-shadow:0 8px 0 rgba(36,39,46,.25)}
+dialog#help::backdrop{background:rgba(36,39,46,.45)}
+.helpin{padding:18px 20px 20px;overflow:auto;max-height:88dvh}
+.helpin h2{font-size:22px;margin-bottom:6px}
+.helpin p{margin:6px 0 10px}
+.helpin table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 12px}
+.helpin th,.helpin td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
+.helpin th{font-family:var(--display);font-variant:small-caps}
+.helpin .close{float:right}
+.helpin .reset{margin-top:6px}
+
+.printsheet{display:none}
+
+/* ---------- Medium ---------- */
+@media (max-width:1240px){
+  main#app{grid-template-columns:minmax(300px,34%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) 300px;
+    grid-template-areas:"stage seq" "stage side"}
+}
+/* ---------- Mobile ---------- */
+@media (max-width:760px){
+  :root{--cw:40px;--ch:40px;--lab:104px}
+  .shell-collection{display:none}
+  .shell-header{gap:8px;padding:0 10px;font-size:12px}
+  .shell-home .t{display:none}
+  .shell-title{font-size:15px}
+  .shell-footer{font-size:10px;padding:4px 6px;gap:1px 5px;justify-content:center;line-height:1.25}
+  main#app{grid-template-columns:minmax(0,1fr);grid-template-rows:39% auto minmax(0,1fr);grid-template-areas:"stage" "tabs" "panel";
+    padding:8px 8px 8px;gap:8px}
+  .stage{grid-area:stage}
+  .tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .tabs button{min-height:42px;border:2px solid var(--eisen);border-radius:var(--r);background:var(--kalk);font-family:var(--display);
+    font-variant:small-caps;letter-spacing:.04em;font-weight:700;font-size:14px;cursor:pointer;padding:0 2px}
+  .tabs button[aria-selected="true"]{background:var(--rautenblau);color:#fff}
+  .composer{grid-area:panel;grid-template-rows:minmax(0,1fr) auto;display:grid}
+  .composer .transport{order:2;padding:6px;gap:6px}
+  .composer .seqcard{order:1}
+  .transport .btn.primary{min-width:0;flex:1}
+  .transport .tempo input[type=range]{width:100px}
+  .transport .kbd{display:none}
+  .transport .grow{display:none}
+  .btn.primary .long{display:none}
+  .btn.primary .short{display:inline}
+  #app[data-tab="figs"] .grid .mhd{display:block}
+  .hud .chip + .chip{display:none}
+  .hud{left:auto;right:6px;top:6px}
+  .hud .dy{display:none}
+  .transport > *{order:1}
+  .transport .tempo,.transport .sel{order:2}
+  .side{grid-area:panel}
+  #app[data-tab="bells"] .side,#app[data-tab="figs"] .side{display:none}
+  #app[data-tab="shows"] .composer,#app[data-tab="goals"] .composer{display:none}
+  .sidetabs{display:none}
+  .showbar{padding:6px 8px;gap:6px}
+  .showbar .txt{width:100%}
+  .showbar .sel{flex:1}
+  .grid .secrow{display:none}
+  #app[data-tab="bells"] .grid .fx{display:none}
+  #app[data-tab="figs"] .grid .bx{display:none}
+  .seqfoot{display:none}
+  .hud .chip{font-size:12px;padding:2px 8px}
+  .statusbar{font-size:12.5px;min-height:26px;padding:2px 8px;bottom:5px;left:5px;right:5px}
+  .toasts{top:46px}
+}
+@media (max-width:360px){ .tempo span.lbl{display:none} }
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* ---------- Print ---------- */
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  html,body{height:auto;overflow:visible;background:#fff;display:block}
+  .shell-header,.shell-footer,main#app,dialog,.skip,.toasts{display:none!important}
+  .printsheet{display:block;color:#000;font:10pt/1.35 var(--body)}
+  .printsheet h1{font-family:var(--display);font-size:20pt;margin:0 0 4pt}
+  .printsheet .meta{margin:0 0 8pt;color:#333}
+  .printsheet table{border-collapse:collapse;font-size:8.5pt}
+  .printsheet th,.printsheet td{border:0.5pt solid #888;padding:2pt 3pt;text-align:center;min-width:14pt}
+  .printsheet th.l,.printsheet td.l{text-align:left;white-space:nowrap}
+  .printsheet .link{margin-top:10pt;font-family:ui-monospace,Menlo,monospace;font-size:7.5pt;word-break:break-all}
+  .printsheet .foot{margin-top:8pt;color:#555;font-size:8pt}
+}
+</style>
+</head>
+<body data-project="08" data-slug="chime-tower" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="app">
+<a class="skip" href="#app">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7H4V2M4 7c2.4-2.6 5-4 8.4-4A8 8 0 1 1 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 7h5V2M20 7c-2.4-2.6-5-4-8.4-4A8 8 0 1 0 19 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M8 4.5c0-2 8-2 8 0l.8 8c.6 2.6 2.2 3.8 3.2 4.6H4c1-.8 2.6-2 3.2-4.6z" fill="currentColor"/><circle cx="12" cy="20" r="2" fill="currentColor"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <!-- move icons -->
+    <symbol id="m1" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M18.5 2.5v4.5H14M5.5 21.5V17H10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="m2" viewBox="0 0 24 24"><circle cx="15" cy="5" r="3" fill="currentColor"/><path d="M14 9c-3 0-6 3-7 6M14 9l2 6v7M7 15l3 1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="m3" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2.8" fill="currentColor"/><path d="M12 8v7M5 8l7 3 7-3M12 15l-5 7M12 15l4 2 2 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="m4" viewBox="0 0 24 24"><path d="M6 10h10v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="currentColor"/><path d="M16 13h2.5a2 2 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 7V1M8 4l3-3 3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="m5" viewBox="0 0 24 24"><rect x="3" y="4" width="12" height="7" rx="1.5" fill="currentColor" transform="rotate(-20 9 7.5)"/><path d="M10 10l8 11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="p1" viewBox="0 0 24 24"><path d="M4 13a8 8 0 1 0 3-6.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(1 1)"/></symbol>
+    <symbol id="p-1" viewBox="0 0 24 24"><g transform="matrix(-1 0 0 1 24 0)"><path d="M4 13a8 8 0 1 0 3-6.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(1 1)"/></g></symbol>
+  </defs>
+</svg>
+<header class="shell-header">
+  <a class="shell-home" href="https://mehditalebi.dev"><span aria-hidden="true">←</span><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#d9e8f6"/><path d="M10 9c0-3 12-3 12 0l1 10c1 3 3 4 4 5H5c1-1 3-2 4-5z" fill="#d9a514" stroke="#24272e" stroke-width="1.6"/><circle cx="16" cy="26" r="2.4" fill="#24272e"/><path d="M4 30h24" stroke="#1f5fa8" stroke-width="2.4"/></svg><span class="t">mehditalebi.dev</span></a>
+  <a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>
+  <span class="shell-index">08 / 10</span>
+  <span class="shell-spacer"></span>
+  <span class="shell-title">Chime Tower</span>
+  <div class="langsw" role="group" aria-label="Sprache / Language">
+    <button type="button" data-lang="de" aria-pressed="true">DE</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+  <button type="button" class="shell-help" aria-label="Help" aria-haspopup="dialog">?</button>
+</header>
+
+<main id="app" tabindex="-1" data-tab="bells">
+  <section class="stage" id="stage" aria-labelledby="stageLabel">
+    <h2 class="sr" id="stageLabel"></h2>
+    <svg id="tower" role="img" aria-labelledby="towerDesc" preserveAspectRatio="xMidYMid meet"><desc id="towerDesc"></desc></svg>
+    <div class="hud" aria-hidden="true">
+      <span class="chip"><i class="dotlive"></i><span id="hudTime"></span></span>
+      <span class="chip"><small id="hudNext"></small></span>
+    </div>
+    <div class="statusbar" id="status" aria-live="polite"></div>
+  </section>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+
+  <section class="composer" aria-label="Composer">
+    <div class="card transport" id="transport">
+      <button type="button" class="btn primary" id="bPlay"><svg aria-hidden="true"><use href="#i-play"/></svg><span class="long"></span><span class="short"></span> <span class="kbd">Space</span></button>
+      <button type="button" class="btn icon" id="bUndo"><svg aria-hidden="true"><use href="#i-undo"/></svg></button>
+      <button type="button" class="btn icon" id="bRedo"><svg aria-hidden="true"><use href="#i-redo"/></svg></button>
+      <button type="button" class="btn icon" id="bLoop" aria-pressed="false"><svg aria-hidden="true"><use href="#i-loop"/></svg></button>
+      <button type="button" class="btn icon" id="bMute" aria-pressed="false"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
+      <label class="tempo"><span class="lbl" id="lTempo"></span><input type="range" id="tempo"><output id="tempoOut" for="tempo"></output></label>
+      <label class="sel"><span id="lStrike"></span><select id="strike"></select></label>
+      <span class="grow"></span>
+      <button type="button" class="btn icon" id="bClear"><svg aria-hidden="true"><use href="#i-clear"/></svg></button>
+    </div>
+    <div class="card seqcard" id="seqcard">
+      <div class="showbar">
+        <label class="sr" for="title" id="lTitle"></label>
+        <input class="txt" id="title" maxlength="32" autocomplete="off" spellcheck="false">
+        <label class="sel"><span id="lScale"></span><select id="scale"></select></label>
+        <label class="sel"><span id="lLen"></span><select id="len"></select></label>
+      </div>
+      <div class="seqscroll" id="seqscroll">
+        <div class="grid" id="grid" role="group"></div>
+      </div>
+      <div class="seqfoot"><span id="seqHint"></span><span id="seqStats" aria-live="polite"></span></div>
+    </div>
+  </section>
+
+  <aside class="card side" id="side">
+    <div class="sidetabs" role="tablist" id="sidetabs"></div>
+    <div class="sidebody">
+      <div class="sub" id="subShows" role="tabpanel"></div>
+      <div class="sub" id="subGoals" role="tabpanel"></div>
+    </div>
+  </aside>
+</main>
+
+<footer class="shell-footer">
+  <span>Nº 08 · Chime Tower</span><span class="dot">·</span>
+  <span>Built by Claude Opus 5.5 from one prompt</span><span class="dot">·</span>
+  <span>Style: Maypole and guild signs</span><span class="dot">·</span>
+  <span>A Munich side project</span><span class="dot">·</span>
+  <a href="08-chime-tower.txt">Prompt</a><span class="dot">·</span>
+  <a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a><span class="dot">·</span>
+  <span>© 2026 Mehdi Talebi</span>
+</footer>
+
+<dialog id="help" aria-labelledby="helpTitle"><div class="helpin" id="helpin"></div></dialog>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<section class="printsheet" id="printsheet" aria-hidden="true"></section>
+
+<script>
+const CONFIG = {
+  // Edit this block to adapt the page
+  shell: true,
+  title: 'Chime Tower',
+  defaultLang: 'de',
+  storageKey: 'chime-tower:v1',
+  shareUrl: 'https://mehditalebi.dev/showcase/opus-5-5/chime-tower/', // used for links when the page runs from file://
+  timeZone: 'Europe/Berlin',
+  towerName: { de: 'Glockenturm am Markt', en: 'Market chime tower' },
+  place: { de: 'München · Altstadt', en: 'Munich · Altstadt' },
+
+  seq: {
+    lengths: [8, 12, 16, 24, 32], defaultLength: 16,
+    tempoMin: 60, tempoMax: 200, tempoDefault: 120, tempoStep: 4,   // steps per minute
+    strikeInterval: 0.75, strikePause: 0.9,                        // seconds between hour strokes / before the show
+    historyMax: 100, slots: 4,
+    lookahead: 0.15, lookaheadHidden: 1.8                           // audio scheduling window in seconds
+  },
+
+  audio: {
+    master: 0.55, reverb: 0.3, reverbSeconds: 2.8,
+    baseDecay: 2.6,           // seconds, scaled by pitch
+    // church-bell partials: [ratio to strike note, amplitude, decay factor]
+    partials: [[0.5, 0.42, 1.35], [1, 0.7, 1], [1.2, 0.4, 0.8], [1.5, 0.2, 0.62], [2, 0.55, 0.52], [2.51, 0.22, 0.32], [3.0, 0.15, 0.24], [4.07, 0.1, 0.16]],
+    strike: { ratio: 2, modRatio: 3.51, index: 4, amp: 0.2, dur: 0.12 }
+  },
+
+  // MIDI root note; steps are semitones for bell rows 1 to 8. Row 0 (Bourdon) sounds one octave below the root.
+  scales: [
+    { id: 'g-dur', name: { de: 'G-Dur', en: 'G major' }, root: 67, steps: [0, 2, 4, 5, 7, 9, 11, 12], flats: false },
+    { id: 'd-dur', name: { de: 'D-Dur', en: 'D major' }, root: 62, steps: [0, 2, 4, 5, 7, 9, 11, 12], flats: false },
+    { id: 'f-dur', name: { de: 'F-Dur', en: 'F major' }, root: 65, steps: [0, 2, 4, 5, 7, 9, 11, 12], flats: true },
+    { id: 'g-pent', name: { de: 'G-Pentatonik', en: 'G pentatonic' }, root: 67, steps: [0, 2, 4, 7, 9, 12, 14, 16], flats: false }
+  ],
+
+  // index = row; size = drawn bell width in the belfry; unlocked = available from the start
+  bells: [
+    { deg: 0, size: 58, unlocked: false },
+    { deg: 1, size: 40, unlocked: true }, { deg: 2, size: 36, unlocked: true }, { deg: 3, size: 34, unlocked: true },
+    { deg: 4, size: 32, unlocked: true }, { deg: 5, size: 30, unlocked: true }, { deg: 6, size: 28, unlocked: false },
+    { deg: 7, size: 26, unlocked: false }, { deg: 8, size: 24, unlocked: false }
+  ],
+  noteNames: {
+    de: { sharp: ['C','Cis','D','Dis','E','F','Fis','G','Gis','A','Ais','H'], flat: ['C','Des','D','Es','E','F','Ges','G','As','A','B','H'] },
+    en: { sharp: ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'], flat: ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'] }
+  },
+
+  // Moves: 1 turn, 2 bow, 3 dance, 4 raise (prop), 5 ring hammer
+  moves: {
+    1: { de: 'Drehen', en: 'Turn', abbr: { de: 'Dr', en: 'Tu' } }, 2: { de: 'Verbeugen', en: 'Bow', abbr: { de: 'Vb', en: 'Bo' } },
+    3: { de: 'Tanzen', en: 'Dance', abbr: { de: 'Ta', en: 'Da' } }, 4: { de: 'Heben', en: 'Raise', abbr: { de: 'He', en: 'Ra' } },
+    5: { de: 'Hammer schlagen', en: 'Ring hammer', abbr: { de: 'Ha', en: 'Ri' } }
+  },
+  platformMoves: { 1: { de: 'Drehbühne vor', en: 'Turntable forward' }, '-1': { de: 'Drehbühne zurück', en: 'Turntable back' } },
+
+  // Painted wooden guild figures (all fictional)
+  figures: [
+    { id: 'brauerin', name: { de: 'Brauerin', en: 'Brewer' }, guild: { de: 'Brauerzunft', en: 'Brewers’ guild' },
+      body: 'skirt', coat: '#1f5fa8', lower: '#183f70', apron: '#fbf8f1', hat: 'bonnet', hatColor: '#c23b22', hair: '#7a4a1e',
+      prop: 'tankard', moves: [1, 2, 3, 4], raise: { de: 'Krug heben', en: 'Raise tankard' }, unlocked: true },
+    { id: 'schmied', name: { de: 'Schmied', en: 'Smith' }, guild: { de: 'Schmiedezunft', en: 'Smiths’ guild' },
+      body: 'trousers', coat: '#c23b22', lower: '#33363f', apron: '#6b4524', hat: 'cap', hatColor: '#24272e', hair: '#3b2a1a',
+      prop: 'hammer', moves: [1, 2, 3, 5], raise: { de: 'Hammer heben', en: 'Raise hammer' }, unlocked: true },
+    { id: 'baecker', name: { de: 'Bäcker', en: 'Baker' }, guild: { de: 'Bäckerzunft', en: 'Bakers’ guild' },
+      body: 'trousers', coat: '#f4efe4', lower: '#4f6b8f', apron: '#ffffff', hat: 'toque', hatColor: '#ffffff', hair: '#9b6a35',
+      prop: 'brezn', moves: [1, 2, 3, 4], raise: { de: 'Brezn heben', en: 'Raise pretzel' }, unlocked: false },
+    { id: 'gaertnerin', name: { de: 'Gärtnerin', en: 'Gardener' }, guild: { de: 'Gärtnerzunft', en: 'Gardeners’ guild' },
+      body: 'skirt', coat: '#3f8f7c', lower: '#c98a2b', apron: '#fbf8f1', hat: 'straw', hatColor: '#e2b955', hair: '#5a3416',
+      prop: 'flowers', moves: [1, 2, 3, 4], raise: { de: 'Blumen heben', en: 'Raise flowers' }, unlocked: false },
+    { id: 'kaminkehrer', name: { de: 'Kaminkehrer', en: 'Chimney sweep' }, guild: { de: 'Kaminkehrerzunft', en: 'Sweeps’ guild' },
+      body: 'trousers', coat: '#2d3038', lower: '#2d3038', apron: null, hat: 'tophat', hatColor: '#1b1d22', hair: '#2a1d12',
+      prop: 'ladder', moves: [1, 2, 3, 4], raise: { de: 'Leiter heben', en: 'Raise ladder' }, unlocked: false },
+    { id: 'tuermer', name: { de: 'Türmer', en: 'Tower warden' }, guild: { de: 'Turmwache', en: 'Tower watch' },
+      body: 'trousers', coat: '#6d3b8c', lower: '#2b2f3a', apron: null, hat: 'helmet', hatColor: '#9aa3b2', hair: '#5b3b22',
+      prop: 'horn', moves: [1, 2, 3, 4, 5], raise: { de: 'Horn blasen', en: 'Blow horn' }, unlocked: false }
+  ],
+
+  // Composing goals. Rules are checked when a show pass ends (unmodified presets do not count).
+  goals: [
+    { id: 'first',  min: 8,  reward: { bell: 6 }, title: { de: 'Erste Melodie', en: 'First tune' },
+      desc: { de: 'Spiel eine eigene Show mit mindestens 8 Glockentönen.', en: 'Play your own show with at least 8 bell notes.' } },
+    { id: 'run',    min: 5,  reward: { fig: 'baecker' }, title: { de: 'Tonleiter', en: 'Scale run' },
+      desc: { de: '5 Schritte hintereinander, jeder höher als der davor.', en: '5 steps in a row, each one higher than the last.' } },
+    { id: 'pair',   min: 2,  reward: { bell: 7 }, title: { de: 'Tanzpaar', en: 'Dance pair' },
+      desc: { de: 'Zwei Figuren tanzen im selben Schritt.', en: 'Two figures dance on the same step.' } },
+    { id: 'chord',  min: 3,  reward: { bell: 8 }, title: { de: 'Dreiklang', en: 'Triad' },
+      desc: { de: 'Drei Glocken klingen im selben Schritt.', en: 'Three bells ring on the same step.' } },
+    { id: 'turn',   min: 1,  reward: { fig: 'gaertnerin' }, title: { de: 'Ganze Runde', en: 'Full circle' },
+      desc: { de: 'Die Drehbühne macht in einer Show eine ganze Umdrehung.', en: 'The turntable makes one full turn in a show.' } },
+    { id: 'echo',   min: 3,  reward: { bell: 0 }, title: { de: 'Echo', en: 'Echo' },
+      desc: { de: 'Ein Motiv aus 4 Schritten (mind. 3 Töne) kommt direkt zweimal.', en: 'A 4-step motif (3+ notes) plays twice in a row.' } },
+    { id: 'share',  min: 1,  reward: { fig: 'kaminkehrer' }, title: { de: 'Weitersagen', en: 'Pass it on' },
+      desc: { de: 'Speichere eine Show in einem Platz oder teile den Link.', en: 'Save a show to a slot or share its link.' } },
+    { id: 'master', min: 20, figs: 4, passes: 2, reward: { fig: 'tuermer' }, title: { de: 'Turmmeister', en: 'Tower master' },
+      desc: { de: '20+ Töne, 4 Figuren in Bewegung, 2 Runden mit Wiederholung.', en: '20+ notes, 4 moving figures, 2 passes on loop.' } }
+  ],
+
+  // Preset shows composed for this page. Bells: rows per step. Figures/platform: one character per step ('.' = rest, '+'/'-' = turntable).
+  presets: [
+    { id: 'morgen', name: { de: 'Morgengruß', en: 'Morning greeting' }, desc: { de: 'Ruhig, 16 Schritte, zwei Figuren', en: 'Calm, 16 steps, two figures' },
+      tempo: 112, scale: 'g-dur', strike: 2,
+      bells: [[1,3],[],[3],[5],[4],[3],[2],[],[2],[4],[3],[2],[1,5],[3],[1],[]],
+      figs: { brauerin: '2...3...1...4...', schmied: '..5...5...5...2.' }, plat: '.......+.......+' },
+    { id: 'brauer', name: { de: 'Brauertanz', en: 'Brewers’ dance' }, desc: { de: 'Im Dreiertakt, 12 Schritte', en: 'In three, 12 steps' },
+      tempo: 132, scale: 'g-dur', strike: 1,
+      bells: [[1,3],[3],[5],[4],[3],[2],[1,3],[2],[3],[5],[2],[1]],
+      figs: { brauerin: '4..3..4..3..', schmied: '..5..5..5..2' }, plat: '.....+.....-' },
+    { id: 'regen', name: { de: 'Glockenregen', en: 'Bell shower' }, desc: { de: 'Schnelle Kaskaden über alle Glocken', en: 'Fast cascades over all bells' },
+      tempo: 150, scale: 'g-dur', strike: 1, requires: { bells: [6, 7, 8] },
+      bells: [[8],[7],[6],[5],[4],[3],[2],[1,5],[8],[6],[7],[5],[6],[4],[5],[1,3,5]],
+      figs: { brauerin: '1.......3.......', schmied: '.......5.......5' }, plat: '...+...+...+...+' },
+    { id: 'zunft', name: { de: 'Zunftreigen', en: 'Guild round' }, desc: { de: 'Vier Zünfte, 24 Schritte', en: 'Four guilds, 24 steps' },
+      tempo: 120, scale: 'd-dur', strike: 2, requires: { bells: [6, 8], figs: ['baecker', 'gaertnerin'] },
+      bells: [[1,3,5],[],[5],[6],[5],[3],[4],[2],[3],[1],[2],[],[3,5],[6],[8],[6],[5],[3],[4],[6],[5],[2],[1,3,5],[]],
+      figs: { brauerin: '3...................4...', schmied: '3.....................5.', baecker: '3...4.......2...........', gaertnerin: '3.......1.......4.......' },
+      plat: '...+...+...+...+...+...+' }
+  ],
+
+  i18n: {
+    de: {
+      desc: 'Komponiere eine Turmuhr-Vorführung mit Glocken und tanzenden Holzfiguren und teile sie als Link.',
+      towerDesc: 'Ein bemalter Glockenturm mit Turmspitze, offenem Glockenstuhl, Zifferblatt und einer Drehbühne mit Holzfiguren. Daneben ein weiß-blauer Maibaum mit Zunftschildern.',
+      play: 'Vorführung starten', stop: 'Anhalten', playShort: 'Start', stopShort: 'Stopp', lockedRows: 'Gesperrt: {x}', toGoals: 'zu den Zielen', undo: 'Rückgängig (Strg+Z)', redo: 'Wiederholen (Strg+Y)',
+      loop: 'Wiederholung (L)', mute: 'Ton aus (M)', unmute: 'Ton an (M)', clear: 'Show leeren',
+      tempo: 'Tempo', tempoUnit: 'Schläge pro Minute', strike: 'Stundenschlag', strikeModes: ['aus', 'einmal', 'voll'],
+      titleLabel: 'Titel der Show', scale: 'Tonart', length: 'Länge', steps: 'Schritte',
+      tabs: { bells: 'Glocken', figs: 'Figuren', shows: 'Shows', goals: 'Ziele' },
+      secBells: 'Glocken', secFigs: 'Figuren und Drehbühne', platform: 'Drehbühne', bourdon: 'Bourdon',
+      lockedBy: 'Ziel: {g}', cellBell: '{n}, Schritt {s}', cellFig: '{n}, Schritt {s}: {m}', none: 'Pause',
+      seqHint: 'Pfeiltasten bewegen, Enter setzt, Entf löscht, Umschalt+Klick geht zurück.',
+      stats: '{n} Töne · {f} Figurenschritte · {d} Sekunden',
+      ready: 'Bereit · <b>Leertaste</b> startet die Vorführung', readyTouch: 'Bereit · Tippe auf <b>Start</b>', strikeNow: 'Es schlägt <b>{h} Uhr</b> · {i}',
+      playing: 'Vorführung · Schritt <b>{s}</b> von {l}', playingPass: 'Runde {p} · Schritt <b>{s}</b> von {l}',
+      done: 'Vorführung beendet · <b>Bravo!</b>', empty: 'Noch keine Töne. Setz die erste Glocke.',
+      audioHint: 'Tippe einmal irgendwo, damit der Turm klingen darf.',
+      presets: 'Vorlagen', needs: 'Benötigt: {x}', loaded: 'Geladen: {n}',
+      share: 'Link teilen', shareLabel: 'Link zu dieser Show', copied: 'Link kopiert. Schick ihn weiter!',
+      copyFail: 'Link markiert. Mit Strg+C kopieren.', sharedLoaded: 'Geteilte Show geladen: {n}', badLink: 'Der Link ist beschädigt. Die Standard-Show ist geladen.',
+      slots: 'Speicherplätze', slot: 'Platz {i}', slotEmpty: 'leer', save: 'Speichern', load: 'Laden', del: 'Leeren', sure: 'Sicher?',
+      saved: 'Gespeichert in Platz {i}.', slotLoaded: 'Platz {i} geladen.',
+      hourly: 'Jede volle Stunde spielen', hourlyNote: 'Solange die Seite offen ist, spielt der Turm deine Show zur vollen Stunde (Uhrzeit Europe/Berlin).',
+      nextShow: 'Nächste Vorführung {t} · in {m} Min.', nextOff: 'Stundenmodus aus', hourlyOn: 'Stundenmodus an. Nächste Vorführung um {t}.',
+      print: 'Notenblatt drucken',
+      goals: 'Ziele', goalsIntro: 'Erfülle kleine Kompositionsziele. Jedes Ziel hängt ein neues Zunftschild an den Maibaum.',
+      reward: 'Belohnung: {r}', rewardBell: 'Glocke {n}', rewardFig: 'Figur: {n}', goalDone: 'Ziel erreicht: {g}', unlocked: 'Neu: {r}',
+      presetNoGoal: 'Vorlagen zählen nicht für Ziele. Ändere mindestens einen Schritt.',
+      cleared: 'Show geleert. Rückgängig mit Strg+Z.', nothingUndo: 'Nichts rückgängig zu machen.',
+      newTitle: 'Meine Turmshow', clockAria: 'Turmuhr', hours: 'Uhr',
+      helpTitle: 'Chime Tower · Hilfe',
+      helpText: 'Komponiere eine Vorführung für einen erfundenen Glockenturm in der Münchner Altstadt. Setze Glockentöne im Raster, gib den Holzfiguren Bewegungen und drehe die Bühne. „Vorführung starten“ lässt zuerst die Uhr die Stunde schlagen (Berliner Zeit), dann spielt deine Show. Teile die Show als Link oder speichere sie. Ziele schalten neue Glocken und Figuren frei.',
+      helpNote: 'Turm, Figuren und Melodien sind frei erfunden und nicht dem Glockenspiel am Marienplatz nachgebaut.',
+      helpCols: ['Aktion', 'Maus', 'Touch', 'Tastatur'],
+      helpRows: [
+        ['Vorführung starten / anhalten', 'Startknopf', 'Startknopf', 'Leertaste'],
+        ['Im Raster bewegen / setzen', 'Feld klicken', 'Feld antippen', 'Pfeile / Enter'],
+        ['Schritt löschen', 'Umschalt+Klick', '—', 'Entf'],
+        ['Rückgängig / Wiederholen', 'Knöpfe', 'Knöpfe', 'Strg+Z / Strg+Y'],
+        ['Tempo', 'Regler', 'Regler', '+ / −'],
+        ['Wiederholung / Ton / Stundenmodus', 'Schalter', 'Schalter', 'L / M / H'],
+        ['Link teilen', 'Knopf', 'Knopf', 'S'],
+        ['Hilfe', '? Knopf', '? Knopf', '? / Esc']
+      ],
+      resetProgress: 'Fortschritt zurücksetzen', resetSure: 'Wirklich alles zurücksetzen?', resetDone: 'Fortschritt zurückgesetzt.',
+      close: 'Schließen', printTitle: 'Notenblatt', printMeta: 'Tempo {t} · {s} · {l} Schritte · Stundenschlag: {k}', printFoot: 'Chime Tower · Opus 5.5 · Ten Worlds · erfundener Turm, erfundene Figuren'
+    },
+    en: {
+      desc: 'Compose a tower clock show with bells and dancing wooden figures, then share it as a link.',
+      towerDesc: 'A painted chime tower with a spire, an open belfry, a clock face and a turntable of wooden figures. Next to it a blue and white maypole with guild signs.',
+      play: 'Start the show', stop: 'Stop', playShort: 'Play', stopShort: 'Stop', lockedRows: 'Locked: {x}', toGoals: 'see goals', undo: 'Undo (Ctrl+Z)', redo: 'Redo (Ctrl+Y)',
+      loop: 'Loop (L)', mute: 'Sound off (M)', unmute: 'Sound on (M)', clear: 'Clear show',
+      tempo: 'Tempo', tempoUnit: 'steps per minute', strike: 'Hour strike', strikeModes: ['off', 'once', 'full'],
+      titleLabel: 'Show title', scale: 'Key', length: 'Length', steps: 'steps',
+      tabs: { bells: 'Bells', figs: 'Figures', shows: 'Shows', goals: 'Goals' },
+      secBells: 'Bells', secFigs: 'Figures and turntable', platform: 'Turntable', bourdon: 'Bourdon',
+      lockedBy: 'Goal: {g}', cellBell: '{n}, step {s}', cellFig: '{n}, step {s}: {m}', none: 'rest',
+      seqHint: 'Arrow keys move, Enter sets, Delete clears, Shift+click steps back.',
+      stats: '{n} notes · {f} figure moves · {d} seconds',
+      ready: 'Ready · <b>Space</b> starts the show', readyTouch: 'Ready · tap <b>Play</b>', strikeNow: 'The clock strikes <b>{h}</b> · {i}',
+      playing: 'Show · step <b>{s}</b> of {l}', playingPass: 'Pass {p} · step <b>{s}</b> of {l}',
+      done: 'Show finished · <b>Bravo!</b>', empty: 'No notes yet. Set the first bell.',
+      audioHint: 'Tap once anywhere so the tower may ring.',
+      presets: 'Presets', needs: 'Needs: {x}', loaded: 'Loaded: {n}',
+      share: 'Share link', shareLabel: 'Link to this show', copied: 'Link copied. Send it on!',
+      copyFail: 'Link selected. Press Ctrl+C to copy.', sharedLoaded: 'Shared show loaded: {n}', badLink: 'The link is damaged. The default show is loaded.',
+      slots: 'Save slots', slot: 'Slot {i}', slotEmpty: 'empty', save: 'Save', load: 'Load', del: 'Clear', sure: 'Sure?',
+      saved: 'Saved to slot {i}.', slotLoaded: 'Slot {i} loaded.',
+      hourly: 'Play every full hour', hourlyNote: 'While the page is open, the tower plays your show on the full hour (Europe/Berlin time).',
+      nextShow: 'Next show {t} · in {m} min', nextOff: 'Hourly mode off', hourlyOn: 'Hourly mode on. Next show at {t}.',
+      print: 'Print score sheet',
+      goals: 'Goals', goalsIntro: 'Complete small composing goals. Each goal hangs a new guild sign on the maypole.',
+      reward: 'Reward: {r}', rewardBell: 'Bell {n}', rewardFig: 'Figure: {n}', goalDone: 'Goal complete: {g}', unlocked: 'New: {r}',
+      presetNoGoal: 'Presets do not count for goals. Change at least one step.',
+      cleared: 'Show cleared. Undo with Ctrl+Z.', nothingUndo: 'Nothing to undo.',
+      newTitle: 'My tower show', clockAria: 'Tower clock', hours: 'o’clock',
+      helpTitle: 'Chime Tower · Help',
+      helpText: 'Compose a show for an invented chime tower in Munich’s Altstadt. Set bell notes on the grid, give the wooden figures moves and turn the stage. “Start the show” first lets the clock strike the hour (Berlin time), then your show plays. Share the show as a link or save it. Goals unlock new bells and figures.',
+      helpNote: 'The tower, figures and tunes are invented and do not copy the Glockenspiel on Marienplatz.',
+      helpCols: ['Action', 'Mouse', 'Touch', 'Keyboard'],
+      helpRows: [
+        ['Start / stop the show', 'Play button', 'Play button', 'Space'],
+        ['Move in grid / set', 'Click a cell', 'Tap a cell', 'Arrows / Enter'],
+        ['Clear a step', 'Shift+click', '—', 'Delete'],
+        ['Undo / redo', 'Buttons', 'Buttons', 'Ctrl+Z / Ctrl+Y'],
+        ['Tempo', 'Slider', 'Slider', '+ / −'],
+        ['Loop / sound / hourly mode', 'Toggles', 'Toggles', 'L / M / H'],
+        ['Share link', 'Button', 'Button', 'S'],
+        ['Help', '? button', '? button', '? / Esc']
+      ],
+      resetProgress: 'Reset progress', resetSure: 'Really reset everything?', resetDone: 'Progress reset.',
+      close: 'Close', printTitle: 'Score sheet', printMeta: 'Tempo {t} · {s} · {l} steps · Hour strike: {k}', printFoot: 'Chime Tower · Opus 5.5 · Ten Worlds · invented tower, invented figures'
+    }
+  }
+};
+
+/* =====================================================================
+   Utilities
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SVGNS = 'http://www.w3.org/2000/svg';
+const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(CONFIG.storageKey + ':' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(CONFIG.storageKey + ':' + k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } }
+};
+let lang = store.get('lang', CONFIG.defaultLang) === 'en' ? 'en' : 'de';
+const T = () => CONFIG.i18n[lang];
+const L = o => (o && typeof o === 'object') ? (o[lang] ?? o.de) : o;
+const fmt = (s, v = {}) => String(s).replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m);
+const locale = () => lang === 'en' ? 'en-GB' : 'de-DE';
+const nf = () => new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 });
+
+/* Berlin wall-clock time */
+const berlinParts = (() => {
+  const f = new Intl.DateTimeFormat('en-GB', { timeZone: CONFIG.timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  return (d = new Date()) => { const p = {}; for (const x of f.formatToParts(d)) p[x.type] = x.value; return { h: (+p.hour) % 24, m: +p.minute, s: +p.second }; };
+})();
+const fmtTime = d => new Intl.DateTimeFormat(locale(), { timeZone: CONFIG.timeZone, hour: '2-digit', minute: '2-digit' }).format(d);
+const fmtDateTime = d => new Intl.DateTimeFormat(locale(), { timeZone: CONFIG.timeZone, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d);
+const fmtDay = d => new Intl.DateTimeFormat(locale(), { timeZone: CONFIG.timeZone, weekday: 'short', day: 'numeric', month: 'short' }).format(d);
+
+/* =====================================================================
+   Show model
+   ===================================================================== */
+const NB = CONFIG.bells.length;
+const FIG = CONFIG.figures;
+const figById = id => FIG.find(f => f.id === id);
+const scaleIdx = id => Math.max(0, CONFIG.scales.findIndex(s => s.id === id));
+
+function blankShow(len = CONFIG.seq.defaultLength) {
+  const figs = {}; FIG.forEach(f => figs[f.id] = new Array(len).fill(0));
+  return { title: T().newTitle, tempo: CONFIG.seq.tempoDefault, len, scale: CONFIG.scales[0].id, loop: false, strike: 2,
+    bells: new Array(len).fill(0), figs, plat: new Array(len).fill(0) };
+}
+function presetShow(p) {
+  const len = p.bells.length, s = blankShow(len);
+  s.title = L(p.name); s.tempo = p.tempo; s.scale = p.scale; s.strike = p.strike ?? 2;
+  s.bells = p.bells.map(arr => arr.reduce((m, r) => m | (1 << r), 0));
+  for (const id in p.figs) s.figs[id] = p.figs[id].split('').map(c => c === '.' ? 0 : +c);
+  s.plat = p.plat.split('').map(c => c === '+' ? 1 : c === '-' ? -1 : 0);
+  return s;
+}
+function resizeShow(s, len) {
+  const fit = a => { const b = a.slice(0, len); while (b.length < len) b.push(0); return b; };
+  s.bells = fit(s.bells); s.plat = fit(s.plat); for (const id in s.figs) s.figs[id] = fit(s.figs[id]); s.len = len;
+}
+function cloneShow(s) { return JSON.parse(JSON.stringify(s)); }
+
+/* compact form for URL hash, history and storage */
+function packShow(s) {
+  const f = {};
+  for (const id in s.figs) if (s.figs[id].some(v => v)) f[id] = s.figs[id].join('');
+  return { v: 1, t: s.title, b: s.tempo, l: s.len, s: s.scale, o: s.loop ? 1 : 0, k: s.strike,
+    n: s.bells.map(m => m.toString(36)).join('.'), f, p: s.plat.map(v => v > 0 ? '+' : v < 0 ? '-' : '0').join('') };
+}
+function unpackShow(o) {
+  if (!o || typeof o !== 'object') throw new Error('bad show');
+  const len = CONFIG.seq.lengths.includes(+o.l) ? +o.l : clamp(Math.round(+o.l || 16), 4, 32);
+  const s = blankShow(len);
+  s.title = String(o.t ?? s.title).slice(0, 32);
+  s.tempo = clamp(Math.round(+o.b || CONFIG.seq.tempoDefault), CONFIG.seq.tempoMin, CONFIG.seq.tempoMax);
+  s.scale = CONFIG.scales.some(x => x.id === o.s) ? o.s : CONFIG.scales[0].id;
+  s.loop = !!+o.o; s.strike = [0, 1, 2].includes(+o.k) ? +o.k : 2;
+  const n = String(o.n || '').split('.');
+  for (let i = 0; i < len; i++) { const m = parseInt(n[i] || '0', 36); s.bells[i] = Number.isFinite(m) ? m & ((1 << NB) - 1) : 0; }
+  for (const id in (o.f || {})) {
+    const fg = figById(id); if (!fg) continue;
+    const str = String(o.f[id]);
+    for (let i = 0; i < len; i++) { const v = +str[i] || 0; s.figs[id][i] = fg.moves.includes(v) ? v : 0; }
+  }
+  const p = String(o.p || '');
+  for (let i = 0; i < len; i++) s.plat[i] = p[i] === '+' ? 1 : p[i] === '-' ? -1 : 0;
+  return s;
+}
+const b64e = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = str => decodeURIComponent(escape(atob(str.replace(/-/g, '+').replace(/_/g, '/'))));
+const encodeShow = s => b64e(JSON.stringify(packShow(s)));
+const decodeShow = code => unpackShow(JSON.parse(b64d(code)));
+const gridKey = s => JSON.stringify([s.len, s.bells, s.plat, FIG.map(f => s.figs[f.id].join(''))]);
+
+/* =====================================================================
+   App state
+   ===================================================================== */
+let show = blankShow();
+const undoStack = [], redoStack = [];
+const prog = Object.assign({ goals: {}, hourly: false, muted: false, slots: [] }, store.get('progress', {}));
+if (!Array.isArray(prog.slots)) prog.slots = [];
+const ui = { tab: 'bells', side: 'shows', cursor: { r: 1, c: 0 }, presetId: null, lastHash: '' };
+
+function goalDone(id) { return !!prog.goals[id]; }
+function bellUnlocked(row) {
+  if (CONFIG.bells[row].unlocked) return true;
+  return CONFIG.goals.some(g => g.reward.bell === row && goalDone(g.id));
+}
+function figUnlocked(id) {
+  const f = figById(id); if (f.unlocked) return true;
+  return CONFIG.goals.some(g => g.reward.fig === id && goalDone(g.id));
+}
+function goalFor(kind, key) { return CONFIG.goals.find(g => g.reward[kind] === key); }
+function stageFigures() { return FIG.filter(f => figUnlocked(f.id) || show.figs[f.id].some(v => v)); }
+function saveProgress() { store.set('progress', prog); }
+
+/* pitch helpers */
+function midiFor(row, s = show) {
+  const sc = CONFIG.scales[scaleIdx(s.scale)];
+  return row === 0 ? sc.root - 12 : sc.root + sc.steps[row - 1];
+}
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+function noteName(row, s = show) {
+  const sc = CONFIG.scales[scaleIdx(s.scale)], m = midiFor(row, s);
+  const names = CONFIG.noteNames[lang][sc.flats ? 'flat' : 'sharp'];
+  return names[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+}
+function bellLabel(row) { return row === 0 ? T().bourdon + ' ' + noteName(0) : noteName(row); }
+
+/* =====================================================================
+   Audio: synthesized church bells
+   ===================================================================== */
+const audio = { ctx: null, master: null, dry: null, wet: null, ok: false };
+function initAudio() {
+  if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => {}); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  try {
+    const ctx = new AC(); audio.ctx = ctx;
+    const master = ctx.createGain(); master.gain.value = prog.muted ? 0 : CONFIG.audio.master;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.25;
+    master.connect(comp).connect(ctx.destination);
+    const conv = ctx.createConvolver(), sec = CONFIG.audio.reverbSeconds, len = Math.floor(ctx.sampleRate * sec);
+    const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    conv.buffer = ir;
+    const wet = ctx.createGain(); wet.gain.value = CONFIG.audio.reverb;
+    const bus = ctx.createGain(); bus.connect(master); bus.connect(conv); conv.connect(wet).connect(master);
+    audio.master = master; audio.bus = bus; audio.ok = true;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  } catch (e) { audio.ok = false; }
+}
+function setMuted(m) {
+  prog.muted = m; saveProgress();
+  if (audio.master) audio.master.gain.setTargetAtTime(m ? 0 : CONFIG.audio.master, audio.ctx.currentTime, 0.03);
+}
+function bell(freq, when, vel = 1) {
+  if (!audio.ok) return;
+  const ctx = audio.ctx, A = CONFIG.audio, t = Math.max(when, ctx.currentTime);
+  const tau = clamp(A.baseDecay * Math.sqrt(440 / freq), 0.7, 5.5);
+  const out = ctx.createGain(); out.gain.value = 0.16 * vel; out.connect(audio.bus);
+  let end = t;
+  for (const [ratio, amp, dk] of A.partials) {
+    const f = freq * ratio * (1 + (Math.random() - 0.5) * 0.0016);
+    if (f > 16000) continue;
+    const o = ctx.createOscillator(), g = ctx.createGain(), d = tau * dk;
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(amp, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d * 4.2);
+    o.connect(g).connect(out); o.start(t); o.stop(t + d * 4.3);
+    end = Math.max(end, t + d * 4.3);
+  }
+  // FM strike transient (metal on bronze)
+  const S = A.strike, car = ctx.createOscillator(), mod = ctx.createOscillator(), mg = ctx.createGain(), cg = ctx.createGain();
+  car.frequency.value = freq * S.ratio; mod.frequency.value = freq * S.modRatio;
+  mg.gain.setValueAtTime(freq * S.index, t); mg.gain.exponentialRampToValueAtTime(1, t + S.dur);
+  cg.gain.setValueAtTime(S.amp, t); cg.gain.exponentialRampToValueAtTime(0.0001, t + S.dur * 1.4);
+  mod.connect(mg).connect(car.frequency); car.connect(cg).connect(out);
+  car.start(t); mod.start(t); car.stop(t + S.dur * 1.5); mod.stop(t + S.dur * 1.5);
+  setTimeout(() => { try { out.disconnect(); } catch (e) {} }, (end - ctx.currentTime + 0.5) * 1000);
+}
+function clack(when, hi = 1) {  // wooden clack / small hammer tick
+  if (!audio.ok) return;
+  const ctx = audio.ctx, t = Math.max(when, ctx.currentTime);
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(900 * hi, t); o.frequency.exponentialRampToValueAtTime(300 * hi, t + 0.06);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+  o.connect(g).connect(audio.bus); o.start(t); o.stop(t + 0.1);
+}
+const clockNow = () => audio.ok ? audio.ctx.currentTime : performance.now() / 1000;
+
+/* =====================================================================
+   Player: lookahead scheduler + visual event queue
+   ===================================================================== */
+const player = { on: false, phase: 'idle', timer: 0, nextTime: 0, step: 0, pass: 0, strikes: 0, events: [], snapshot: null, endTime: 0 };
+const stepDur = () => 60 / show.tempo;
+const moveDur = sd => clamp(sd * 1.6, 0.55, 1.3);
+const vnow = () => performance.now() / 1000;
+
+function play(opts = {}) {
+  initAudio();
+  stopPlay(true);
+  const snap = cloneShow(show);
+  const now = clockNow() + 0.12;
+  const bp = berlinParts();
+  const h12 = (bp.h % 12) || 12;
+  const mode = opts.forceStrike ?? snap.strike;
+  const n = mode === 2 ? h12 : mode === 1 ? 1 : 0;
+  Object.assign(player, { on: true, phase: n ? 'strike' : 'show', snapshot: snap, pass: 0, step: 0, events: [], hour: h12, strikes: n });
+  const bourdon = hz(midiFor(0, snap));
+  for (let i = 0; i < n; i++) {
+    const t = now + i * CONFIG.seq.strikeInterval;
+    bell(bourdon, t, 1.15);
+    player.events.push({ t, type: 'strike', i: i + 1, n });
+  }
+  player.nextTime = now + (n ? n * CONFIG.seq.strikeInterval + CONFIG.seq.strikePause - CONFIG.seq.strikeInterval * 0.4 : 0.05);
+  player.endTime = Infinity;
+  tick();
+  player.timer = setInterval(tick, 25);
+  renderPlayButton();
+}
+function tick() {
+  if (!player.on) return;
+  const s = player.snapshot, sd = 60 / s.tempo;
+  const ahead = document.hidden ? CONFIG.seq.lookaheadHidden : CONFIG.seq.lookahead;
+  const now = clockNow();
+  while (player.nextTime < now + ahead && player.endTime === Infinity) {
+    const t = player.nextTime, i = player.step;
+    const mask = s.bells[i];
+    let k = 0;
+    for (let r = 0; r < NB; r++) if (mask & (1 << r)) { bell(hz(midiFor(r, s)), t + k * 0.004, r === 0 ? 1.1 : 0.95); k++; }
+    for (const f of FIG) { const mv = s.figs[f.id][i]; if (mv === 5) clack(t + moveDur(sd) * 0.55, 2.6); }
+    player.events.push({ t, type: 'step', i, pass: player.pass, mask });
+    player.step++;
+    player.nextTime += sd;
+    if (player.step >= s.len) {
+      player.events.push({ t: player.nextTime - 0.01, type: 'passEnd', pass: player.pass });
+      player.pass++; player.step = 0;
+      if (!s.loop) player.endTime = player.nextTime + Math.min(1.6, sd * 2);
+    }
+  }
+  if (now > player.endTime) { stopPlay(false); setStatus(T().done); }
+}
+function stopPlay(silent) {
+  if (player.timer) clearInterval(player.timer);
+  player.timer = 0;
+  const was = player.on;
+  player.on = false; player.phase = 'idle';
+  // flush pending pass-end events so goals still count
+  if (was && !silent) for (const e of player.events) if (e.type === 'passEnd' && e.t <= clockNow() + 0.05) onPassEnd(e.pass);
+  player.events = [];
+  markPlayhead(-1);
+  renderPlayButton();
+  if (was && silent !== true) { if (audio.master && !prog.muted) { /* natural ring-out */ } }
+  if (!silent) setStatus(readyText());
+}
+function togglePlay() { player.on ? stopPlay(false) : play(); }
+
+/* process visual events (called from the animation loop) */
+function processEvents() {
+  if (!player.on) return;
+  const now = clockNow();
+  while (player.events.length && player.events[0].t <= now) {
+    const e = player.events.shift();
+    const vt = vnow() - (now - e.t);   // visual start time, corrected for lateness
+    if (e.type === 'strike') {
+      player.phase = 'strike';
+      tower.strikeHammer(vt); tower.ringBell(0, vt);
+      setStatus(fmt(T().strikeNow, { h: player.hour, i: e.i + ' / ' + e.n }));
+    } else if (e.type === 'step') {
+      player.phase = 'show';
+      const s = player.snapshot;
+      markPlayhead(e.i);
+      for (let r = 0; r < NB; r++) if (e.mask & (1 << r)) tower.ringBell(r, vt);
+      for (const f of FIG) { const mv = s.figs[f.id][e.i]; if (mv) tower.move(f.id, mv, vt, 60 / s.tempo); }
+      if (s.plat[e.i]) tower.turn(s.plat[e.i], vt, 60 / s.tempo);
+      setStatus(s.loop ? fmt(T().playingPass, { p: e.pass + 1, s: e.i + 1, l: s.len }) : fmt(T().playing, { s: e.i + 1, l: s.len }));
+    } else if (e.type === 'passEnd') {
+      onPassEnd(e.pass);
+    }
+  }
+}
+
+/* =====================================================================
+   Tower: the hero SVG
+   ===================================================================== */
+const OUT = '#3a2614';
+const BELL_POS = [ // [x, beamY] per bell row
+  [260, 246], [172, 246], [214, 246], [308, 246], [348, 246], [190, 186], [236, 186], [284, 186], [330, 186]
+];
+const PLAT = { cx: 260, cy: 588, rx: 112, ry: 22, frx: 84, fry: 13 };
+const SIGN_Y0 = 132, SIGN_DY = 76, POLE_X = 521;
+
+function bellPath(w) {
+  const h = w * 0.95, p = (a, b) => `${(a * w).toFixed(1)} ${(b * h).toFixed(1)}`;
+  return `M${p(-0.22, 0.1)} C${p(-0.3, 0.1)} ${p(-0.31, 0.38)} ${p(-0.33, 0.6)} C${p(-0.35, 0.8)} ${p(-0.45, 0.86)} ${p(-0.5, 0.93)} L${p(0.5, 0.93)} C${p(0.45, 0.86)} ${p(0.35, 0.8)} ${p(0.33, 0.6)} C${p(0.31, 0.38)} ${p(0.3, 0.1)} ${p(0.22, 0.1)} Z`;
+}
+function bellSVG(row) {
+  const w = CONFIG.bells[row].size, h = w * 0.95, [x, y] = BELL_POS[row];
+  return `<g class="bellg" id="bell${row}" transform="translate(${x} ${y})">
+    <circle class="glow" cx="0" cy="${(h * 0.55).toFixed(1)}" r="${(w * 0.95).toFixed(1)}" fill="url(#gGlow)" opacity="0"/>
+    <g class="swing">
+      <rect x="${(-w * 0.12).toFixed(1)}" y="-3" width="${(w * 0.24).toFixed(1)}" height="${(h * 0.14).toFixed(1)}" rx="2" fill="#5a3b12" stroke="${OUT}" stroke-width="1"/>
+      <g class="clap"><line x1="0" y1="${(h * 0.2).toFixed(1)}" x2="0" y2="${(h * 0.88).toFixed(1)}" stroke="#3b2a12" stroke-width="1.6"/><circle cx="0" cy="${(h * 0.9).toFixed(1)}" r="${(w * 0.075).toFixed(1)}" fill="#3b2a12"/></g>
+      <path d="${bellPath(w)}" fill="url(#gBronze)" stroke="${OUT}" stroke-width="1.4"/>
+      <rect x="${(-w * 0.52).toFixed(1)}" y="${(h * 0.9).toFixed(1)}" width="${(w * 1.04).toFixed(1)}" height="${(h * 0.08).toFixed(1)}" rx="2" fill="#a0702a" stroke="${OUT}" stroke-width="1.2"/>
+      <path d="M${(-w * 0.31).toFixed(1)} ${(h * 0.52).toFixed(1)} h${(w * 0.62).toFixed(1)}" stroke="#f3d48a" stroke-width="1.2" opacity=".8"/>
+    </g>
+  </g>`;
+}
+
+function hatSVG(f) {
+  const c = f.hatColor, s = `stroke="${OUT}" stroke-width="1.3" stroke-linejoin="round"`;
+  switch (f.hat) {
+    case 'bonnet': return `<path d="M-11.5 -79 Q-13 -96 0 -95 Q13 -96 11.5 -79 Q7 -88 0 -88 Q-7 -88 -11.5 -79Z" fill="${c}" ${s}/><circle cx="0" cy="-95" r="2.6" fill="#fbf8f1" ${s}/>`;
+    case 'cap': return `<path d="M-11 -84 Q-10 -95 2 -94 Q12 -93 11 -84 Z" fill="${c}" ${s}/><path d="M6 -85 L17 -83 L11 -82Z" fill="${c}" ${s}/>`;
+    case 'toque': return `<path d="M-9 -85 L-9 -91 Q-15 -104 -4 -103 Q0 -111 4 -103 Q15 -104 9 -91 L9 -85Z" fill="${c}" ${s}/><path d="M-9 -88 H9" stroke="#c9cfd9" stroke-width="1.5"/>`;
+    case 'straw': return `<ellipse cx="0" cy="-86" rx="17" ry="3.6" fill="${c}" ${s}/><path d="M-8.5 -86 Q-8 -97 0 -97 Q8 -97 8.5 -86Z" fill="${c}" ${s}/><path d="M-8.5 -88.5 H8.5" stroke="#1f5fa8" stroke-width="2.4"/><circle cx="9" cy="-91" r="2.4" fill="#c23b22"/>`;
+    case 'tophat': return `<rect x="-8" y="-106" width="16" height="19" rx="1.5" fill="${c}" ${s}/><rect x="-13.5" y="-88" width="27" height="3.4" rx="1.5" fill="${c}" ${s}/><path d="M-8 -91 H8" stroke="#c23b22" stroke-width="2"/>`;
+    case 'helmet': return `<path d="M-11.5 -84 Q-11 -99 0 -99 Q11 -99 11.5 -84Z" fill="${c}" ${s}/><rect x="-14" y="-85.5" width="28" height="3" rx="1.5" fill="${c}" ${s}/><path d="M0 -99 V-106" stroke="${OUT}" stroke-width="2.2" stroke-linecap="round"/><circle cx="0" cy="-107" r="2" fill="#d9a514" ${s}/>`;
+  }
+  return '';
+}
+function propSVG(f) {
+  const s = `stroke="${OUT}" stroke-width="1.2" stroke-linejoin="round"`;
+  switch (f.prop) {
+    case 'tankard': return `<path d="M9 -10 q5 0 5 5 q0 5 -5 5" fill="none" stroke="${OUT}" stroke-width="2.2"/><rect x="-1" y="-13" width="11" height="15" rx="1.6" fill="#cfd8e3" ${s}/><path d="M-1 -8 H10 M-1 -3 H10" stroke="#1f5fa8" stroke-width="1.6"/><path d="M-2 -13 q2.5 -4 6 -2 q3 -3 7 1 Z" fill="#fff" ${s}/>`;
+    case 'hammer': return `<path d="M0 2 L13 -15" stroke="#7a4f22" stroke-width="3" stroke-linecap="round"/><rect x="6" y="-22" width="15" height="8" rx="1.5" fill="#5e6673" ${s} transform="rotate(-52 13 -18)"/>`;
+    case 'brezn': return `<path d="M5 -1 C-4 -1 -5 -14 2 -15 C7 -16 9 -10 5 -6 C1 -10 3 -16 8 -15 C15 -14 14 -1 5 -1" fill="none" stroke="${OUT}" stroke-width="5.4" stroke-linecap="round"/><path d="M5 -1 C-4 -1 -5 -14 2 -15 C7 -16 9 -10 5 -6 C1 -10 3 -16 8 -15 C15 -14 14 -1 5 -1" fill="none" stroke="#a8641f" stroke-width="3.4" stroke-linecap="round"/><g fill="#fff"><circle cx="1" cy="-12" r=".7"/><circle cx="10" cy="-12" r=".7"/><circle cx="6" cy="-3" r=".7"/></g>`;
+    case 'flowers': return `<path d="M3 2 L0 -14 M3 2 L5 -16 M3 2 L10 -13" stroke="#2f6d3e" stroke-width="1.6"/><circle cx="0" cy="-15" r="3.6" fill="#c23b22" ${s}/><circle cx="5.5" cy="-18" r="3.6" fill="#f2c230" ${s}/><circle cx="10.5" cy="-14" r="3.6" fill="#fbf8f1" ${s}/><circle cx="5" cy="-11" r="2.6" fill="#7aa6e0" ${s}/><rect x="0" y="-4" width="7" height="7" rx="1" fill="#c98a2b" ${s}/>`;
+    case 'ladder': return `<g ${s}><path d="M1 14 V-36 M8 14 V-36" stroke="#8a5a17" stroke-width="2.4" fill="none"/><path d="M1 8 H8 M1 0 H8 M1 -8 H8 M1 -16 H8 M1 -24 H8 M1 -32 H8" stroke="#8a5a17" stroke-width="1.8"/></g>`;
+    case 'horn': return `<path d="M0 0 Q12 -3 13 -16" fill="none" stroke="${OUT}" stroke-width="4.6" stroke-linecap="round"/><path d="M0 0 Q12 -3 13 -16" fill="none" stroke="#d9a514" stroke-width="3" stroke-linecap="round"/><ellipse cx="13" cy="-18" rx="5" ry="2.6" fill="#d9a514" ${s}/>`;
+  }
+  return '';
+}
+function figureSVG(f) {
+  const s = `stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"`, skin = '#f2c9a5';
+  const lower = f.body === 'skirt'
+    ? `<path d="M-11 -44 L-18.5 -9 Q0 -5 18.5 -9 L11 -44 Z" fill="${f.lower}" ${s}/><path d="M-17 -13 Q0 -9 17 -13" stroke="#fbf8f1" stroke-width="1.6" fill="none"/><ellipse cx="-6" cy="-6.5" rx="4.6" ry="2.3" fill="#2a1d12"/><ellipse cx="6" cy="-6.5" rx="4.6" ry="2.3" fill="#2a1d12"/>`
+    : `<path d="M-10 -41 L-9.5 -8 L-2 -8 L-1 -33 L1 -33 L2 -8 L9.5 -8 L10 -41 Z" fill="${f.lower}" ${s}/><ellipse cx="-6" cy="-6.5" rx="5" ry="2.4" fill="#2a1d12"/><ellipse cx="6" cy="-6.5" rx="5" ry="2.4" fill="#2a1d12"/>`;
+  const apron = f.apron ? `<path d="M-8 -58 L8 -58 L9.5 ${f.body === 'skirt' ? -22 : -34} L-9.5 ${f.body === 'skirt' ? -22 : -34} Z" fill="${f.apron}" ${s}/>` : `<circle cx="0" cy="-62" r="1.4" fill="#d9a514"/><circle cx="0" cy="-55" r="1.4" fill="#d9a514"/><circle cx="0" cy="-48" r="1.4" fill="#d9a514"/>`;
+  return `<g class="fig" id="fig-${f.id}" data-id="${f.id}"><g class="pose">
+    <rect x="-17" y="-6" width="34" height="8" rx="2.5" fill="#b07a32" ${s}/><path d="M-14 -3 H14" stroke="#8a5a17" stroke-width=".8"/>
+    ${lower}
+    <g class="upper">
+      <path d="M-12 -68 Q-13.5 -55 -11 -40 L11 -40 Q13.5 -55 12 -68 Q0 -72 -12 -68Z" fill="${f.coat}" ${s}/>
+      ${apron}
+      <path d="M-12 -66 L-16 -46" stroke="${OUT}" stroke-width="7.6" stroke-linecap="round"/><path d="M-12 -66 L-16 -46" stroke="${f.coat}" stroke-width="5" stroke-linecap="round"/><circle cx="-16" cy="-44" r="3.1" fill="${skin}" ${s}/>
+      <rect x="-3" y="-73" width="6" height="5" fill="${skin}"/>
+      <circle cx="0" cy="-80" r="10" fill="${skin}" ${s}/>
+      <path d="M-10 -82 Q-9 -91 0 -91 Q9 -91 10 -82 Q5 -86 0 -86 Q-5 -86 -10 -82Z" fill="${f.hair}"/>
+      <circle cx="-3.6" cy="-80.5" r="1.25" fill="${OUT}"/><circle cx="3.6" cy="-80.5" r="1.25" fill="${OUT}"/>
+      <circle cx="-6.2" cy="-76.5" r="2.3" fill="#e5806f" opacity=".75"/><circle cx="6.2" cy="-76.5" r="2.3" fill="#e5806f" opacity=".75"/>
+      <path d="M-2.6 -75 Q0 -72.8 2.6 -75" stroke="${OUT}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      ${hatSVG(f)}
+      <g class="armR">
+        <path d="M12 -66 L15 -46" stroke="${OUT}" stroke-width="7.6" stroke-linecap="round"/><path d="M12 -66 L15 -46" stroke="${f.coat}" stroke-width="5" stroke-linecap="round"/>
+        <g class="prop"><g transform="translate(15 -44)">${propSVG(f)}</g></g>
+        <circle cx="15" cy="-44" r="3.1" fill="${skin}" ${s}/>
+      </g>
+    </g>
+    <g class="spark" opacity="0"><path d="M24 -62 l4 -4 M26 -55 h6 M24 -48 l4 4" stroke="#d9a514" stroke-width="2" stroke-linecap="round"/></g>
+  </g></g>`;
+}
+function emblemSVG(kind, key) {  // painted emblem on a guild sign, centred at 0,0
+  if (kind === 'bell') return `<g transform="translate(0 -9)"><path d="${bellPath(18)}" fill="url(#gBronze)" stroke="${OUT}" stroke-width="1" transform="translate(0 0)"/></g><text class="signnote" data-row="${key}" x="0" y="15" text-anchor="middle" font-size="9" font-family="Palatino, 'Palatino Linotype', 'Book Antiqua', serif" font-weight="700" fill="${OUT}"></text>`;
+  const f = figById(key);
+  return `<g transform="translate(-4 8) scale(.95)">${propSVG(f)}</g>`;
+}
+
+const tower = {
+  svg: null, figs: {}, figAnim: {}, bellAnim: {}, hammerT: -9, signAnim: {}, platAngle: 0, platTarget: 0, platAnim: null,
+  order: '', rim: [], n: 0, cropped: null,
+
+  build() {
+    const svg = $('#tower'); this.svg = svg;
+    const houses = [];
+    const hx = [[-6, 66, 170, '#bcd0e6'], [56, 60, 210, '#c9d8ea'], [110, 58, 150, '#b3c7df'], [372, 62, 190, '#c3d4e8'], [428, 70, 150, '#b7cbe2'], [540, 72, 200, '#c6d6e9']];
+    for (const [x, w, h, c] of hx) {
+      const y = 790 - h, peak = y - w * 0.62;
+      let win = '';
+      for (let r = 0; r < Math.floor(h / 48); r++) for (let k = 0; k < 2; k++) win += `<rect x="${x + 12 + k * (w - 34)}" y="${y + 18 + r * 46}" width="10" height="16" rx="1" fill="#e6eef7"/>`;
+      houses.push(`<path d="M${x} 790 V${y} L${x + w / 2} ${peak} L${x + w} ${y} V790Z" fill="${c}"/><path d="M${x - 3} ${y + 2} L${x + w / 2} ${peak - 2} L${x + w + 3} ${y + 2}" fill="none" stroke="#9db3cf" stroke-width="5" stroke-linejoin="round"/>${win}`);
+    }
+    // spire shingles + plaster grain
+    let numerals = '';
+    const ROM = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6, x = 260 + Math.sin(a) * 36, y = 398 - Math.cos(a) * 36 + 3.2;
+      numerals += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="${ROM[i].length > 2 ? 7 : 8.5}" font-family="Palatino, 'Palatino Linotype', 'Book Antiqua', serif" font-weight="700" fill="#24272e">${ROM[i]}</text>`;
+    }
+    let ticks = '';
+    for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, r1 = i % 5 ? 45 : 43; ticks += `<line x1="${(260 + Math.sin(a) * r1).toFixed(1)}" y1="${(398 - Math.cos(a) * r1).toFixed(1)}" x2="${(260 + Math.sin(a) * 47).toFixed(1)}" y2="${(398 - Math.cos(a) * 47).toFixed(1)}" stroke="#24272e" stroke-width="${i % 5 ? .7 : 1.6}"/>`; }
+    let rimPaths = '';
+    for (let k = 0; k < 24; k++) rimPaths += `<path class="rimseg" fill="${k % 2 ? '#fbf8f1' : '#1f5fa8'}" stroke="${OUT}" stroke-width=".6"/>`;
+    let signs = '';
+    CONFIG.goals.forEach((g, i) => {
+      const y = SIGN_Y0 + i * SIGN_DY, left = i % 2 === 0, dir = left ? -1 : 1;
+      const bx = POLE_X + dir * 9, ex = POLE_X + dir * 58, cx = POLE_X + dir * 40;
+      const kind = g.reward.fig ? 'fig' : 'bell', key = g.reward.fig ?? g.reward.bell;
+      signs += `<g class="sign" id="sign${i}" data-goal="${g.id}">
+        <path class="hook" d="M${bx} ${y} h${dir * 7}" stroke="#24272e" stroke-width="3" stroke-linecap="round"/>
+        <g class="full">
+          <path d="M${bx} ${y} H${ex}" stroke="#24272e" stroke-width="3" stroke-linecap="round"/>
+          <path d="M${bx} ${y + 14} C${bx + dir * 4} ${y + 2} ${bx + dir * 16} ${y + 2} ${bx + dir * 20} ${y} M${bx + dir * 20} ${y} c${dir * 4} ${5} ${dir * 12} ${5} ${dir * 12} -2 c0 -4 ${-dir * 5} -5 ${-dir * 6} -1" fill="none" stroke="#24272e" stroke-width="2"/>
+          <circle cx="${ex}" cy="${y}" r="2.6" fill="#24272e"/>
+          <g class="board" transform="translate(${cx} ${y})"><g class="swing">
+            <path d="M-11 0 V7 M11 0 V7" stroke="#24272e" stroke-width="1.4"/>
+            <path d="M-19 7 H19 V34 Q19 44 0 47 Q-19 44 -19 34Z" fill="#fbf8f1" stroke="#24272e" stroke-width="2"/>
+            <path d="M-15 11 H15 V33 Q15 40 0 43 Q-15 40 -15 33Z" fill="none" stroke="#1f5fa8" stroke-width="1.4"/>
+            <g transform="translate(0 27)">${emblemSVG(kind, key)}</g>
+            <title class="signtitle"></title>
+          </g></g>
+        </g>
+      </g>`;
+    });
+    svg.insertAdjacentHTML('beforeend', `
+<defs>
+  <linearGradient id="gBronze" x1="0" x2="1"><stop offset="0" stop-color="#7a5016"/><stop offset=".28" stop-color="#e9c46a"/><stop offset=".55" stop-color="#c8922f"/><stop offset="1" stop-color="#6b4512"/></linearGradient>
+  <radialGradient id="gGlow"><stop offset="0" stop-color="#ffe27a" stop-opacity=".95"/><stop offset=".55" stop-color="#ffd24a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd24a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gPole" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3dbf2"/><stop offset=".7" stop-color="#dce9f6"/><stop offset="1" stop-color="#e9f1f9"/></linearGradient>
+  <pattern id="pSpiral" width="18" height="30" patternUnits="userSpaceOnUse" patternTransform="skewY(-32)"><rect width="18" height="30" fill="#fbf8f1"/><rect width="18" height="15" fill="#1f5fa8"/></pattern>
+  <pattern id="pShingle" width="12" height="9" patternUnits="userSpaceOnUse"><rect width="12" height="9" fill="#3f8f7c"/><path d="M0 9 Q6 2 12 9 M-6 4.5 Q0 -2.5 6 4.5 M6 4.5 Q12 -2.5 18 4.5" fill="none" stroke="#2c6a5b" stroke-width="1"/></pattern>
+  <pattern id="pStars" width="26" height="22" patternUnits="userSpaceOnUse"><rect width="26" height="22" fill="#26436c"/><circle cx="5" cy="6" r="1.2" fill="#d9a514"/><circle cx="18" cy="15" r="1" fill="#d9a514"/></pattern>
+  <pattern id="pCobble" width="22" height="12" patternUnits="userSpaceOnUse"><rect width="22" height="12" fill="#cdc6b8"/><path d="M1 11 Q1 2 10 2 Q20 2 20 11" fill="#bfb7a8" stroke="#a59d8d" stroke-width=".8"/></pattern>
+  <filter id="fGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .34  0 0 0 0 .2  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  <clipPath id="cpNiche"><path d="M166 606 V532 A94 52 0 0 1 354 532 V606Z"/></clipPath>
+</defs>
+<rect x="-400" y="-200" width="1400" height="1220" fill="url(#gSky)"/>
+<circle cx="80" cy="90" r="34" fill="#fff6d8" opacity=".85"/>
+<g id="clouds" opacity=".9">
+  <g class="cloud" data-speed="5"><ellipse cx="60" cy="210" rx="46" ry="14" fill="#fff"/><ellipse cx="86" cy="200" rx="28" ry="15" fill="#fff"/></g>
+  <g class="cloud" data-speed="3"><ellipse cx="420" cy="70" rx="54" ry="13" fill="#fff"/><ellipse cx="446" cy="61" rx="26" ry="13" fill="#fff"/><ellipse cx="396" cy="64" rx="20" ry="10" fill="#fff"/></g>
+  <g class="cloud" data-speed="7"><ellipse cx="560" cy="300" rx="40" ry="11" fill="#fff"/><ellipse cx="575" cy="292" rx="20" ry="10" fill="#fff"/></g>
+</g>
+<g id="houses">${houses.join('')}</g>
+<!-- maypole -->
+<g id="maypole">
+  <rect x="${POLE_X - 9}" y="40" width="18" height="752" fill="url(#pSpiral)" stroke="#24272e" stroke-width="1.6"/>
+  <rect x="${POLE_X - 9}" y="40" width="18" height="752" fill="url(#gPole)"/>
+  <g id="streamers"><path class="st1" fill="none" stroke="#1f5fa8" stroke-width="3.5" stroke-linecap="round"/><path class="st2" fill="none" stroke="#fbf8f1" stroke-width="3.5" stroke-linecap="round"/></g>
+  <ellipse cx="${POLE_X}" cy="74" rx="24" ry="8" fill="none" stroke="#2f6d3e" stroke-width="6"/>
+  <ellipse cx="${POLE_X}" cy="74" rx="24" ry="8" fill="none" stroke="#5aa463" stroke-width="2.4" stroke-dasharray="4 5"/>
+  <path d="M${POLE_X} 40 V24" stroke="#24272e" stroke-width="3"/><circle cx="${POLE_X}" cy="20" r="6" fill="#d9a514" stroke="#24272e" stroke-width="1.5"/>
+  ${signs}
+</g>
+<!-- tower -->
+<g id="towerBody">
+  <path d="M136 152 L260 30 L384 152Z" fill="url(#pShingle)" stroke="#24272e" stroke-width="2"/>
+  <path d="M260 30 L384 152" stroke="#2c6a5b" stroke-width="3" opacity=".6"/>
+  <path d="M246 118 h28 v-10 a14 14 0 0 0 -28 0z" fill="#fbf8f1" stroke="#24272e" stroke-width="1.6"/><circle cx="260" cy="109" r="5" fill="#26436c"/>
+  <path d="M260 30 V10" stroke="#24272e" stroke-width="2"/><circle cx="260" cy="28" r="5" fill="#d9a514" stroke="#24272e" stroke-width="1.2"/>
+  <g transform="translate(260 6)"><path d="${bellPath(12)}" fill="#d9a514" stroke="#24272e" stroke-width="1"/></g>
+  <rect x="128" y="148" width="264" height="8" rx="2" fill="#8a5a17" stroke="#24272e" stroke-width="1.6"/>
+  <!-- belfry -->
+  <rect x="142" y="156" width="236" height="176" fill="#2c3a55"/>
+  <path d="M142 156 H378 V332 H366 V200 A106 42 0 0 0 154 200 V332 H142Z" fill="#f1e6cf" stroke="#24272e" stroke-width="2"/>
+  <path d="M168 186 H352 M150 246 H370" stroke="#6b4524" stroke-width="7" stroke-linecap="round"/>
+  <path d="M168 186 H352 M150 246 H370" stroke="#24272e" stroke-width="1" opacity=".5"/>
+  <g id="bells">${CONFIG.bells.map((b, i) => bellSVG(i)).join('')}</g>
+  <g id="hammer" transform="translate(306 318)"><g class="arm"><path d="M0 0 L-15 -19" stroke="#24272e" stroke-width="3.2" stroke-linecap="round"/><rect x="-23" y="-27" width="12" height="8" rx="1.5" fill="#4a505c" stroke="#24272e" stroke-width="1.2" transform="rotate(-38 -17 -23)"/></g><circle r="3.4" fill="#d9a514" stroke="#24272e"/></g>
+  <path d="M146 314 H374" stroke="#24272e" stroke-width="3"/><path d="M146 330 H374" stroke="#24272e" stroke-width="3"/>
+  <g stroke="#24272e" stroke-width="1.6" fill="none">${Array.from({ length: 13 }, (_, i) => { const x = 156 + i * 17; return `<path d="M${x} 330 V316 M${x} 322 c4 -4 9 -4 ${17 / 2} 0"/>`; }).join('')}</g>
+  <rect x="136" y="330" width="248" height="10" rx="2" fill="#fbf8f1" stroke="#24272e" stroke-width="1.6"/>
+  <!-- clock storey -->
+  <rect x="150" y="340" width="220" height="116" fill="#f1e6cf" stroke="#24272e" stroke-width="2"/>
+  <rect x="150" y="340" width="220" height="116" fill="#000" filter="url(#fGrain)"/>
+  <g fill="#c98a2b" stroke="#8a5a17" stroke-width=".8">${[0, 1, 2, 3, 4].map(k => `<rect x="150" y="${342 + k * 23}" width="${k % 2 ? 12 : 18}" height="20"/><rect x="${k % 2 ? 358 : 352}" y="${342 + k * 23}" width="${k % 2 ? 12 : 18}" height="20"/>`).join('')}</g>
+  <rect x="200" y="346" width="120" height="104" rx="6" fill="#1f5fa8" stroke="#24272e" stroke-width="2"/>
+  <g fill="#d9a514">${[[208, 354], [312, 354], [208, 442], [312, 442]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3"/>`).join('')}</g>
+  <circle cx="260" cy="398" r="52" fill="#d9a514" stroke="#24272e" stroke-width="2"/>
+  <circle cx="260" cy="398" r="47.5" fill="#fbf8f1" stroke="#24272e" stroke-width="1"/>
+  <g id="clockTicks">${ticks}${numerals}</g>
+  <g id="hands">
+    <g id="hHour"><path d="M-3 8 L-2.4 -20 L0 -26 L2.4 -20 L3 8Z" fill="#24272e" transform="translate(260 398)"/></g>
+    <g id="hMin"><path d="M-2 9 L-1.5 -34 L0 -40 L1.5 -34 L2 9Z" fill="#24272e" transform="translate(260 398)"/></g>
+    <circle cx="260" cy="398" r="4.2" fill="#d9a514" stroke="#24272e" stroke-width="1.2"/>
+  </g>
+  <rect x="140" y="455" width="240" height="10" rx="2" fill="#fbf8f1" stroke="#24272e" stroke-width="1.6"/>
+  <!-- figure storey -->
+  <rect x="150" y="465" width="220" height="142" fill="#f1e6cf" stroke="#24272e" stroke-width="2"/>
+  <rect x="150" y="465" width="220" height="142" fill="#000" filter="url(#fGrain)"/>
+  <path d="M166 606 V532 A94 52 0 0 1 354 532 V606Z" fill="url(#pStars)" stroke="#24272e" stroke-width="2"/>
+  <path d="M166 532 A94 52 0 0 1 354 532" fill="none" stroke="#c98a2b" stroke-width="5"/>
+  <path d="M166 532 A94 52 0 0 1 354 532" fill="none" stroke="#24272e" stroke-width="1" transform="translate(0 -3)"/>
+  <!-- banner with show title -->
+  <path d="M188 465 V474 M332 465 V474" stroke="#24272e" stroke-width="1.6"/>
+  <path d="M180 474 H340 L334 484 L340 494 H180 L186 484Z" fill="#fbf8f1" stroke="#24272e" stroke-width="1.8"/>
+  <text id="banner" x="260" y="488.5" text-anchor="middle" font-size="11.5" font-family="Palatino, 'Palatino Linotype', 'Book Antiqua', serif" font-weight="700" fill="#174a85" letter-spacing=".5"></text>
+  <!-- turntable -->
+  <ellipse cx="${PLAT.cx}" cy="${PLAT.cy}" rx="${PLAT.rx}" ry="${PLAT.ry}" fill="#d8a85c" stroke="#24272e" stroke-width="1.6"/>
+  <ellipse cx="${PLAT.cx}" cy="${PLAT.cy}" rx="${PLAT.rx * 0.62}" ry="${PLAT.ry * 0.62}" fill="none" stroke="#a8742c" stroke-width="1.2"/>
+  <g id="figs"></g>
+  <g id="rim">${rimPaths}</g>
+  <!-- balcony -->
+  <path d="M128 606 H392 V624 H128Z" fill="#8a5a17" stroke="#24272e" stroke-width="2"/>
+  <path d="M130 615 H390" stroke="#fbf8f1" stroke-width="5" stroke-dasharray="9 9"/>
+  <path d="M130 615 H390" stroke="#1f5fa8" stroke-width="5" stroke-dasharray="9 9" stroke-dashoffset="9"/>
+  <g fill="#8a5a17" stroke="#24272e" stroke-width="1.4">${[140, 196, 252, 308, 364].map(x => `<path d="M${x} 624 h16 l-8 16z"/>`).join('')}</g>
+  <!-- lower shaft -->
+  <rect x="150" y="624" width="220" height="168" fill="#f1e6cf" stroke="#24272e" stroke-width="2"/>
+  <rect x="150" y="624" width="220" height="168" fill="#000" filter="url(#fGrain)"/>
+  <g fill="#c98a2b" stroke="#8a5a17" stroke-width=".8">${[0, 1, 2, 3, 4, 5].map(k => `<rect x="150" y="${640 + k * 25}" width="${k % 2 ? 12 : 18}" height="22"/><rect x="${k % 2 ? 358 : 352}" y="${640 + k * 25}" width="${k % 2 ? 12 : 18}" height="22"/>`).join('')}</g>
+  ${[190, 310].map(x => `<rect x="${x - 13}" y="652" width="26" height="38" rx="12" fill="#26436c" stroke="#24272e" stroke-width="1.8"/><path d="M${x - 24} 652 h10 v38 h-10z M${x + 14} 652 h10 v38 h-10z" fill="#1f5fa8" stroke="#24272e" stroke-width="1.4"/><path d="M${x - 24} 662 l10 6 l-10 6 M${x + 24} 662 l-10 6 l10 6" stroke="#fbf8f1" stroke-width="2" fill="none"/>`).join('')}
+  <path d="M232 792 V738 A28 28 0 0 1 288 738 V792Z" fill="#6b4524" stroke="#24272e" stroke-width="2"/>
+  <path d="M260 712 V792 M236 756 H254 M266 756 H284" stroke="#24272e" stroke-width="1.6"/>
+  <circle cx="252" cy="770" r="2.2" fill="#d9a514"/><circle cx="268" cy="770" r="2.2" fill="#d9a514"/>
+  <!-- hanging tower sign -->
+  <path d="M150 652 H92 M150 666 C130 666 120 654 104 652" stroke="#24272e" stroke-width="2.4" fill="none"/>
+  <path d="M100 652 v8 M140 652 v8" stroke="#24272e" stroke-width="1.4"/>
+  <rect x="86" y="660" width="70" height="40" rx="4" fill="#1f5fa8" stroke="#24272e" stroke-width="2"/>
+  <g transform="translate(108 666)"><path d="${bellPath(20)}" fill="url(#gBronze)" stroke="#24272e" stroke-width="1"/></g>
+  <text id="towerSign" x="138" y="684" text-anchor="middle" font-size="8.5" font-family="Palatino, 'Palatino Linotype', 'Book Antiqua', serif" font-weight="700" fill="#fbf8f1"></text>
+</g>
+<rect x="-400" y="790" width="1400" height="240" fill="url(#pCobble)"/>
+<path d="M-400 791 H1000" stroke="#8c8475" stroke-width="2"/>`);
+    this.rim = $$('.rimseg', svg);
+    this.refreshFigures();
+    this.fit();
+  },
+
+  fit() {
+    const r = $('#stage').getBoundingClientRect();
+    const crop = r.width / Math.max(1, r.height) > 0.95;
+    if (crop === this.cropped) return;
+    this.cropped = crop;
+    this.svg.setAttribute('viewBox', crop ? '96 136 504 560' : '40 0 568 820');
+  },
+
+  refreshFigures() {
+    const list = stageFigures(), ids = list.map(f => f.id).join(',');
+    if (ids === this.figIds) return;
+    const g = $('#figs', this.svg);
+    g.innerHTML = list.map(figureSVG).join('');
+    this.figs = {};
+    for (const f of list) {
+      const el = $('#fig-' + f.id, g);
+      this.figs[f.id] = { el, pose: $('.pose', el), upper: $('.upper', el), arm: $('.armR', el), prop: $('.prop', el), spark: $('.spark', el), f };
+    }
+    const n = list.length;
+    if (n !== this.n) { const base = Math.PI / Math.max(1, n); this.platAngle = this.platTarget = base; this.platAnim = null; }
+    this.n = n; this.figIds = ids; this.order = '';
+  },
+
+  refreshSigns(newGoal) {
+    CONFIG.goals.forEach((g, i) => {
+      const el = $('#sign' + i, this.svg), done = goalDone(g.id);
+      $('.full', el).style.display = done ? '' : 'none';
+      $('.hook', el).style.display = done ? 'none' : '';
+      const r = g.reward;
+      $('.signtitle', el).textContent = L(g.title) + ' · ' + (r.fig ? L(figById(r.fig).name) : bellLabel(r.bell));
+      const nt = $('.signnote', el); if (nt) nt.textContent = bellLabel(+nt.dataset.row).replace(T().bourdon + ' ', '');
+      if (newGoal === g.id) this.signAnim[i] = vnow();
+    });
+    CONFIG.bells.forEach((b, i) => $('#bell' + i, this.svg).style.opacity = (i === 0 || bellUnlocked(i) || show.bells.some(m => m & (1 << i))) ? 1 : 0.3);
+  },
+
+  setTitle(t) { $('#banner', this.svg).textContent = t.length > 26 ? t.slice(0, 25) + '…' : t; $('#towerSign', this.svg).textContent = L(CONFIG.towerName).split(' ')[0]; },
+
+  ringBell(row, t0) { this.bellAnim[row] = t0; },
+  strikeHammer(t0) { this.hammerT = t0; },
+  move(id, mv, t0, sd) { if (this.figs[id]) this.figAnim[id] = { mv, t0, dur: moveDur(sd || stepDur()) }; },
+  turn(dir, t0, sd) {
+    const step = 2 * Math.PI / Math.max(1, this.n);
+    const from = this.platAngle;
+    this.platTarget += dir * step;
+    this.platAnim = { from, to: this.platTarget, t0, dur: reduceMotion.matches ? 0.05 : clamp((sd || stepDur()) * 0.9, 0.35, 1.0) };
+  },
+
+  updateClock() {
+    const p = berlinParts();
+    const ha = ((p.h % 12) + p.m / 60) * 30, ma = (p.m + p.s / 60) * 6;
+    $('#hHour', this.svg).setAttribute('transform', `rotate(${ha.toFixed(2)} 260 398)`);
+    $('#hMin', this.svg).setAttribute('transform', `rotate(${ma.toFixed(2)} 260 398)`);
+  },
+
+  frame(now) {
+    const rm = reduceMotion.matches, amp = rm ? 0 : 1;
+    // clouds and streamers
+    if (!rm) {
+      for (const c of $$('.cloud', this.svg)) { const sp = +c.dataset.speed; c.setAttribute('transform', `translate(${((now * sp) % 760) - 120} 0)`); }
+    }
+    const w = rm ? 0 : Math.sin(now * 2.1), w2 = rm ? 0 : Math.sin(now * 1.7 + 1);
+    $('.st1', this.svg).setAttribute('d', `M${POLE_X - 8} 78 q${-10 + w * 4} 30 ${-4 + w * 6} 60 t${-6 + w2 * 5} 50`);
+    $('.st2', this.svg).setAttribute('d', `M${POLE_X + 8} 78 q${10 + w2 * 4} 30 ${4 + w2 * 6} 60 t${6 + w * 5} 50`);
+    // bells
+    for (const k in this.bellAnim) {
+      const dt = now - this.bellAnim[k], el = $('#bell' + k, this.svg);
+      if (dt < 0) continue;
+      const big = CONFIG.bells[k].size / 40;
+      const ang = amp * 15 / big * Math.exp(-dt / 0.8) * Math.sin(2 * Math.PI * 1.5 * dt);
+      $('.swing', el).setAttribute('transform', `rotate(${ang.toFixed(2)})`);
+      $('.clap', el).setAttribute('transform', `rotate(${(-ang * 0.6).toFixed(2)})`);
+      $('.glow', el).setAttribute('opacity', (0.9 * Math.exp(-dt / 0.45)).toFixed(3));
+      if (dt > 4) { delete this.bellAnim[k]; $('.swing', el).removeAttribute('transform'); $('.glow', el).setAttribute('opacity', 0); }
+    }
+    // hour hammer
+    { const dt = now - this.hammerT, a = dt >= 0 && dt < 0.6 ? 30 * Math.sin(Math.PI * dt / 0.6) : 0; $('#hammer .arm', this.svg).setAttribute('transform', `rotate(${(-a).toFixed(1)})`); }
+    // turntable
+    if (this.platAnim) {
+      const pa = this.platAnim, p = clamp((now - pa.t0) / pa.dur, 0, 1), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      this.platAngle = pa.from + (pa.to - pa.from) * e;
+      if (p >= 1) this.platAnim = null;
+    }
+    const A = this.platAngle;
+    this.rim.forEach((el, k) => {
+      const a1 = A + k * Math.PI / 12, a2 = a1 + Math.PI / 12, mid = (a1 + a2) / 2;
+      if (Math.cos(mid) < -0.05) { el.setAttribute('d', ''); return; }
+      const P = a => [PLAT.cx + PLAT.rx * Math.sin(a), PLAT.cy + PLAT.ry * Math.cos(a)];
+      const [x1, y1] = P(a1), [x2, y2] = P(a2);
+      el.setAttribute('d', `M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${x2.toFixed(1)} ${(y2 + 9).toFixed(1)} L${x1.toFixed(1)} ${(y1 + 9).toFixed(1)}Z`);
+    });
+    // figures
+    const list = Object.values(this.figs), n = list.length, depth = [];
+    list.forEach((F, i) => {
+      const th = A + i * 2 * Math.PI / n, c = Math.cos(th);
+      const x = PLAT.cx + PLAT.frx * Math.sin(th), y = PLAT.cy + PLAT.fry * c, d = (c + 1) / 2, sc = (0.72 + 0.28 * d) * 1.12;
+      F.el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sc.toFixed(3)})`);
+      F.el.style.opacity = (0.82 + 0.18 * d).toFixed(2);
+      depth.push([y, F.f.id]);
+      let hop = 0, sway = 0, sx = 1, bow = 0, arm = 0, spark = 0;
+      const an = this.figAnim[F.f.id];
+      if (an) {
+        const p = (now - an.t0) / an.dur;
+        if (p >= 1) delete this.figAnim[F.f.id];
+        else if (p >= 0) {
+          const s1 = Math.sin(Math.PI * p), m = rm ? 0.3 : 1;
+          switch (an.mv) {
+            case 1: sx = rm ? 1 : Math.cos(2 * Math.PI * p); if (Math.abs(sx) < 0.06) sx = 0.06 * Math.sign(sx || 1); break;
+            case 2: bow = 34 * s1 * m; arm = 18 * s1 * m; break;
+            case 3: hop = -14 * Math.abs(Math.sin(2 * Math.PI * p)) * m; sway = 9 * Math.sin(2 * Math.PI * p) * m; arm = -70 * Math.abs(Math.sin(2 * Math.PI * p)) * m; break;
+            case 4: arm = -150 * Math.min(1, 2.2 * s1) * (rm ? 0.6 : 1); break;
+            case 5: arm = p < 0.45 ? -135 * (1 - Math.pow(1 - p / 0.45, 2)) : p < 0.58 ? -135 + 150 * ((p - 0.45) / 0.13) : 15 * (1 - (p - 0.58) / 0.42);
+              spark = p > 0.55 && p < 0.8 ? 1 - (p - 0.55) / 0.25 : 0; break;
+          }
+        }
+      }
+      F.pose.setAttribute('transform', `translate(0 ${hop.toFixed(1)}) rotate(${sway.toFixed(1)}) scale(${sx.toFixed(3)} 1)`);
+      F.upper.setAttribute('transform', `rotate(${bow.toFixed(1)} 0 -40)`);
+      F.arm.setAttribute('transform', `rotate(${arm.toFixed(1)} 12 -67)`);
+      const keep = F.f.prop === 'hammer' || F.f.prop === 'horn' ? 0 : 0.85;
+      F.prop.setAttribute('transform', `rotate(${(-arm * keep).toFixed(1)} 15 -44)`);
+      F.spark.setAttribute('opacity', spark.toFixed(2));
+    });
+    depth.sort((a, b) => a[0] - b[0]);
+    const ord = depth.map(d => d[1]).join(',');
+    if (ord !== this.order) { const g = $('#figs', this.svg); for (const [, id] of depth) g.appendChild(this.figs[id].el); this.order = ord; }
+    // guild signs swing in
+    for (const i in this.signAnim) {
+      const dt = now - this.signAnim[i], el = $('#sign' + i + ' .swing', this.svg);
+      const a = rm ? 0 : 28 * Math.exp(-dt / 0.9) * Math.cos(2 * Math.PI * 1.1 * dt), s = Math.min(1, 0.4 + dt * 2.5);
+      el.setAttribute('transform', `rotate(${a.toFixed(1)}) scale(${s.toFixed(2)})`);
+      if (dt > 5) { el.removeAttribute('transform'); delete this.signAnim[i]; }
+    }
+  }
+};
+
+/* =====================================================================
+   Composer UI
+   ===================================================================== */
+let rows = [], cells = [], heads = [];
+const popcount = m => { let c = 0; while (m) { c += m & 1; m >>>= 1; } return c; };
+const presetKeys = new Map(CONFIG.presets.map(p => [gridKey(presetShow(p)), p.id]));
+
+function rowLocked(R) {
+  if (R.kind === 'bell') return !bellUnlocked(R.row);
+  if (R.kind === 'fig') return !figUnlocked(R.id);
+  return false;
+}
+function lockText(R) {
+  const g = R.kind === 'bell' ? goalFor('bell', R.row) : goalFor('fig', R.id);
+  return g ? fmt(T().lockedBy, { g: L(g.title) }) : '';
+}
+function moveLabel(f, mv) { return mv === 4 ? L(f.raise) : L(CONFIG.moves[mv]); }
+
+function buildGrid() {
+  const grid = $('#grid');
+  rows = [];
+  const lockedB = [], lockedF = [];
+  for (let r = NB - 1; r >= 0; r--) { if (bellUnlocked(r) || show.bells.some(m => m & (1 << r))) rows.push({ kind: 'bell', row: r }); else lockedB.push(bellLabel(r)); }
+  for (const f of FIG) { if (figUnlocked(f.id) || show.figs[f.id].some(v => v)) rows.push({ kind: 'fig', id: f.id, f }); else lockedF.push(L(f.name)); }
+  rows.push({ kind: 'plat' });
+  const lockRow = (list, cls) => list.length ? `<div class="lockrow ${cls}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg><span>${esc(fmt(T().lockedRows, { x: list.join(', ') }))}</span><button type="button" class="togoals">${esc(T().toGoals)}</button></div>` : '';
+  grid.style.setProperty('--len', show.len);
+  const grp = show.len % 4 === 0 ? 4 : 3;
+  let h = `<div class="hd lab bx"></div>`;
+  for (let c = 0; c < show.len; c++) h += `<div class="hd bx${c % grp === 0 ? ' bar' : ''}" data-hc="${c}">${c + 1}</div>`;
+  h += `<div class="secrow bx">${esc(T().secBells)}</div>`;
+  rows.forEach((R, ri) => {
+    const sec = R.kind === 'bell' ? 'bx' : 'fx';
+    if (R.kind !== 'bell' && rows[ri - 1].kind === 'bell') {
+      h += lockRow(lockedB, 'bx');
+      h += `<div class="secrow fx">${esc(T().secFigs)}</div><div class="hd lab fx mhd"></div>`;
+      for (let c = 0; c < show.len; c++) h += `<div class="hd fx mhd${c % grp === 0 ? ' bar' : ''}" data-hc="${c}">${c + 1}</div>`;
+    }
+    const locked = rowLocked(R);
+    let label;
+    if (R.kind === 'bell') {
+      const w = 10 + CONFIG.bells[R.row].size / 5;
+      label = `<svg width="${w.toFixed(0)}" height="${w.toFixed(0)}" viewBox="0 0 24 24" aria-hidden="true" style="color:${R.row === 0 ? '#6a4a16' : '#a8742c'}"><use href="#${locked ? 'i-lock' : 'i-bell'}"/></svg><span class="nm">${esc(bellLabel(R.row))}</span>`;
+    } else if (R.kind === 'fig') {
+      label = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="color:${locked ? '#6b7280' : R.f.coat}">${locked ? '<use href="#i-lock"/>' : '<circle cx="12" cy="7" r="5" fill="currentColor"/><path d="M4 23c0-7 3-11 8-11s8 4 8 11z" fill="currentColor"/>'}</svg><span class="nm">${esc(L(R.f.name))}</span>`;
+    } else {
+      label = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="color:#24614f"><use href="#p1"/></svg><span class="nm">${esc(T().platform)}</span>`;
+    }
+    const lt = locked ? lockText(R) : '';
+    h += `<div class="lab ${sec}${locked ? ' locked' : ''}" title="${esc(lt)}">${label}${locked ? `<span class="sr">${esc(lt)}</span>` : ''}</div>`;
+    for (let c = 0; c < show.len; c++) {
+      const cls = ['cell', sec, Math.floor(c / grp) % 2 ? 'g1' : '', R.kind === 'bell' && R.row === 0 ? 'bourdon' : ''].join(' ');
+      h += `<button type="button" class="${cls}" data-ri="${ri}" data-c="${c}" tabindex="-1"${locked ? ' aria-disabled="true"' : ''}></button>`;
+    }
+  });
+  h += lockRow(lockedF, 'fx');
+  grid.innerHTML = h;
+  cells = rows.map((R, ri) => $$(`.cell[data-ri="${ri}"]`, grid));
+  heads = Array.from({ length: show.len }, (_, c) => $$(`.hd[data-hc="${c}"]`, grid));
+  ui.cursor.ri = clamp(ui.cursor.ri, 0, rows.length - 1); ui.cursor.c = clamp(ui.cursor.c, 0, show.len - 1);
+  updateGrid();
+}
+function updateGrid() {
+  const t = T();
+  rows.forEach((R, ri) => {
+    const name = R.kind === 'bell' ? bellLabel(R.row) : R.kind === 'fig' ? L(R.f.name) : t.platform;
+    cells[ri].forEach((b, c) => {
+      let on = false, html = '', mvl = t.none;
+      if (R.kind === 'bell') { on = !!(show.bells[c] & (1 << R.row)); b.setAttribute('aria-pressed', on); }
+      else if (R.kind === 'fig') { const mv = show.figs[R.id][c]; if (mv) { html = `<svg aria-hidden="true"><use href="#m${mv}"/></svg>`; mvl = moveLabel(R.f, mv); } b.classList.toggle('mv', !!mv); }
+      else { const v = show.plat[c]; if (v) { html = `<svg aria-hidden="true"><use href="#p${v}"/></svg>`; mvl = L(CONFIG.platformMoves[v]); } b.classList.toggle('pl', !!v); }
+      b.classList.toggle('on', on);
+      if (b._html !== html) { b.innerHTML = html; b._html = html; }
+      b.setAttribute('aria-label', R.kind === 'bell' ? fmt(t.cellBell, { n: name, s: c + 1 }) : fmt(t.cellFig, { n: name, s: c + 1, m: mvl }));
+      b.title = R.kind === 'bell' ? name : mvl;
+      const cur = ri === ui.cursor.ri && c === ui.cursor.c;
+      b.tabIndex = cur ? 0 : -1;
+    });
+  });
+  updateStats();
+}
+function markPlayhead(i) {
+  if (ui.playhead != null && heads[ui.playhead]) { heads[ui.playhead].forEach(h => h.classList.remove('now')); cells.forEach(r => r[ui.playhead] && r[ui.playhead].classList.remove('now')); }
+  ui.playhead = i >= 0 ? i : null;
+  if (i >= 0 && heads[i]) {
+    heads[i].forEach(h => h.classList.add('now')); cells.forEach(r => r[i] && r[i].classList.add('now'));
+    const sc = $('#seqscroll'), cell = cells[0][i];
+    if (cell) { const x = cell.offsetLeft, lab = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lab')) || 110;
+      if (x - sc.scrollLeft > sc.clientWidth - 40 || x - sc.scrollLeft < lab) sc.scrollLeft = x - lab - 8; }
+  }
+}
+function updateStats() {
+  const notes = show.bells.reduce((a, m) => a + popcount(m), 0);
+  const fm = FIG.reduce((a, f) => a + show.figs[f.id].filter(v => v).length, 0) + show.plat.filter(v => v).length;
+  $('#seqStats').textContent = fmt(T().stats, { n: notes, f: fm, d: nf().format(show.len * stepDur()) });
+}
+function setCursor(ri, c, focus = true) {
+  ui.cursor = { ri: clamp(ri, 0, rows.length - 1), c: clamp(c, 0, show.len - 1) };
+  cells.forEach((r, i) => r.forEach((b, j) => b.tabIndex = (i === ui.cursor.ri && j === ui.cursor.c) ? 0 : -1));
+  if (focus) { const b = cells[ui.cursor.ri][ui.cursor.c]; if (b.offsetParent === null) return; b.focus({ preventScroll: false }); }
+}
+
+function activateCell(ri, c, back = false, clear = false) {
+  const R = rows[ri];
+  if (!R || rowLocked(R)) { if (R) toast(lockText(R)); return; }
+  initAudio();
+  if (R.kind === 'bell') {
+    const bit = 1 << R.row, turnOn = !clear && !(show.bells[c] & bit);
+    if (clear && !(show.bells[c] & bit)) return;
+    commit(s => { s.bells[c] = turnOn ? (s.bells[c] | bit) : (s.bells[c] & ~bit); });
+    if (turnOn && !player.on) { bell(hz(midiFor(R.row)), clockNow() + 0.01, 0.8); tower.ringBell(R.row, vnow()); }
+  } else if (R.kind === 'fig') {
+    const opts = [0, ...R.f.moves], cur = show.figs[R.id][c];
+    const next = clear ? 0 : opts[(opts.indexOf(cur) + (back ? -1 : 1) + opts.length) % opts.length];
+    if (next === cur) return;
+    commit(s => { s.figs[R.id][c] = next; });
+    if (next && !player.on) { tower.move(R.id, next, vnow()); if (next === 5) clack(clockNow() + moveDur(stepDur()) * 0.55, 2.6); else clack(clockNow(), 1); }
+  } else {
+    const opts = [0, 1, -1], cur = show.plat[c];
+    const next = clear ? 0 : opts[(opts.indexOf(cur) + (back ? 2 : 1)) % 3];
+    if (next === cur) return;
+    commit(s => { s.plat[c] = next; });
+    if (next && !player.on) { tower.turn(next, vnow()); clack(clockNow(), 0.7); }
+  }
+}
+
+/* history */
+function commit(mut, structural = false) {
+  undoStack.push(JSON.stringify(packShow(show)));
+  if (undoStack.length > CONFIG.seq.historyMax) undoStack.shift();
+  redoStack.length = 0;
+  mut(show);
+  afterChange(structural);
+}
+function undo() {
+  if (!undoStack.length) { toast(T().nothingUndo); return; }
+  redoStack.push(JSON.stringify(packShow(show)));
+  show = unpackShow(JSON.parse(undoStack.pop()));
+  afterChange(true);
+}
+function redo() {
+  if (!redoStack.length) return;
+  undoStack.push(JSON.stringify(packShow(show)));
+  show = unpackShow(JSON.parse(redoStack.pop()));
+  afterChange(true);
+}
+let saveTimer = 0;
+function afterChange(structural) {
+  ui.presetId = presetKeys.get(gridKey(show)) || null;
+  if (structural) buildGrid(); else updateGrid();
+  renderShowbar(); renderTransport();
+  tower.setTitle(show.title); tower.refreshFigures(); tower.refreshSigns();
+  $$('.preset').forEach(b => b.classList.toggle('current', b.dataset.id === ui.presetId));
+  $('#bUndo').disabled = !undoStack.length; $('#bRedo').disabled = !redoStack.length;
+  if (!player.on) setStatus(show.bells.some(m => m) ? readyText() : T().empty);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const code = encodeShow(show);
+    store.set('current', packShow(show));
+    ui.lastHash = '#show=' + code;
+    try { history.replaceState(null, '', ui.lastHash); } catch (e) { /* file:// or sandbox */ }
+    const inp = $('#shareInput'); if (inp) inp.value = shareLink(code);
+    buildPrint();
+  }, 250);
+}
+
+/* transport + show bar */
+function renderTransport() {
+  const t = T(), pb = $('#bPlay');
+  const tempo = $('#tempo');
+  tempo.min = CONFIG.seq.tempoMin; tempo.max = CONFIG.seq.tempoMax; tempo.step = CONFIG.seq.tempoStep;
+  if (document.activeElement !== tempo) tempo.value = show.tempo;
+  $('#tempoOut').textContent = show.tempo;
+  tempo.setAttribute('aria-valuetext', show.tempo + ' ' + t.tempoUnit);
+  $('#bLoop').setAttribute('aria-pressed', show.loop);
+  const st = $('#strike'); if (st.value !== String(show.strike)) st.value = show.strike;
+  renderPlayButton();
+}
+function renderPlayButton() {
+  const t = T(), pb = $('#bPlay');
+  pb.classList.toggle('playing', player.on);
+  $('use', pb).setAttribute('href', player.on ? '#i-stop' : '#i-play');
+  $('.long', pb).textContent = player.on ? t.stop : t.play;
+  $('.short', pb).textContent = player.on ? t.stopShort : t.playShort;
+  pb.setAttribute('aria-pressed', player.on);
+}
+function renderShowbar() {
+  const ti = $('#title'); if (document.activeElement !== ti) ti.value = show.title;
+  $('#scale').value = show.scale; $('#len').value = show.len;
+}
+const coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)') : { matches: false };
+function readyText() { return coarse.matches ? T().readyTouch : T().ready; }
+function setStatus(html) { $('#status').innerHTML = html; }
+
+/* =====================================================================
+   Side panel: shows + goals
+   ===================================================================== */
+function shareLink(code = encodeShow(show)) {
+  const base = /^https?:$/.test(location.protocol) ? location.href.split('#')[0] : CONFIG.shareUrl;
+  return base + '#show=' + code;
+}
+function presetLocked(p) {
+  const rq = p.requires || {}, miss = [];
+  for (const b of rq.bells || []) if (!bellUnlocked(b)) miss.push(bellLabel(b));
+  for (const id of rq.figs || []) if (!figUnlocked(id)) miss.push(L(figById(id).name));
+  return miss;
+}
+function renderSide() {
+  const t = T();
+  $('#sidetabs').innerHTML = ['shows', 'goals'].map(k => `<button type="button" role="tab" id="st-${k}" aria-controls="sub${k === 'shows' ? 'Shows' : 'Goals'}" aria-selected="${ui.side === k}">${esc(t.tabs[k])}${k === 'goals' ? `<span class="count">${CONFIG.goals.filter(g => goalDone(g.id)).length}/${CONFIG.goals.length}</span>` : ''}</button>`).join('');
+  $('#tabs').innerHTML = ['bells', 'figs', 'shows', 'goals'].map(k => `<button type="button" role="tab" data-tab="${k}" aria-selected="${ui.tab === k}">${esc(t.tabs[k])}</button>`).join('');
+  $('#subShows').classList.toggle('active', ui.side === 'shows'); $('#subGoals').classList.toggle('active', ui.side === 'goals');
+  // presets
+  let h = `<div class="block"><h3>${esc(t.presets)}</h3><div class="presets">`;
+  for (const p of CONFIG.presets) {
+    const miss = presetLocked(p);
+    h += `<button type="button" class="preset${ui.presetId === p.id ? ' current' : ''}" data-id="${p.id}"${miss.length ? ' disabled' : ''}>
+      <span class="pi"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="color:${miss.length ? '#6b7280' : '#a8742c'}"><use href="#${miss.length ? 'i-lock' : 'i-bell'}"/></svg></span>
+      <span class="pn">${esc(L(p.name))}</span><span class="pd">${esc(miss.length ? fmt(t.needs, { x: miss.join(', ') }) : L(p.desc) + ' · ' + p.tempo + ' ♩')}</span></button>`;
+  }
+  h += `</div></div>`;
+  // share
+  h += `<div class="block"><h3>${esc(t.share)}</h3><div class="sharebox"><label class="sr" for="shareInput">${esc(t.shareLabel)}</label>
+    <input class="txt" id="shareInput" readonly value="${esc(shareLink())}">
+    <button type="button" class="btn" id="bShare"><svg aria-hidden="true"><use href="#i-link"/></svg>${esc(t.share)}</button></div></div>`;
+  // slots
+  h += `<div class="block"><h3>${esc(t.slots)}</h3><div class="slots">`;
+  for (let i = 0; i < CONFIG.seq.slots; i++) {
+    const sl = prog.slots[i];
+    h += `<div class="slot"><div class="sn"><b>${esc(fmt(t.slot, { i: i + 1 }))} · ${esc(sl ? sl.name : t.slotEmpty)}</b>${sl ? `<span>${esc(fmtDateTime(new Date(sl.date)))}</span>` : ''}</div>
+      <button type="button" class="btn" data-slot="save" data-i="${i}">${esc(t.save)}</button>
+      <button type="button" class="btn" data-slot="load" data-i="${i}"${sl ? '' : ' disabled'}>${esc(t.load)}</button>
+      <button type="button" class="btn warn" data-slot="del" data-i="${i}"${sl ? '' : ' disabled'}>${esc(t.del)}</button></div>`;
+  }
+  h += `</div></div>`;
+  // hourly
+  h += `<div class="block"><h3>${esc(t.hourly)}</h3><label class="switchrow"><input type="checkbox" id="hourly"${prog.hourly ? ' checked' : ''}><span>${esc(t.hourly)} <span class="kbd">H</span></span></label>
+    <p class="note" id="hourlyInfo" aria-live="polite"></p><p class="note">${esc(t.hourlyNote)}</p></div>`;
+  h += `<div class="block"><button type="button" class="btn" id="bPrint"><svg aria-hidden="true"><use href="#i-print"/></svg>${esc(t.print)}</button></div>`;
+  $('#subShows').innerHTML = h;
+  // goals
+  const done = CONFIG.goals.filter(g => goalDone(g.id)).length;
+  let g = `<p class="note" style="margin-top:0">${esc(t.goalsIntro)}</p><div class="progressbar" role="progressbar" aria-valuemin="0" aria-valuemax="${CONFIG.goals.length}" aria-valuenow="${done}" aria-label="${esc(t.goals)}"><i style="width:${(done / CONFIG.goals.length * 100).toFixed(0)}%"></i></div><ol class="goals">`;
+  for (const go of CONFIG.goals) {
+    const d = goalDone(go.id), r = go.reward;
+    const rew = r.fig ? fmt(t.rewardFig, { n: L(figById(r.fig).name) }) : fmt(t.rewardBell, { n: bellLabel(r.bell) });
+    g += `<li class="goal${d ? ' done' : ''}"><span class="gi"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#${d ? 'i-check' : 'i-lock'}"/></svg></span>
+      <span class="gt">${esc(L(go.title))}<span class="sr">${d ? ' ✓' : ''}</span></span><span class="gd">${esc(L(go.desc))}</span><span class="gr">${esc(fmt(t.reward, { r: rew }))}</span></li>`;
+  }
+  $('#subGoals').innerHTML = g + '</ol>';
+  secondTick();
+}
+
+/* goals */
+function evalGoals(s, passes) {
+  if (presetKeys.has(gridKey(s))) return null;
+  const b = s.bells, len = s.len, notes = b.reduce((a, m) => a + popcount(m), 0);
+  const top = m => m ? 31 - Math.clz32(m) : -1;
+  const G = id => CONFIG.goals.find(g => g.id === id);
+  const ok = {};
+  ok.first = notes >= G('first').min;
+  ok.run = false;
+  const rn = G('run').min;
+  for (let i = 0; i + rn <= len && !ok.run; i++) { let good = true; for (let k = 0; k < rn - 1; k++) { const a = top(b[i + k]), c = top(b[i + k + 1]); if (a < 0 || c <= a) { good = false; break; } } ok.run = good; }
+  ok.pair = false;
+  for (let i = 0; i < len; i++) if (FIG.filter(f => s.figs[f.id][i] === 3).length >= G('pair').min) ok.pair = true;
+  ok.chord = b.some(m => popcount(m) >= G('chord').min);
+  ok.turn = Math.abs(s.plat.reduce((a, v) => a + v, 0)) >= Math.max(2, tower.n);
+  ok.echo = false;
+  for (let i = 0; i + 8 <= len && !ok.echo; i++) {
+    let same = true, cnt = 0;
+    for (let k = 0; k < 4; k++) { if (b[i + k] !== b[i + 4 + k]) same = false; cnt += popcount(b[i + k]); }
+    ok.echo = same && cnt >= G('echo').min;
+  }
+  const mg = G('master');
+  ok.master = notes >= mg.min && FIG.filter(f => s.figs[f.id].some(v => v)).length >= mg.figs && passes >= mg.passes;
+  return ok;
+}
+let presetHintShown = false;
+function onPassEnd(pass) {
+  const s = player.snapshot || show;
+  const ok = evalGoals(s, pass + 1);
+  if (!ok) { if (!presetHintShown && CONFIG.goals.some(g => !goalDone(g.id))) { presetHintShown = true; toast(T().presetNoGoal); } return; }
+  CONFIG.goals.forEach((g, i) => { if (ok[g.id] && !goalDone(g.id)) setTimeout(() => completeGoal(g.id), i * 60); });
+}
+function completeGoal(id) {
+  if (goalDone(id)) return;
+  const g = CONFIG.goals.find(x => x.id === id); if (!g) return;
+  prog.goals[id] = new Date().toISOString(); saveProgress();
+  const r = g.reward, t = T();
+  const rew = r.fig ? fmt(t.rewardFig, { n: L(figById(r.fig).name) }) : fmt(t.rewardBell, { n: bellLabel(r.bell) });
+  toast(`<b>${esc(fmt(t.goalDone, { g: L(g.title) }))}</b><br>${esc(fmt(t.unlocked, { r: rew }))}`, 'gold', true);
+  initAudio(); const n = clockNow(); clack(n, 0.8); clack(n + 0.09, 1.1); bell(hz(midiFor(8)), n + 0.18, 0.6);
+  tower.refreshFigures(); tower.refreshSigns(id);
+  buildGrid(); renderSide();
+}
+
+/* toasts */
+function toast(html, kind = '', isHtml = false) {
+  if (!html) return;
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  if (isHtml) el.innerHTML = html; else el.textContent = html;
+  $('#toasts').appendChild(el);
+  while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove();
+  setTimeout(() => el.remove(), kind === 'gold' ? 5200 : 3200);
+}
+
+/* share + slots */
+function share() {
+  const link = shareLink(), inp = $('#shareInput');
+  inp.value = link;
+  const fail = () => { if (ui.side !== 'shows' || ui.tab === 'bells' || ui.tab === 'figs') setSide('shows'); inp.focus(); inp.select(); toast(T().copyFail); };
+  try {
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(link).then(() => toast(T().copied), fail);
+    else fail();
+  } catch (e) { fail(); }
+  completeGoal('share');
+}
+function slotAction(kind, i, btn) {
+  const t = T();
+  if (kind === 'save') {
+    prog.slots[i] = { name: show.title, date: new Date().toISOString(), data: packShow(show) }; saveProgress();
+    toast(fmt(t.saved, { i: i + 1 })); renderSide(); completeGoal('share');
+  } else if (kind === 'load') {
+    const sl = prog.slots[i]; if (!sl) return;
+    commit(s => Object.assign(s, unpackShow(sl.data)), true); toast(fmt(t.slotLoaded, { i: i + 1 }));
+  } else if (kind === 'del') {
+    if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = t.sure; setTimeout(() => { if (btn.isConnected) { btn.dataset.sure = ''; btn.textContent = t.del; } }, 3000); return; }
+    prog.slots[i] = null; saveProgress(); renderSide();
+  }
+}
+function loadPreset(id) {
+  const p = CONFIG.presets.find(x => x.id === id); if (!p || presetLocked(p).length) return;
+  stopPlay(true);
+  commit(s => Object.assign(s, presetShow(p)), true);
+  toast(fmt(T().loaded, { n: L(p.name) }));
+}
+
+/* hourly mode + clock */
+function secondTick() {
+  const d = new Date(), t = T();
+  const [city, ...area] = L(CONFIG.place).split(' · ');
+  $('#hudTime').innerHTML = esc(city) + (area.length ? '<span class="dy"> · ' + esc(area.join(' · ')) + '</span>' : '') + ' · ' + esc(fmtTime(d)) + '<span class="dy"> · ' + esc(fmtDay(d)) + '</span>';
+  tower.updateClock();
+  const p = berlinParts(d), left = 3600 - (p.m * 60 + p.s);
+  const next = fmtTime(new Date(d.getTime() + left * 1000));
+  const info = prog.hourly ? fmt(t.nextShow, { t: next, m: Math.ceil(left / 60) }) : t.nextOff;
+  $('#hudNext').textContent = info;
+  const hi = $('#hourlyInfo'); if (hi && hi.textContent !== info) hi.textContent = info;
+  if (prog.hourly && p.m === 0 && p.s < 5) {
+    const key = new Date(d.getTime() - p.s * 1000).toISOString().slice(0, 13);
+    if (ui.lastHourly !== key) { ui.lastHourly = key; if (!player.on) play({ forceStrike: 2 }); }
+  }
+}
+function setHourly(on) {
+  prog.hourly = on; saveProgress();
+  const cb = $('#hourly'); if (cb) cb.checked = on;
+  initAudio();
+  if (on) { const d = new Date(), p = berlinParts(d), left = 3600 - (p.m * 60 + p.s); toast(fmt(T().hourlyOn, { t: fmtTime(new Date(d.getTime() + left * 1000)) })); }
+  secondTick();
+}
+function setSide(k) { ui.side = k; if (k === 'shows' || k === 'goals') { ui.tab = k; $('#app').dataset.tab = k; } renderSide(); }
+function setTab(k) {
+  ui.tab = k; $('#app').dataset.tab = k;
+  if (k === 'shows' || k === 'goals') ui.side = k;
+  if (k === 'figs') ui.cursor.ri = rows.findIndex(R => R.kind !== 'bell');
+  if (k === 'bells') ui.cursor.ri = Math.min(ui.cursor.ri, NB - 1);
+  renderSide(); updateGrid();
+}
+
+/* print sheet */
+function buildPrint() {
+  const t = T(), s = show;
+  let h = `<h1>${esc(s.title)} · ${esc(t.printTitle)}</h1><p class="meta">${esc(fmt(t.printMeta, { t: s.tempo, s: L(CONFIG.scales[scaleIdx(s.scale)].name), l: s.len, k: t.strikeModes[s.strike] }))}</p>`;
+  h += `<table><thead><tr><th class="l"></th>${Array.from({ length: s.len }, (_, c) => `<th>${c + 1}</th>`).join('')}</tr></thead><tbody>`;
+  for (let r = NB - 1; r >= 0; r--) { if (!s.bells.some(m => m & (1 << r)) && !bellUnlocked(r)) continue; h += `<tr><td class="l">${esc(bellLabel(r))}</td>${s.bells.map(m => `<td>${m & (1 << r) ? '●' : ''}</td>`).join('')}</tr>`; }
+  for (const f of FIG) { if (!s.figs[f.id].some(v => v)) continue; h += `<tr><td class="l">${esc(L(f.name))}</td>${s.figs[f.id].map(v => `<td>${v ? esc(L(CONFIG.moves[v].abbr)) : ''}</td>`).join('')}</tr>`; }
+  h += `<tr><td class="l">${esc(t.platform)}</td>${s.plat.map(v => `<td>${v > 0 ? '→' : v < 0 ? '←' : ''}</td>`).join('')}</tr></tbody></table>`;
+  h += `<p class="meta" style="margin-top:6pt">${[1, 2, 3, 4, 5].map(k => `${esc(L(CONFIG.moves[k].abbr))} = ${esc(L(CONFIG.moves[k]))}`).join(' · ')} · → / ← = ${esc(t.platform)}</p>`;
+  h += `<p class="link">${esc(shareLink())}</p><p class="foot">${esc(t.printFoot)} · ${esc(fmtDateTime(new Date()))}</p>`;
+  $('#printsheet').innerHTML = h;
+}
+
+/* help */
+function renderHelp() {
+  const t = T();
+  $('#helpin').innerHTML = `<button type="button" class="btn close" id="bClose">${esc(t.close)}</button><h2 id="helpTitle">${esc(t.helpTitle)}</h2>
+    <p>${esc(t.helpText)}</p><p class="note">${esc(t.helpNote)}</p>
+    <table><thead><tr>${t.helpCols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.helpRows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <button type="button" class="btn reset" id="bReset">${esc(t.resetProgress)}</button>`;
+}
+function openHelp() { const d = $('#help'); if (d.open) return; renderHelp(); d.showModal(); $('#bClose').focus(); }
+function closeHelp() { const d = $('#help'); if (d.open) d.close(); }
+
+/* language */
+function applyLang(l) {
+  lang = l === 'en' ? 'en' : 'de'; store.set('lang', lang);
+  const t = T();
+  document.documentElement.lang = lang;
+  document.querySelector('meta[name="description"]').content = t.desc;
+  $$('.langsw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  $('#stageLabel').textContent = L(CONFIG.towerName);
+  $('#towerDesc').textContent = t.towerDesc;
+  $('#bUndo').setAttribute('aria-label', t.undo); $('#bUndo').title = t.undo;
+  $('#bRedo').setAttribute('aria-label', t.redo); $('#bRedo').title = t.redo;
+  $('#bLoop').setAttribute('aria-label', t.loop); $('#bLoop').title = t.loop;
+  $('#bClear').setAttribute('aria-label', t.clear); $('#bClear').title = t.clear;
+  renderMute();
+  $('#lTempo').textContent = t.tempo; $('#lStrike').textContent = t.strike;
+  $('#strike').innerHTML = t.strikeModes.map((m, i) => `<option value="${i}">${esc(m)}</option>`).join('');
+  $('#lTitle').textContent = t.titleLabel; $('#title').setAttribute('aria-label', t.titleLabel); $('#title').placeholder = t.newTitle;
+  $('#lScale').textContent = t.scale; $('#scale').innerHTML = CONFIG.scales.map(s => `<option value="${s.id}">${esc(L(s.name))}</option>`).join('');
+  $('#lLen').textContent = t.length; $('#len').innerHTML = CONFIG.seq.lengths.map(n => `<option value="${n}">${n} ${esc(t.steps)}</option>`).join('');
+  $('#seqHint').textContent = t.seqHint;
+  $('#grid').setAttribute('aria-label', t.secBells + ' · ' + t.secFigs);
+  tower.setTitle(show.title); tower.refreshSigns();
+  buildGrid(); renderShowbar(); renderTransport(); renderSide(); buildPrint();
+  if ($('#help').open) renderHelp();
+  if (!player.on) setStatus(show.bells.some(m => m) ? readyText() : t.empty);
+}
+function renderMute() {
+  const t = T(), b = $('#bMute');
+  b.setAttribute('aria-pressed', prog.muted);
+  $('use', b).setAttribute('href', prog.muted ? '#i-mute' : '#i-sound');
+  b.setAttribute('aria-label', prog.muted ? t.unmute : t.mute); b.title = prog.muted ? t.unmute : t.mute;
+}
+
+/* =====================================================================
+   Events
+   ===================================================================== */
+function bindEvents() {
+  const unlock = () => initAudio();
+  window.addEventListener('pointerdown', unlock, { once: true, capture: true });
+  window.addEventListener('keydown', unlock, { once: true, capture: true });
+
+  $('#bPlay').addEventListener('click', togglePlay);
+  $('#bUndo').addEventListener('click', undo);
+  $('#bRedo').addEventListener('click', redo);
+  $('#bLoop').addEventListener('click', () => commit(s => { s.loop = !s.loop; }));
+  $('#bMute').addEventListener('click', () => { initAudio(); setMuted(!prog.muted); renderMute(); });
+  $('#bClear').addEventListener('click', () => { const l = show.len; commit(s => { const b = blankShow(l); s.bells = b.bells; s.figs = b.figs; s.plat = b.plat; }); toast(T().cleared); });
+  const tempo = $('#tempo');
+  tempo.addEventListener('input', () => { if (!ui.tempoEdit) { ui.tempoEdit = true; undoStack.push(JSON.stringify(packShow(show))); redoStack.length = 0; } show.tempo = +tempo.value; afterChange(false); });
+  tempo.addEventListener('change', () => { ui.tempoEdit = false; });
+  $('#strike').addEventListener('change', e => commit(s => { s.strike = +e.target.value; }));
+  $('#scale').addEventListener('change', e => commit(s => { s.scale = e.target.value; }, true));
+  $('#len').addEventListener('change', e => commit(s => resizeShow(s, +e.target.value), true));
+  const ti = $('#title');
+  ti.addEventListener('input', () => { if (!ui.titleEdit) { ui.titleEdit = true; undoStack.push(JSON.stringify(packShow(show))); redoStack.length = 0; } show.title = ti.value.slice(0, 32); afterChange(false); });
+  ti.addEventListener('change', () => { ui.titleEdit = false; if (!show.title.trim()) { show.title = T().newTitle; afterChange(false); } });
+
+  const grid = $('#grid');
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('.cell'); if (!b) return;
+    const ri = +b.dataset.ri, c = +b.dataset.c;
+    setCursor(ri, c, false);
+    activateCell(ri, c, e.shiftKey);
+  });
+  grid.addEventListener('click', e => { if (e.target.closest('.togoals')) { setSide('goals'); if (window.innerWidth > 760) $('#st-goals').focus(); } });
+  grid.addEventListener('contextmenu', e => { const b = e.target.closest('.cell'); if (!b) return; e.preventDefault(); activateCell(+b.dataset.ri, +b.dataset.c, false, true); });
+
+  document.querySelector('.langsw').addEventListener('click', e => { const b = e.target.closest('button[data-lang]'); if (b) applyLang(b.dataset.lang); });
+  $('.shell-help').addEventListener('click', () => $('#help').open ? closeHelp() : openHelp());
+  const dlg = $('#help');
+  dlg.addEventListener('close', () => $('.shell-help').focus());
+  dlg.addEventListener('click', e => {
+    if (e.target === dlg) closeHelp();
+    if (e.target.closest('#bClose')) closeHelp();
+    const r = e.target.closest('#bReset');
+    if (r) {
+      if (r.dataset.sure !== '1') { r.dataset.sure = '1'; r.textContent = T().resetSure; return; }
+      prog.goals = {}; saveProgress(); presetHintShown = false;
+      tower.refreshFigures(); tower.refreshSigns(); buildGrid(); renderSide(); closeHelp(); toast(T().resetDone);
+    }
+  });
+
+  $('#sidetabs').addEventListener('click', e => { const b = e.target.closest('button[role=tab]'); if (b) setSide(b.id.slice(3)); });
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) setTab(b.dataset.tab); });
+  $('#side').addEventListener('click', e => {
+    const p = e.target.closest('.preset'); if (p && !p.disabled) return loadPreset(p.dataset.id);
+    if (e.target.closest('#bShare')) return share();
+    if (e.target.closest('#bPrint')) { buildPrint(); return window.print(); }
+    const sb = e.target.closest('[data-slot]'); if (sb && !sb.disabled) return slotAction(sb.dataset.slot, +sb.dataset.i, sb);
+  });
+  $('#side').addEventListener('change', e => { if (e.target.id === 'hourly') setHourly(e.target.checked); });
+
+  window.addEventListener('hashchange', () => { if (location.hash !== ui.lastHash) loadFromHash(true); });
+  window.addEventListener('beforeprint', buildPrint);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) secondTick(); });
+  if (window.ResizeObserver) new ResizeObserver(() => tower.fit()).observe($('#stage')); else window.addEventListener('resize', () => tower.fit());
+
+  document.addEventListener('keydown', e => {
+    const dlgOpen = $('#help').open, tg = e.target, k = e.key;
+    if (k === '?' && !(tg.matches && tg.matches('input[type=text],input:not([type]),textarea'))) { e.preventDefault(); dlgOpen ? closeHelp() : openHelp(); return; }
+    if (dlgOpen) return;
+    const inField = tg.matches && tg.matches('input,select,textarea');
+    if (inField) { if (k === 'Escape') tg.blur(); if (k === 'Enter' && tg.id === 'title') tg.blur(); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+      const kl = k.toLowerCase();
+      if (kl === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+      else if (kl === 'y') { e.preventDefault(); redo(); }
+      return;
+    }
+    if (e.altKey) return;
+    const isCell = tg.classList && tg.classList.contains('cell');
+    if (k === ' ') { if (tg.tagName === 'BUTTON' && !isCell) return; e.preventDefault(); togglePlay(); return; }
+    if (isCell) {
+      const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[k];
+      if (d) {
+        e.preventDefault();
+        let ri = ui.cursor.ri + d[0];
+        const vis = i => cells[i] && cells[i][0] && cells[i][0].offsetParent !== null;
+        while (d[0] && ri >= 0 && ri < rows.length && !vis(ri)) ri += d[0];
+        if (ri < 0 || ri >= rows.length) ri = ui.cursor.ri;
+        setCursor(ri, ui.cursor.c + d[1]); return;
+      }
+      if (k === 'Home') { e.preventDefault(); setCursor(ui.cursor.ri, 0); return; }
+      if (k === 'End') { e.preventDefault(); setCursor(ui.cursor.ri, show.len - 1); return; }
+      if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); activateCell(ui.cursor.ri, ui.cursor.c, false, true); return; }
+    }
+    const kl = k.length === 1 ? k.toLowerCase() : k;
+    if (kl === '+' || kl === '=') { commit(s => { s.tempo = clamp(s.tempo + CONFIG.seq.tempoStep, CONFIG.seq.tempoMin, CONFIG.seq.tempoMax); }); }
+    else if (kl === '-' || kl === '−') { commit(s => { s.tempo = clamp(s.tempo - CONFIG.seq.tempoStep, CONFIG.seq.tempoMin, CONFIG.seq.tempoMax); }); }
+    else if (kl === 'l') commit(s => { s.loop = !s.loop; });
+    else if (kl === 'm') { initAudio(); setMuted(!prog.muted); renderMute(); }
+    else if (kl === 'h') setHourly(!prog.hourly);
+    else if (kl === 's') share();
+  });
+}
+
+/* =====================================================================
+   Init
+   ===================================================================== */
+function loadFromHash(announce) {
+  const m = /^#show=([A-Za-z0-9_-]+)/.exec(location.hash);
+  if (!m) return false;
+  try {
+    const s = decodeShow(m[1]);
+    if (announce) commit(x => Object.assign(x, s), true); else show = s;
+    ui.lastHash = location.hash;
+    toast(fmt(T().sharedLoaded, { n: s.title }));
+    return true;
+  } catch (e) {
+    toast(T().badLink);
+    return false;
+  }
+}
+function loop() {
+  requestAnimationFrame(loop);
+  if (document.hidden) return;
+  processEvents();
+  tower.frame(vnow());
+}
+function init() {
+  if (!CONFIG.shell) document.body.classList.add('no-shell');
+  document.documentElement.lang = lang;
+  tower.build();
+  if (!loadFromHash(false)) {
+    const saved = store.get('current', null);
+    let ok = false;
+    if (saved) { try { show = unpackShow(saved); ok = true; } catch (e) { ok = false; } }
+    if (!ok) show = presetShow(CONFIG.presets[0]);
+  }
+  ui.presetId = presetKeys.get(gridKey(show)) || null;
+  bindEvents();
+  applyLang(lang);
+  afterChange(true);
+  tower.refreshSigns();
+  secondTick();
+  setInterval(secondTick, 1000);
+  requestAnimationFrame(loop);
+}
+init();
+</script>
+</body>
+</html>

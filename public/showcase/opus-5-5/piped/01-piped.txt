@@ -1,0 +1,128 @@
+# 01 · Piped
+*Build your Torte layer by layer; price, allergens and pickup date update live.*
+
+**Track:** P · Pitch site · **Place:** München · Haidhausen (fictional "Konditorei Hagebutte") · **Style:** L7 Cake and frosting · **Hero technique:** SVG · **Layout:** site · **Theme:** Light
+
+Build a complete, polished, single-file web product called **Piped**. Aim for 1,000 to 3,000
+lines. It must feel like a finished product that real people use, not a demo.
+
+## The product
+A website for a small Konditorei in Haidhausen. The hero is a Torte configurator: the visitor picks size, sponge, filling, frosting, decoration and an inscription, and an SVG cake builds itself layer by layer. Price, the 14 EU allergens and the earliest pickup date update at once and feed an order request (mailto + .ics). Main task: request a celebration Torte in under a minute.
+
+## Who uses it
+Families who order birthday and christening Torten, and the owner, who today takes these orders by phone and repeats prices, allergens and lead times. Typical Konditorei sites show a PDF and a phone number. This page answers the three questions (what does it cost, what is in it, when can I get it) before the call.
+
+## Features (build all of them)
+1. **Configurator (hero).** Size sets tiers and servings: Ø18 cm 8 portions 39 €; Ø22 cm 12 p 52 €; Ø26 cm 16 p 66 €; 2 tiers 26+18 cm 26 p 128 €; 3 tiers 30+22+16 cm 45 p 215 €. Sponge, filling and frosting each add a surcharge per 8 portions (pro rata, rounded up to 0,50 €). Up to 3 decorations, each a fixed price. Inscription: 0 to 28 characters, 4,50 € on a fondant plaque. Show a price breakdown.
+2. **Allergen panel.** All 14 EU allergens (Gluten, Krebstiere, Eier, Fisch, Erdnüsse, Soja, Milch, Schalenfrüchte, Sellerie, Senf, Sesam, Schwefeldioxid/Sulfite, Lupinen, Weichtiere) as chips; the union of the chosen components lights up. Note: "Spuren aller Allergene möglich".
+3. **Earliest pickup.** Lead days = max of component lead days (size 2/2/3/5/7; Fondant +1; sugar flowers +2; gluten-free sponge +1). Orders after 14:00 count from tomorrow. Step forward to the first open day that is not a Bavarian holiday (computed, Easter included) and not in company holidays.
+4. **Order request.** Name, email, phone, pickup date (min = earliest, only open days), time slot inside opening hours, notes. Check in text. Then open a pre-filled `mailto:` and download a `.ics` for pickup. Say "Anfrage, keine verbindliche Bestellung – wir bestätigen per E-Mail."
+5. **Today's counter.** 10 cakes by the piece with price, allergens and season (Zwetschgendatschi Jul–Sep, Lebkuchen-Torte Nov–Dec). Allergen filter: "ohne Gluten / Milch / Nüsse …" hides matching cakes; show an empty state.
+6. **Opening hours with live status** in Europe/Berlin: "Jetzt geöffnet · schließt in 2 h 10 min" or the next opening. Holidays closed; 24.12 and 31.12 short hours; Advent Mondays open.
+7. **DE/EN switch**, print view (A4 price list: counter, Torte prices, hours), JSON-LD `Bakery` from CONFIG, Impressum and Datenschutz marked "Beispiel – vor Veröffentlichung ersetzen" (no cookies, no tracking).
+8. **Persistence.** Configuration and language in `localStorage`; configuration in the URL hash ("Link teilen").
+
+## Content and data
+- CONFIG keys: `shell`, `lang`, `business` (Konditorei Hagebutte, Sedanstraße 17, 81667 München, +49 89 0000 0000, info@example.com, geo 48.129/11.595), `hours` (Mo closed, Tu–Fr 9:00–18:30, Sa 8:30–18:00, Su 12:00–18:00), `specialDays`, `companyHolidays` (10.–23.08., illustrative), `cutoffHour` 14, `sizes`, `sponges`, `fillings`, `frostings`, `decorations`, `counter`, `allergens`, `i18n` (de, en). All prices are illustrative.
+- Default German; every string in DE and EN. Embedded data only.
+
+## Screens and states
+First load shows a pre-built 22 cm Torte with price and pickup date. Sections: hero configurator, counter, hours, price list, order form, visit, Impressum, Datenschutz. Help overlay. Empty filter state. Print state. Mobile (390×844): cake on top, sticky price bar, options as stacked fieldsets.
+
+## Controls
+| Action | Mouse | Touch | Keyboard |
+|---|---|---|---|
+| Choose option | click | tap | arrows in radio group |
+| Random Torte | button | tap | `R` |
+| Share link | button | tap | `S` |
+| Language | DE/EN | tap | `L` |
+| Help | `?` | tap | `?`, `Esc` |
+
+## Design guide
+- **Art direction:** The page is a cake. Sections are fondant panels on a rose sugar ground, separated by piped buttercream shell borders drawn in SVG. Sprinkles scatter in margins. The hero cake is cut open, showing sponge and filling stripes.
+- **Palette:** `--rosenzucker #fbe3e6` ground; `--fondant #fffaf5` panels; `--kakao #3b2119` text; `--himbeere #a8204a` accents; `--marzipan #f2d7a0`; `--pistazie #7f9f6a`; `--buttercreme #fff1cf`; `--hagebutte #d4442a` decor only.
+- **Typography:** display "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive, 40 to 72px; body Georgia, serif 17px; numbers system-ui with tabular figures.
+- **Shapes:** radius 22px; soft pink shadows; 8px grid.
+- **Texture:** SVG shell borders, radial-gradient sugar dots, drips and sprinkles in SVG.
+- **Iconography:** round piped dots; allergen chips with letters.
+- **Motion:** tiers drop in with a soft bounce (420 ms, staggered); reduced motion = no drop.
+- **Sound:** silent.
+- **Voice:** warm, short. "Anfrage senden"; "Frühestens abholbar: Sa, 19.12."; "Keine Torte ohne diese Zutaten – Filter lockern?"
+- **Shell skin:** thin fondant strip with a pink piped edge.
+- **Signature moment:** the inscription appears in piped cursive on the plaque while you type.
+- **Avoid:** photo look, neon pink, generic cards, stock icons.
+
+## Page shell (required: identical structure on every page of this collection)
+This page belongs to a series. Build this shell exactly. Restyle it in this project's design
+language (the "Shell skin" in the design guide), but keep the structure, order, text and sizes.
+The shell is removable: `CONFIG.shell = false` hides the header and footer shell, so the page
+can be handed to a client without them.
+
+- `<body data-project="01" data-slug="piped" data-model="Claude Opus 5.5" data-collection="opus-5-5" data-layout="site">`
+- First element: a skip link "Skip to content" to `#app`, visible only on focus.
+- **Layout `site`:** the document scrolls normally. The shell header is the first thing on the
+  page, above the site's own navigation. The shell footer is the last thing, below the site's
+  own footer. The site's own content lives in `<main id="app">`.
+- **Shell header** `<header class="shell-header">`, one thin row, 32 to 44px tall:
+  - Left: `<a class="shell-home" href="https://mehditalebi.dev">` with "←", a small logo mark and the
+    text "mehditalebi.dev".
+  - After it: `<a class="shell-collection" href="https://mehditalebi.dev/showcase/opus-5-5/">Opus 5.5 · Ten Worlds</a>` and
+    `<span class="shell-index">01 / 10</span>`. Under 600px wide, hide the collection name.
+  - Right: `<span class="shell-title">Piped</span>`, a DE/EN switch if the page is bilingual,
+    and a `?` button (`<button class="shell-help" aria-label="Help">`) that opens the help overlay.
+- **Shell footer** `<footer class="shell-footer">`, 32 to 56px tall (it may wrap to 2 lines
+  under 600px), small text, items in this order, separated by "·":
+  1. "Nº 01 · Piped"
+  2. "Built by Claude Opus 5.5 from one prompt"
+  3. "Style: Cake and frosting"
+  4. "Concept demo · fictional business"
+  5. `<a href="01-piped.txt">Prompt</a>`
+  6. `<a href="https://mehditalebi.dev/showcase/opus-5-5/">All 10</a>`
+  7. "© 2026 Mehdi Talebi"
+- Help overlay: a modal dialog with what the page does, the controls table, and a close button.
+  `Esc` and the `?` key toggle it. Focus moves into it and returns to the `?` button on close.
+- Also set: `<html lang>` to the active language, `<title>Piped · Opus 5.5 · Ten Worlds</title>`,
+  a `<meta name="description">`, `<meta name="theme-color">` with the page background, a
+  viewport meta with `viewport-fit=cover`, and an inline SVG favicon as a data URI that matches
+  the logo mark.
+
+## Technical rules
+- Deliver one file, `01-piped.html`. All HTML, CSS and JavaScript are inline.
+- `const CONFIG = { … }` is the first thing in the script. It holds all content, all DE/EN
+  strings, all rule constants and all sample data. No content is hard-coded elsewhere.
+- Network: the page must work fully with no network. Load no CDNs, libraries, web fonts,
+  images, audio files or analytics. Draw everything with SVG, Canvas, CSS or raw WebGL.
+  Synthesize sound with the Web Audio API. Only if this brief names it, the page may fetch live
+  data from one of these keyless public APIs: Open-Meteo (api.open-meteo.com), Bright Sky / DWD
+  (api.brightsky.dev), Energy-Charts (api.energy-charts.info), Nager.Date (date.nager.at).
+  Use a 6-second timeout. On any failure (offline, CORS, `file://`, bad data), use the embedded
+  sample data and show the chip "Sample data". With live data, show the source and fetch time.
+- Use system font stacks only, as given in the design guide.
+- Use `Intl` with locale `de-DE` (or `en-GB` in English mode) and time zone `Europe/Berlin` for
+  all numbers, money, dates and times.
+- No cookies and no tracking. Wrap every `localStorage` and `history` call in try/catch.
+- Audio (only if the page has sound): start the AudioContext on the first pointer or key event,
+  and give a visible mute toggle.
+- Use `requestAnimationFrame` for animation. Pause loops when `document.hidden` is true.
+- Honour `prefers-reduced-motion: reduce` in CSS and JavaScript.
+- Accessibility: semantic HTML, real `<button>` and `<label>` elements, `aria-label` on icon
+  buttons, a visible `:focus-visible` style, `aria-live` on changing results, text contrast of
+  at least 4.5:1, form errors in text (not only in color).
+- Responsive: design for 1440×900 and 390×844. Re-arrange the layout for mobile; do not only
+  shrink it. Touch targets are at least 40px.
+- Add a print stylesheet when the page has content worth printing.
+- Original work only: do not copy an existing game, app, website, brand, character or artwork.
+- No "lorem ipsum", no "coming soon", no buttons that do nothing. Sample data must look real.
+
+## Done when
+- Changing size to 3 tiers redraws three tiers, sets the price to at least 215 € and moves the earliest pickup by 7 days.
+- Choosing the hazelnut sponge lights "Schalenfrüchte"; the filter "ohne Nüsse" hides nut cakes.
+- An order at 15:00 on a Friday before a holiday skips closed days correctly.
+- The form refuses an invalid email in text, then opens mailto and downloads an .ics.
+- Print preview shows one clean A4 price list.
+- The shell matches the "Page shell" section exactly, and `CONFIG.shell = false` removes it.
+- Changing a value in CONFIG (a price, a time, a name) changes it everywhere on the page.
+- No console errors. Works from `file://` with the network turned off.
+- No horizontal overflow at 390×844 and at 1440×900.
+
+Return only the complete HTML file.
