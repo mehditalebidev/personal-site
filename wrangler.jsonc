@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "personal-site",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    "directory": "./public",
+    // Each project lives in its own folder: public/<project>/index.html → /<project>/
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+  "routes": [
+    { "pattern": "mehditalebi.dev", "custom_domain": true },
+    { "pattern": "www.mehditalebi.dev", "custom_domain": true }
+  ]
+}

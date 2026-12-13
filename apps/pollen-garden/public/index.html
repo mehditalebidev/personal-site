@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pollen Garden</title>
+  <meta name="description" content="A living meadow that blooms with today's pollen forecast: birch, alder, grass, mugwort, ragweed and olive, a sneeze-risk dial, and a pollen map of Europe.">
+  <meta name="theme-color" content="#cfe3d6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%235f8a3a'/%3E%3Cg fill='%23f2cf57'%3E%3Ccircle cx='16' cy='9' r='4'/%3E%3Ccircle cx='22.7' cy='13.8' r='4'/%3E%3Ccircle cx='20.1' cy='21.7' r='4'/%3E%3Ccircle cx='11.9' cy='21.7' r='4'/%3E%3Ccircle cx='9.3' cy='13.8' r='4'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23c47a3c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body data-view="garden">
+  <main id="garden" aria-label="Illustrated meadow showing the pollen forecast"></main>
+  <div id="map" aria-label="Pollen map of Europe"></div>
+
+  <div class="hud">
+    <header class="card title-card">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#5f8a3a"/><g fill="#f2cf57"><circle cx="20" cy="11" r="5"/><circle cx="28.6" cy="17.2" r="5"/><circle cx="25.3" cy="27.3" r="5"/><circle cx="14.7" cy="27.3" r="5"/><circle cx="11.4" cy="17.2" r="5"/></g><circle cx="20" cy="20" r="4.6" fill="#c47a3c"/></svg>
+        <div class="brand-text">
+          <h1>Pollen Garden</h1>
+          <p class="place"><span id="place">Finding you…</span></p>
+        </div>
+      </div>
+      <div class="loc-row">
+        <button id="locate" class="pill" type="button" title="Use my location (L)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18s6-5.6 6-10A6 6 0 0 0 4 8c0 4.4 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="8" r="2.2" fill="currentColor"/></svg>
+          <span>Use my location</span>
+        </button>
+        <form id="searchForm" class="search" role="search" autocomplete="off">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <input id="search" type="search" placeholder="Search a place" aria-label="Search a place">
+          <ul id="results" class="results" role="listbox" hidden></ul>
+        </form>
+      </div>
+      <p class="source"><span class="dot" id="srcDot"></span><span id="source">Loading forecast…</span></p>
+    </header>
+
+    <section class="card dial-card" aria-label="Sneeze risk">
+      <button id="dial" class="dial" type="button" title="Sneeze risk: click for a sneeze">
+        <svg viewBox="0 0 200 118" aria-hidden="true">
+          <g fill="none" stroke-width="16" stroke-linecap="butt" id="dialArcs"></g>
+          <g id="needle" class="needle"><path d="M100 104 L97 100 L100 38 L103 100 Z" fill="#34401f"/></g>
+          <circle cx="100" cy="100" r="8" fill="#34401f"/><circle cx="100" cy="100" r="3" fill="#f2cf57"/>
+        </svg>
+      </button>
+      <div class="dial-read" aria-live="polite">
+        <span class="micro">Sneeze risk</span>
+        <strong id="riskNum">–</strong>
+        <span id="riskLabel" class="risk-label">…</span>
+      </div>
+      <button id="sound" class="icon-btn" type="button" aria-label="Sound on" aria-pressed="true" title="Sound (S)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path class="waves" d="M13 7.2a4 4 0 0 1 0 5.6M15.3 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="mute-x" d="M13 7.5l5 5M18 7.5l-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </section>
+
+    <div id="notice" class="card notice" hidden role="status">
+      <strong>No pollen forecast here</strong>
+      <p>The CAMS pollen model covers Europe only. Pick a spot on the map, or visit a European meadow.</p>
+      <div class="row"><button class="pill primary" type="button" data-go-map>Open the map</button><button class="pill" type="button" data-go-berlin>Try Berlin</button></div>
+    </div>
+
+    <div id="tag" class="tag" hidden></div>
+
+    <div class="dock" id="dock">
+      <div class="map-chips card" id="mapChips" role="radiogroup" aria-label="Map layer">
+        <div class="chips" id="chips"></div>
+        <span id="mapStatus" class="map-status" role="status" hidden></span>
+        <div class="legend" aria-hidden="true"><span>None</span><i class="ramp"></i><span>Very high</span></div>
+      </div>
+      <div class="cards" id="cards"></div>
+      <nav class="toolbar card" aria-label="Controls">
+        <div class="seg" role="tablist" aria-label="View">
+          <button type="button" role="tab" data-view="garden" aria-selected="true" title="Garden (G)">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16c2-4 4-5 7-5s5 1 7 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="10" cy="6" r="2.6" fill="currentColor"/></svg><span>Garden</span>
+          </button>
+          <button type="button" role="tab" data-view="map" aria-selected="false" title="Map (M)">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5l5-2 5 2 5-2v12l-5 2-5-2-5 2z M7.5 3v12 M12.5 5v12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Map</span>
+          </button>
+        </div>
+        <div class="stepper">
+          <button type="button" id="prevDay" class="round" aria-label="Previous day (←)"><svg viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <label class="date-btn" title="Pick a date">
+            <span id="dateLabel">Today</span>
+            <input type="date" id="dateInput" aria-label="Date">
+          </label>
+          <button type="button" id="nextDay" class="round" aria-label="Next day (→)"><svg viewBox="0 0 20 20"><path d="M8 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" id="today" class="pill small" title="Back to now (T)">Now</button>
+        </div>
+        <select id="peaks" class="pill small" aria-label="Jump to a peak day">
+            <option value="">Peak days…</option>
+            <option value="02-25">Alder · late Feb</option>
+            <option value="04-15">Birch · mid-Apr</option>
+            <option value="05-15">Olive · mid-May</option>
+            <option value="06-10">Grass · mid-Jun</option>
+            <option value="08-05">Mugwort · early Aug</option>
+            <option value="08-28">Ragweed · late Aug</option>
+          </select>
+        <div class="hour">
+          <span class="micro">Hour</span>
+          <input type="range" id="hour" min="0" max="23" step="1" value="12" aria-label="Hour of day">
+          <output id="hourLabel">12:00</output>
+        </div>
+      </nav>
+      <p class="keys"><b>G</b>/<b>M</b> garden · map &nbsp; <b>←</b><b>→</b> day &nbsp; <b>,</b><b>.</b> hour &nbsp; <b>1–6</b> plant &nbsp; <b>T</b> now &nbsp; <b>S</b> sound</p>
+    </div>
+
+    <div id="toast" class="toast" hidden>Tap anywhere to wake the meadow</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,72 @@
+/* Shared palette, type and base controls for every FindTheCrime page. */
+:root {
+  --night: #17224a;
+  --night-2: #22306a;
+  --cream: #fbf6ea;
+  --paper: rgba(251, 246, 234, .9);
+  --paper-solid: #fbf6ea;
+  --map-paper: #f6e7c8;
+  --ink: #1f2547;
+  --ink-2: #4b5175;
+  --ink-3: #8a8ea8;
+  --line: rgba(31, 37, 71, .12);
+  --graphite: #3f3f4c;
+  --tape: #f4c430;
+  --blood: #d7263d;
+  --blood-deep: #a8182c;
+  --siren-red: #ff4d5e;
+  --siren-blue: #3d8bff;
+  --ok: #2f8a5b;
+
+  --shadow: 0 14px 34px -16px rgba(31, 37, 71, .55), 0 2px 6px -2px rgba(31, 37, 71, .18), 0 1px 0 rgba(255, 255, 255, .7) inset;
+  --spring: cubic-bezier(.3, 1.6, .5, 1);
+  --ease: cubic-bezier(.45, .05, .2, 1);
+
+  --font: Seravek, "Gill Sans Nova", Candara, Calibri, Cantarell, "Segoe UI", "Noto Sans", sans-serif;
+  --display: "Bodoni 72", Didot, "Bodoni MT", "Playfair Display", "Noto Serif Display", "DejaVu Serif", Georgia, serif;
+  --type: "American Typewriter", "Courier Prime", "Courier New", "Nimbus Mono PS", "Liberation Mono", monospace;
+  --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --hand: "Bradley Hand", "Segoe Print", "Chalkboard SE", "Comic Neue", "Comic Sans MS", cursive;
+
+  --gap: max(16px, env(safe-area-inset-left));
+  --top: max(16px, env(safe-area-inset-top));
+  --bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--tape); outline-offset: 2px; border-radius: 10px; }
+[hidden] { display: none !important; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.micro { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+[data-icon] { display: inline-grid; place-items: center; }
+[data-icon] svg { width: 16px; height: 16px; display: block; }
+.card {
+  background: var(--paper);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, .6);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px;
+  border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .75);
+  font-weight: 700; font-size: 13px; white-space: nowrap;
+  transition: transform .25s var(--spring), background .2s, box-shadow .2s;
+}
+.pill:hover { transform: translateY(-2px); background: #fff; }
+.pill:active { transform: scale(.96); }
+.pill.small { height: 32px; padding: 0 12px; font-size: 12.5px; }
+.pill.primary { background: var(--ink); color: var(--cream); border-color: transparent; }
+.pill.danger { background: var(--blood); color: #fff; border-color: transparent; }
+.round {
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255, 255, 255, .75);
+  display: grid; place-items: center; padding: 0; transition: transform .25s var(--spring), opacity .2s;
+}
+.round.small { width: 30px; height: 30px; }
+.round:hover { transform: translateY(-2px); }
+.round:active { transform: scale(.94); }
+.round:disabled { opacity: .35; cursor: default; transform: none; }

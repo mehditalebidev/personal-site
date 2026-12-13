@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator tests — Mehdi Talebi</title>
+<style>
+@font-face{font-family:Fraunces;src:url(/fraunces.woff2);font-weight:800;font-display:swap}
+@font-face{font-family:Inter;src:url(/inter.woff2);font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}body{background:#fff8ee;color:#302340;font:1rem/1.6 Inter,sans-serif;margin:0}
+nav,main,header>div{margin:auto;max-width:56rem;padding:1.25rem 5%}nav{display:flex;justify-content:space-between}
+a{color:inherit;text-underline-offset:.25em;font-weight:650}header{background:#ffe3bd}header>div{padding-block:2.4rem}
+h1,h2{font:800 clamp(2.2rem,6vw,4rem)/1.08 Fraunces,serif;margin:.3em 0;letter-spacing:-.04em}
+h2{font-size:clamp(1.5rem,4vw,2rem);margin-top:1em}p{max-width:65ch;margin:.8rem 0}
+small{font-weight:650}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:1.25rem 0 2.5rem}
+th,td{padding:.72rem .15rem;text-align:right;border-bottom:1px solid #d3c8c8}
+th:first-child,td:first-child{text-align:left}thead th{border-bottom:2px solid}td b{color:#146345}
+i{display:block;width:var(--bar);height:5px;border-radius:4px;background:#a33f29;margin-top:.35rem}
+@media(max-width:580px){table{font-size:.8rem}td:first-child{width:38%;overflow-wrap:anywhere}}
+</style>
+<nav><a href="https://mehditalebi.dev/projects/">← Projects</a><a href="https://github.com/mehditalebidev/CalculatorTestExamples">Source ↗</a></nav>
+<header><div><small>C# &nbsp; / &nbsp; .NET 10 &nbsp; / &nbsp; 15 Dec 2026</small>
+<h1>Calculator tests</h1><p>11 of 11 xUnit tests passed. Four ways to test the same addition method, from individual examples to reusable sets of inputs.</p></div></header>
+<main><h2>Facts</h2><table><thead><tr><th>Input</th><th>Expected sum</th><th>Result</th></tr></thead><tbody><tr><td>5, -3</td><td>2</td><td><b>Passed</b></td></tr><tr><td>5, 7</td><td>12</td><td><b>Passed</b></td></tr></tbody></table><h2>Inline data</h2><table><thead><tr><th>Input</th><th>Expected sum</th><th>Result</th></tr></thead><tbody><tr><td>5, 7</td><td>12</td><td><b>Passed</b></td></tr><tr><td>1, 2, 3, 4, 5</td><td>15</td><td><b>Passed</b></td></tr><tr><td>5, -3</td><td>2</td><td><b>Passed</b></td></tr></tbody></table><h2>Member data</h2><table><thead><tr><th>Input</th><th>Expected sum</th><th>Result</th></tr></thead><tbody><tr><td>1, 2, 3, 4, 5</td><td>15</td><td><b>Passed</b></td></tr><tr><td>5, -3</td><td>2</td><td><b>Passed</b></td></tr><tr><td>5, 7</td><td>12</td><td><b>Passed</b></td></tr></tbody></table><h2>Class data</h2><table><thead><tr><th>Input</th><th>Expected sum</th><th>Result</th></tr></thead><tbody><tr><td>5, -3</td><td>2</td><td><b>Passed</b></td></tr><tr><td>5, 7</td><td>12</td><td><b>Passed</b></td></tr><tr><td>1, 2, 3, 4, 5</td><td>15</td><td><b>Passed</b></td></tr></tbody></table><p>Results from a local test run targeting .NET 6 with runtime roll-forward to .NET 10.</p></main></html>

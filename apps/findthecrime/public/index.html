@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FindTheCrime</title>
+  <meta name="description" content="A detective logic game on an illustrated city map: read the clues, trace the killer's escape route, and raid the one place they can be hiding.">
+  <meta name="theme-color" content="#f6e7c8">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 38s-12-11-12-21a12 12 0 0 1 24 0c0 10-12 21-12 21z' fill='%23d7263d'/%3E%3Ccircle cx='19' cy='16' r='6.5' fill='%23fbf6ea' stroke='%231f2547' stroke-width='2.4'/%3E%3Cpath d='M23.5 20.5l4 4' stroke='%231f2547' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="map.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <svg id="map" class="map" role="group" aria-label="Schematic map of Barcelona. Places and line tags are buttons."></svg>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="hud">
+    <header class="card case-card" id="caseCard">
+      <div class="brand">
+        <span class="logo" data-icon="logo"></span>
+        <span class="brand-name">Find<span>The</span>Crime</span>
+        <button type="button" class="round small mobile-only" id="rulesBtnM" aria-label="Rules and case file" data-icon="rules"></button>
+        <a class="round small help-link" href="how-to-play/" aria-label="How to play" title="How to play">?</a>
+        <div class="case-step">
+          <button type="button" class="round small" id="prevCase" aria-label="Previous case ([)" data-icon="prev"></button>
+          <span class="case-num" id="caseNum">1 / 3</span>
+          <button type="button" class="round small" id="nextCase" aria-label="Next case (])" data-icon="next"></button>
+        </div>
+      </div>
+      <h1 id="caseTitle">…</h1>
+      <div class="meta-row">
+        <span class="skulls" id="skulls"></span>
+        <span class="city-chip">Barcelona · schematic, not to scale</span>
+      </div>
+      <p class="brief" id="brief"></p>
+      <dl class="facts">
+        <div><dt class="micro">Crime scene</dt><dd id="crimeScene">…</dd></div>
+        <div><dt class="micro">Time of crime</dt><dd id="crimeTime" class="mono">…</dd></div>
+      </dl>
+      <div class="row">
+        <button type="button" class="pill small" id="rulesBtn" title="House rules (R)"><span data-icon="rules"></span>Rules</button>
+        <button type="button" class="pill small" id="resetBtn" title="Start this case again"><span data-icon="reset"></span>Reset</button>
+        <a class="pill small" href="how-to-play/" id="guideLink" aria-label="How to play"><span data-icon="bulb"></span><span class="long">How to play</span><span class="short">Guide</span></a>
+      </div>
+    </header>
+
+    <div class="right-col">
+      <section class="card clock-card" aria-label="Killer's clock">
+        <span class="micro">Killer’s clock</span>
+        <strong id="clock" class="clock" aria-live="polite">--:--</strong>
+        <span id="clockSub" class="clock-sub">At the crime scene</span>
+        <div class="clock-foot">
+          <div class="raids" id="raids" aria-label="Raids left"></div>
+          <span class="timer mono" id="timer" title="Time on this case">00:00</span>
+        </div>
+      </section>
+
+      <aside class="card key-card" id="keyCard" aria-label="Map key">
+        <details id="keyDetails" open>
+          <summary><span class="micro">Map key</span><span class="chev" aria-hidden="true">▾</span></summary>
+          <ul class="modes" id="modes"></ul>
+          <span class="micro">Timetables · minutes past the hour</span>
+          <ul class="timetables" id="timetables"></ul>
+        </details>
+      </aside>
+
+      <aside class="card solution-card" id="solutionCard" hidden aria-labelledby="solutionTitle">
+        <div class="sol-head">
+          <span class="micro" id="solutionTitle">The solution</span>
+          <span class="sol-outcome" id="solOutcome"></span>
+          <button type="button" class="round small" id="solClose" aria-label="Hide the solution" data-icon="close"></button>
+        </div>
+        <ol class="steps" id="steps"></ol>
+        <p class="sol-epilogue" id="solEpilogue" hidden></p>
+        <div class="row">
+          <button type="button" class="pill small" id="replayBtn"><span data-icon="play"></span>Replay route</button>
+          <button type="button" class="pill small primary" id="solNext">Next case</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="clues" id="clues" role="list" aria-label="Evidence"></div>
+      <nav class="toolbar card" aria-label="Tools">
+        <div class="seg" role="radiogroup" aria-label="Pencil">
+          <button type="button" role="radio" data-tool="trace" aria-checked="true" title="Trace the route (1)"><span data-icon="trace"></span><span class="lbl">Trace</span></button>
+          <button type="button" role="radio" data-tool="cross" aria-checked="false" title="Cross out places and lines (2)"><span data-icon="cross"></span><span class="lbl">Cross out</span></button>
+          <button type="button" role="radio" data-tool="mark" aria-checked="false" title="Mark places ? ✓ ★ (3)"><span data-icon="mark"></span><span class="lbl">Mark</span></button>
+        </div>
+        <div class="hist">
+          <button type="button" class="round" id="undo" aria-label="Undo (Z)" data-icon="undo"></button>
+          <button type="button" class="round" id="redo" aria-label="Redo (Shift+Z)" data-icon="redo"></button>
+        </div>
+        <button type="button" class="pill raid-btn" id="raidBtn" title="Raid the hideout (Enter)"><span data-icon="raid"></span><span class="lbl">Raid</span><span class="raid-count" id="raidCount">3</span></button>
+      </nav>
+      <p class="keys"><b>1</b><b>2</b><b>3</b> trace · cross · mark &nbsp; <b>Z</b> undo &nbsp; <b>⌫</b> last leg &nbsp; <b>Enter</b> raid &nbsp; <b>F</b> fit &nbsp; <b>R</b> rules &nbsp; <b>[</b><b>]</b> case &nbsp;·&nbsp; drag to pan, scroll to zoom</p>
+    </div>
+
+    <div class="card zoom" aria-label="Map view">
+      <button type="button" class="round small" id="zoomOut" aria-label="Zoom out (−)" data-icon="minus"></button>
+      <button type="button" class="round small" id="fitBtn" aria-label="Fit map (F)" data-icon="fit"></button>
+      <button type="button" class="round small" id="zoomIn" aria-label="Zoom in (+)" data-icon="plus"></button>
+    </div>
+
+    <div class="tip" id="tip" hidden></div>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <div class="card raid-bar" id="raidBar" hidden>
+      <span class="siren-dot" aria-hidden="true"></span>
+      <span>Pick the place where the killer is hiding</span>
+      <button type="button" class="pill small" id="raidCancel">Cancel <kbd>Esc</kbd></button>
+    </div>
+
+    <div class="card confirm" id="confirm" hidden role="dialog" aria-labelledby="confirmText">
+      <p id="confirmText"></p>
+      <div class="row">
+        <button type="button" class="pill small" id="confirmNo">Not yet</button>
+        <button type="button" class="pill small danger" id="confirmYes">Raid</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="siren" id="siren" aria-hidden="true"></div>
+
+  <div class="result" id="result" hidden role="dialog" aria-modal="true" aria-labelledby="stampText">
+    <div class="result-inner">
+      <div class="stamp" id="stamp"><span id="stampText">SOLVED</span><small id="stampSub"></small></div>
+      <div class="stars" id="stars" aria-hidden="true"></div>
+      <p class="result-line" id="resultLine" aria-live="assertive"></p>
+      <p class="result-epilogue" id="resultEpilogue" hidden></p>
+      <div class="row" id="resultActions">
+        <button type="button" class="pill" id="resultWatch"><span data-icon="play"></span>Watch the route</button>
+        <button type="button" class="pill primary" id="resultNext">Next case</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-wrap" id="rules" hidden>
+    <div class="card sheet" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+      <div class="sheet-head">
+        <h2 id="rulesTitle">House rules</h2>
+        <button type="button" class="round small" id="rulesClose" aria-label="Close (Esc)" data-icon="close"></button>
+      </div>
+      <div class="case-file">
+        <span class="micro" id="rulesCase">This case</span>
+        <p id="rulesBrief"></p>
+      </div>
+      <ol class="rules-list">
+        <li><b>Start at the scene.</b> The killer leaves the crime scene at the time of the crime.</li>
+        <li><b>Lines only.</b> They travel along drawn lines, using that line’s transport.</li>
+        <li><b>Exact times.</b> Every leg takes exactly the minutes printed on its tag.</li>
+        <li><b>Timetables.</b> Scheduled lines (●) leave only at their timetable times, from <b>either end</b>, and the killer always catches the <b>next</b> one.</li>
+        <li><b>Never back.</b> The killer never visits the same place twice.</li>
+        <li><b>No lingering.</b> They leave a place as soon as they arrive, waiting only for a scheduled departure.</li>
+        <li><b>Last stop = hideout.</b> The route ends where the killer hides.</li>
+      </ol>
+      <p class="truth-line"><b>Every clue is true.</b> Together they leave exactly one hideout. You never have to guess.</p>
+      <h3 class="micro">How to play</h3>
+      <ul class="howto">
+        <li><b>Trace</b>: tap places one by one, starting at the crime scene. The killer’s clock adds up the times, including waits.</li>
+        <li><b>Cross out</b> places and lines you’ve ruled out. <b>Mark</b> places with ? ✓ ★.</li>
+        <li>Hover a clue to see what it points at on the map. Tap a clue to strike it off.</li>
+        <li>When you’re sure, <b>Raid</b>. You have three raids.</li>
+      </ul>
+      <p class="guide-cta row"><a class="pill small primary" href="how-to-play/">Read the full guide, with a practice case <span data-icon="next"></span></a>
+        <button type="button" class="pill small" id="rulesReset"><span data-icon="reset"></span>Reset this case</button></p>
+    </div>
+  </div>
+
+  <div class="sheet-wrap welcome-wrap" id="welcome" hidden>
+    <div class="card sheet welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+      <span class="welcome-logo" data-icon="logo"></span>
+      <p class="micro">FindTheCrime</p>
+      <h2 id="welcomeTitle">Welcome, detective.</h2>
+      <p>You already know who did it. Every case gives you a city map, a crime scene and a handful of <b>true</b> clues. Trace the killer’s escape and raid the one place they can be hiding.</p>
+      <div class="row">
+        <a class="pill primary" href="how-to-play/" id="welcomeGuide">How to play <small>(2 min)</small></a>
+        <button type="button" class="pill" id="welcomeStart">Jump in</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">FindTheCrime needs JavaScript to draw the map.</p></noscript>
+</body>
+</html>

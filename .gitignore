@@ -1,0 +1,11 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+*.log
+# Local checkouts of the public project repos (see README)
+sources/
+# .NET build output of the benchmark measurements
+bin/
+obj/
+BenchmarkDotNet.Artifacts/

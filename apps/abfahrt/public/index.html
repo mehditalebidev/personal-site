@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Abfahrt München</title>
+  <meta name="description" content="Build your own live departure board for any stop in Munich: pick your U-Bahn, S-Bahn, tram and bus lines, add your walk, and see when to leave.">
+  <meta name="theme-color" content="#0f1318">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23f2f4f7'/%3E%3Cpath d='M20 44l12-26 12 26M25 35h14' stroke='%230f1318' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- top-left: brand -->
+    <header class="brand">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10" fill="var(--ink)"/>
+        <path d="M12.5 28l7.5-16 7.5 16M15.6 22.5h8.8" stroke="var(--bg)" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1 class="sr-only">Abfahrt München</h1>
+      <button class="brand-btn" id="boardMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="boardMenu" title="Switch board (B)">
+        <span class="brand-text">
+          <span class="board-name" id="boardName">Abfahrt</span>
+          <span class="brand-sub" id="boardSub">München</span>
+        </span>
+        <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg>
+      </button>
+      <div class="board-menu" id="boardMenu" role="menu" aria-label="Your boards" hidden></div>
+    </header>
+
+    <!-- top-center: next out the door -->
+    <section class="next" id="next" data-state="idle" aria-live="polite" aria-atomic="true">
+      <div class="micro" id="nextLabel">Next out the door</div>
+      <div class="next-line"><span id="nextWhat">Connecting to MVG…</span></div>
+    </section>
+
+    <!-- top-right: weather + clock -->
+    <section class="now" aria-label="Weather and time">
+      <div class="wx">
+        <svg class="wx-icon" id="wxIcon" viewBox="0 0 64 64" aria-hidden="true"></svg>
+        <div>
+          <div class="wx-temp"><span id="wxTemp">–°</span></div>
+          <div class="wx-note" id="wxNote">Weather…</div>
+        </div>
+      </div>
+      <div class="clock">
+        <div class="clock-time" id="clockTime">--:--</div>
+        <div class="clock-date" id="clockDate"></div>
+      </div>
+    </section>
+
+    <main class="lanes" id="lanes" aria-label="Departures"></main>
+
+    <!-- bottom-left: notices -->
+    <section class="notices" aria-label="MVG notices">
+      <span class="notice-dot" id="noticeDot" aria-hidden="true"></span>
+      <div class="notice-body" id="noticeBody" aria-live="polite"></div>
+      <div class="notice-nav">
+        <span class="notice-count" id="noticeCount"></span>
+        <button class="icon-btn sm" id="noticePrev" aria-label="Previous notice"><svg viewBox="0 0 20 20"><path d="M12 5l-5 5 5 5"/></svg></button>
+        <button class="icon-btn sm" id="noticeNext" aria-label="Next notice"><svg viewBox="0 0 20 20"><path d="M8 5l5 5-5 5"/></svg></button>
+      </div>
+    </section>
+
+    <!-- bottom-right: status + controls -->
+    <section class="controls" aria-label="Status and settings">
+      <div class="status" id="status" data-state="loading"><i></i><span id="statusText">Connecting</span></div>
+      <button class="pill" id="btnEdit" aria-haspopup="dialog" title="Edit board (E)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16H4v-3z"/><path d="M11.5 5.5l3 3"/></svg>Edit board</button>
+      <button class="icon-btn" id="btnShare" aria-label="Copy link to this board" title="Copy link to this board"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3.5 3.5 0 005 0l2.5-2.5a3.5 3.5 0 00-5-5l-1 1"/><path d="M11.5 8.5a3.5 3.5 0 00-5 0L4 11a3.5 3.5 0 005 5l1-1"/></svg></button>
+      <button class="icon-btn" id="btnFull" aria-label="Full screen (F)" title="Full screen (F)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5"/></svg></button>
+    </section>
+  </div>
+
+  <!-- board editor -->
+  <dialog class="editor" id="editor" aria-labelledby="edTitle">
+    <div class="ed-inner">
+      <div class="ed-head">
+        <button class="icon-btn sm ed-back" id="edBack" aria-label="Back" hidden><svg viewBox="0 0 20 20"><path d="M12 5l-5 5 5 5"/></svg></button>
+        <h2 id="edTitle">Your board</h2>
+        <button class="icon-btn" id="edClose" aria-label="Close"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+      </div>
+
+      <!-- view: board overview -->
+      <section class="ed-view" data-view="board">
+        <label class="micro" for="edName">Board name</label>
+        <input class="field" id="edName" maxlength="40" placeholder="e.g. Home, Office">
+        <div class="micro ed-gap">Cards <span class="micro-dim" id="edCount"></span></div>
+        <ol class="ed-cards" id="edCards"></ol>
+        <button class="pill add" id="edAdd"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>Add a stop</button>
+        <label class="micro ed-gap" for="edTransfer">Changing between two lines takes</label>
+        <div class="slider-row"><input type="range" id="edTransfer" min="0" max="10" step="1"><output id="edTransferOut"></output></div>
+        <div class="ed-foot">
+          <div class="ed-foot-left">
+            <button class="pill ghost" id="edDuplicate">Duplicate board</button>
+            <button class="pill ghost danger" id="edDeleteBoard">Delete board</button>
+          </div>
+          <button class="pill primary" id="edDone">Done</button>
+        </div>
+      </section>
+
+      <!-- view: find a stop -->
+      <section class="ed-view" data-view="search" hidden>
+        <div class="search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg>
+          <input class="field" id="edQuery" placeholder="Search a stop, e.g. Marienplatz" autocomplete="off" aria-label="Search stop">
+        </div>
+        <button class="pill ghost near" id="edNear"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3"/><path d="M10 2v3M10 15v3M2 10h3M15 10h3"/></svg>Stops near me</button>
+        <ul class="ed-results" id="edResults" aria-live="polite"></ul>
+      </section>
+
+      <!-- view: configure a card -->
+      <section class="ed-view" data-view="card" hidden>
+        <div class="ed-stop" id="edStop"></div>
+        <div class="micro ed-gap">Lines &amp; directions <span class="micro-dim">· pick one or more</span></div>
+        <div class="ed-lines" id="edLines"></div>
+        <label class="micro ed-gap" for="edWalk">Your walk to this stop</label>
+        <div class="slider-row"><input type="range" id="edWalk" min="0" max="40" step="1"><output id="edWalkOut"></output></div>
+        <label class="micro ed-gap" for="edCardTitle">Card title <span class="micro-dim">· optional</span></label>
+        <input class="field" id="edCardTitle" maxlength="40">
+        <label class="micro ed-gap" for="edVia">Or get there by another card's line <span class="micro-dim">· optional</span></label>
+        <select class="field" id="edVia"></select>
+        <p class="ed-hint" id="edViaHint">If walking is slow, pick the card whose bus or tram brings you here. Each departure then tells you whether to walk or take it.</p>
+        <div class="ed-foot">
+          <button class="pill ghost danger" id="edDelete">Remove card</button>
+          <button class="pill primary" id="edSave">Save card</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <div class="shared-bar" id="sharedBar" role="status" hidden>
+    <span>Viewing a shared board: <b id="sharedName"></b></span>
+    <button class="pill primary sm" id="sharedAdd">Add to my boards</button>
+    <button class="pill ghost sm" id="sharedClose">Back to mine</button>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

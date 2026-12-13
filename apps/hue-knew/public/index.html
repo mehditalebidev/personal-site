@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hue Knew</title>
+  <meta name="description" content="How well do you know your colors? Match a color by eye, turn hex codes into colors, and colors into hex codes.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='6' width='14' height='20' rx='4' fill='%23e8594a'/%3E%3Crect x='16' y='6' width='14' height='20' rx='4' fill='%23ee6a5a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <h1><span class="logo" aria-hidden="true"></span>Hue Knew</h1>
+      <nav class="modes" role="tablist" aria-label="Game mode">
+        <button role="tab" data-mode="match">Match</button>
+        <button role="tab" data-mode="hex2color">Hex → Color</button>
+        <button role="tab" data-mode="color2hex">Color → Hex</button>
+        <button role="tab" data-mode="ranked" title="Open the original game and select Ranked">Ranked ↗</button>
+      </nav>
+    </header>
+
+    <p class="mode-help" id="modeHelp"></p>
+
+    <div class="status" id="status">
+      <span id="roundLabel"></span>
+      <span id="avgLabel"></span>
+      <span id="bestLabel"></span>
+    </div>
+
+    <!-- Ranked duel: scoreboard and clock -->
+    <div class="hud" id="hud" hidden>
+      <div class="hud-side">
+        <span class="hud-name" id="hudYouName"></span>
+        <span class="hud-rating" id="hudYouRating"></span>
+        <span class="pips" id="hudYouPips"></span>
+      </div>
+      <div class="hud-mid">
+        <span class="hud-round" id="hudRound"></span>
+        <span class="hud-clock" id="hudClock"></span>
+      </div>
+      <div class="hud-side them">
+        <span class="hud-name" id="hudThemName"></span>
+        <span class="hud-rating" id="hudThemRating"></span>
+        <span class="pips" id="hudThemPips"></span>
+      </div>
+      <div class="hud-bar"><span id="hudBar"></span></div>
+    </div>
+    <div class="hud-note" id="hudNote" hidden>
+      <span id="hudNoteText"></span>
+      <button class="link" id="resignBtn">Resign</button>
+    </div>
+
+    <section class="stage" id="stage">
+      <div class="swatches">
+        <div class="swatch" id="targetSwatch">
+          <span class="swatch-label">Target</span>
+          <span class="swatch-hex" id="targetHex"></span>
+        </div>
+        <div class="swatch" id="guessSwatch">
+          <span class="swatch-label">Yours</span>
+          <span class="swatch-hex" id="guessHex"></span>
+          <span class="swatch-unknown" id="guessUnknown" aria-hidden="true">?</span>
+        </div>
+        <div class="swatch" id="oppSwatch" hidden>
+          <span class="swatch-label" id="oppLabel">Theirs</span>
+          <span class="swatch-hex" id="oppHex"></span>
+          <span class="swatch-unknown" id="oppUnknown" aria-hidden="true">–</span>
+        </div>
+      </div>
+
+      <div class="panel" id="controls">
+        <div class="picker" id="picker">
+          <div class="sv" id="sv" tabindex="0" role="slider"
+               aria-label="Saturation and brightness. Use arrow keys to adjust.">
+            <canvas id="svCanvas"></canvas>
+            <div class="sv-handle" id="svHandle"></div>
+          </div>
+          <input type="range" id="hue" min="0" max="359" step="1" aria-label="Hue">
+        </div>
+
+        <div class="hex-entry" id="hexEntry">
+          <label for="hexInput">What's the hex code?</label>
+          <div class="hex-field" id="hexField">
+            <span aria-hidden="true">#</span>
+            <input id="hexInput" maxlength="7" autocomplete="off" autocapitalize="off"
+                   spellcheck="false" placeholder="a1b2c3" inputmode="text">
+          </div>
+          <p class="error" id="hexError" role="alert"></p>
+        </div>
+
+        <button class="btn primary" id="submitBtn">Lock it in</button>
+      </div>
+
+      <div class="panel wait" id="waitPanel" hidden aria-live="polite">
+        <p class="wait-title" id="waitTitle"></p>
+        <p class="wait-text" id="waitText"></p>
+      </div>
+
+      <div class="panel result" id="result" aria-live="polite">
+        <div class="score" id="scoreValue"></div>
+        <div class="meter"><span id="scoreMeter"></span></div>
+        <p class="verdict" id="verdict"></p>
+        <ol class="versus" id="versus" hidden></ol>
+        <ul class="hints" id="hints"></ul>
+        <p class="delta" id="delta"></p>
+        <button class="btn primary" id="nextBtn">Next round</button>
+        <p class="next-in" id="nextIn" hidden></p>
+      </div>
+    </section>
+
+    <section class="summary panel" id="summary">
+      <p class="summary-kicker" id="summaryMode"></p>
+      <div class="summary-score" id="summaryScore"></div>
+      <p class="summary-verdict" id="summaryVerdict"></p>
+      <ol class="rounds" id="roundList"></ol>
+      <div class="summary-actions">
+        <button class="btn primary" id="againBtn">Play again</button>
+        <button class="btn secondary" id="shareBtn">Copy result</button>
+      </div>
+    </section>
+
+    <footer>
+      Scores use CIEDE2000, the standard measure of how different two colors look to the human eye.
+      For a fair game, turn off night light or True Tone.
+      <br>Solo scores stay in your browser. For duels, open the original game and select Ranked.
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

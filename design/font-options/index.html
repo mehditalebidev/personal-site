@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headline font options</title>
+<style>
+@font-face{font-family:Fraunces;src:url(/public/fonts/fraunces.woff2);font-weight:100 900}
+@font-face{font-family:"Schibsted Grotesk";src:url(/public/fonts/schibsted-grotesk.woff2);font-weight:400 900}
+@font-face{font-family:"Young Serif";src:url(young-serif.woff2)}
+@font-face{font-family:Gloock;src:url(gloock.woff2)}
+@font-face{font-family:"Alfa Slab One";src:url(alfa-slab-one.woff2)}
+@font-face{font-family:"Big Shoulders Display";src:url(big-shoulders.woff2);font-weight:100 900}
+@font-face{font-family:"Bricolage Grotesque";src:url(bricolage.woff2);font-weight:200 800;font-stretch:75% 100%}
+body{margin:0;background:#fff8ee;color:#302340;font:1rem/1.5 "Schibsted Grotesk",sans-serif}
+main{width:min(94%,1400px);margin:2rem auto 4rem}
+header h1{font:700 1.6rem/1.2 "Schibsted Grotesk";margin:0 0 .3rem}
+header p{margin:0 0 2rem;color:#5a4c63}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem}
+.option{border-top:2px solid #302340;padding-top:.8rem}
+.option h2{font:700 1.15rem/1.3 "Schibsted Grotesk";margin:0}
+.option h2 b{display:inline-block;min-width:1.6em;color:#ae321b}
+.option>p{margin:.2rem 0 .9rem;color:#5a4c63;font-size:.95rem}
+.mock{border-radius:6px;overflow:hidden;outline:1px solid #30234026}
+.sky{background:#ffe3bd url(/public/day.svg) center bottom/100% auto no-repeat;padding:1.4rem 1.6rem 10.5rem}
+.sky .h1{font-size:3.4rem;line-height:1.05;margin:0}
+.sky p{margin:.5rem 0 0;font-size:1.05rem;max-width:20em}
+.below{padding:1.2rem 1.6rem 1.4rem;display:flex;gap:2rem;align-items:baseline;flex-wrap:wrap}
+.below .h2{font-size:2rem;line-height:1.1}
+.below .h3{font-size:1.35rem;line-height:1.15}
+.below small{display:block;color:#5a4c63;font-family:"Schibsted Grotesk"}
+.fraunces .f{font-family:Fraunces;font-weight:800;letter-spacing:-.04em}
+.young .f{font-family:"Young Serif";letter-spacing:-.02em}
+.gloock .f{font-family:Gloock;letter-spacing:-.01em}
+.alfa .f{font-family:"Alfa Slab One";letter-spacing:-.01em}
+.alfa .sky .h1{font-size:3.1rem}
+.shoulders .f{font-family:"Big Shoulders Display";font-weight:800;text-transform:uppercase;letter-spacing:.005em}
+.shoulders .sky .h1{font-size:4.1rem;line-height:.95}
+.bricolage .f{font-family:"Bricolage Grotesque";font-weight:800;font-stretch:85%;letter-spacing:-.035em}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Headline font options</h1>
+  <p>Each option changes only the headings: the name, page titles, section titles and card titles. The body text stays in Schibsted Grotesk.</p>
+</header>
+<div class="grid">
+  <section class="option fraunces"><h2><b>1</b>Fraunces 800 (current)</h2><p>Soft, warm "old style" serif. Fraunces is now a common pick on portfolio sites.</p>
+    <div class="mock"><div class="sky"><div class="h1 f">Hi, I’m Mehdi.</div><p>I’m a .NET engineer building small web apps and games.</p></div><div class="below"><div class="h2 f">Selected projects</div><div><div class="h3 f">Six Degrees of Wikipedia</div><small>JavaScript</small></div></div></div></section>
+  <section class="option young"><h2><b>2</b>Young Serif</h2><p>Heavy serif from 1900s print. It looks like a vintage travel poster. It has one weight only.</p>
+    <div class="mock"><div class="sky"><div class="h1 f">Hi, I’m Mehdi.</div><p>I’m a .NET engineer building small web apps and games.</p></div><div class="below"><div class="h2 f">Selected projects</div><div><div class="h3 f">Six Degrees of Wikipedia</div><small>JavaScript</small></div></div></div></section>
+  <section class="option gloock"><h2><b>3</b>Gloock</h2><p>High contrast serif with sharp details. It looks like a magazine. It is calmer and more formal.</p>
+    <div class="mock"><div class="sky"><div class="h1 f">Hi, I’m Mehdi.</div><p>I’m a .NET engineer building small web apps and games.</p></div><div class="below"><div class="h2 f">Selected projects</div><div><div class="h3 f">Six Degrees of Wikipedia</div><small>JavaScript</small></div></div></div></section>
+  <section class="option alfa"><h2><b>4</b>Alfa Slab One</h2><p>Bold slab serif, like wood type on an old poster. It is loud. It works best for short headings.</p>
+    <div class="mock"><div class="sky"><div class="h1 f">Hi, I’m Mehdi.</div><p>I’m a .NET engineer building small web apps and games.</p></div><div class="below"><div class="h2 f">Selected projects</div><div><div class="h3 f">Six Degrees of Wikipedia</div><small>JavaScript</small></div></div></div></section>
+  <section class="option shoulders"><h2><b>5</b>Big Shoulders Display, uppercase</h2><p>Narrow, tall sans from Chicago signage. It looks like a railway or ski resort sign. It is the most different from the current site.</p>
+    <div class="mock"><div class="sky"><div class="h1 f">Hi, I’m Mehdi.</div><p>I’m a .NET engineer building small web apps and games.</p></div><div class="below"><div class="h2 f">Selected projects</div><div><div class="h3 f">Six Degrees of Wikipedia</div><small>JavaScript</small></div></div></div></section>
+  <section class="option bricolage"><h2><b>6</b>Bricolage Grotesque</h2><p>A sans with odd, hand-cut details and ink traps. The site becomes more modern and less "print".</p>
+    <div class="mock"><div class="sky"><div class="h1 f">Hi, I’m Mehdi.</div><p>I’m a .NET engineer building small web apps and games.</p></div><div class="below"><div class="h2 f">Selected projects</div><div><div class="h3 f">Six Degrees of Wikipedia</div><small>JavaScript</small></div></div></div></section>
+</div>
+</main>
+</body>
+</html>

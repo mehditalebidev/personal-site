@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How to play · FindTheCrime</title>
+  <meta name="description" content="How FindTheCrime works: read the map, follow the house rules, put the true clues together, trace the killer's escape and raid the hideout. Includes a one-minute practice case.">
+  <meta name="theme-color" content="#17224a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 38s-12-11-12-21a12 12 0 0 1 24 0c0 10-12 21-12 21z' fill='%23d7263d'/%3E%3Ccircle cx='19' cy='16' r='6.5' fill='%23fbf6ea' stroke='%231f2547' stroke-width='2.4'/%3E%3Cpath d='M23.5 20.5l4 4' stroke='%231f2547' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../map.css">
+  <link rel="stylesheet" href="howto.css">
+  <script type="module" src="howto.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <svg class="streets" id="streets" aria-hidden="true"></svg>
+    <div class="hero-tape" aria-hidden="true"><span>DO NOT CROSS · DO NOT CROSS · DO NOT CROSS · DO NOT CROSS · DO NOT CROSS · DO NOT CROSS ·</span></div>
+    <nav class="topbar" aria-label="Site">
+      <a class="brand" href="../"><span class="logo" data-icon="logo"></span><span class="brand-name">Find<span>The</span>Crime</span></a>
+      <a class="pill small on-night" href="../#/barcelona/1">Play <span data-icon="next"></span></a>
+    </nav>
+    <div class="hero-inner">
+      <p class="kicker">How to play</p>
+      <h1>You already know who did it.<br><em>Find where they went.</em></h1>
+      <p class="lede">Every case is a city map, a crime scene and a handful of clues. Every clue is true, and none is enough on its own. Put them together and exactly one place is left: the killer’s hideout.</p>
+      <ol class="three">
+        <li><span class="n">1</span><span class="three-ico" data-clue="camera"></span><b>Read the clues</b><span>Cameras, witnesses, timetables, receipts.</span></li>
+        <li><span class="n">2</span><span class="three-ico" data-icon="trace"></span><b>Trace the route</b><span>Leg by leg, with the killer’s clock running.</span></li>
+        <li><span class="n">3</span><span class="three-ico" data-icon="raid"></span><b>Raid the hideout</b><span>Three raids. One right door.</span></li>
+      </ol>
+      <div class="row hero-actions">
+        <a class="pill primary big" href="#practice">Try the one-minute practice case</a>
+        <a class="pill big on-night" href="../#/barcelona/1">Skip to case 1</a>
+      </div>
+    </div>
+    <svg class="drips" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0h1200v14c-40 0-52 6-60 22s-6 22-14 22-8-10-9-22-6-22-30-22H860c-22 0-26 10-28 30s-4 18-10 18-8-8-8-18-2-30-26-30H420c-20 0-24 8-26 18s-4 12-9 12-7-4-8-12-6-18-24-18H140c-26 0-28 14-30 34s-5 26-12 26-10-10-11-24-6-36-30-36H0z" fill="#17224a"/>
+    </svg>
+  </header>
+
+  <nav class="toc" aria-label="On this page">
+    <a href="#map">The map</a><a href="#rules">Rules</a><a href="#clues">Clues</a><a href="#practice">Practice</a><a href="#tools">Tools</a><a href="#raids">Raids</a><a href="#controls">Controls</a>
+  </nav>
+
+  <main>
+    <section id="map" class="sec">
+      <p class="micro">01 · The map</p>
+      <h2>Reading the map</h2>
+      <p class="sec-lede">Each city is a schematic map, like a metro diagram. It isn’t to scale; what matters is which places are joined and how long each trip takes.</p>
+      <div class="figure-row">
+        <figure class="card fig">
+          <svg id="anatomy" class="anatomy" role="img" aria-label="A crime scene at the Sagrada Família joined to Casa Batlló by metro line A, 7 minutes, scheduled."></svg>
+        </figure>
+        <ol class="callouts">
+          <li><span class="badge">1</span><div><b>Landmarks</b> are the places on the map. The killer can pass through them or hide in one.</div></li>
+          <li><span class="badge">2</span><div><b>The crime scene</b> has police tape around it. Every route starts here, at the time of the crime.</div></li>
+          <li><span class="badge">3</span><div><b>Lines</b> join two places. Each has a letter, so clues can mention it (“line A”), and its <b>exact travel time</b> in minutes.</div></li>
+          <li><span class="badge">4</span><div>A small dot on the tag means the line is <b>scheduled</b>: it only leaves at timetable times, listed in the map key.</div></li>
+          <li><span class="badge">5</span><div><b>Station dots</b>: tap them to trace the killer’s route from place to place.</div></li>
+        </ol>
+      </div>
+
+      <h3 class="micro sub">The transport key</h3>
+      <ul class="modes-grid" id="modesGrid"></ul>
+    </section>
+
+    <section id="rules" class="sec">
+      <p class="micro">02 · The rules</p>
+      <h2>The house rules</h2>
+      <p class="sec-lede">These hold in every case. They’re what turns a handful of clues into a single answer.</p>
+      <ol class="rules-grid">
+        <li class="card"><span class="rn">1</span><b>Start at the scene.</b> The killer leaves the crime scene at the time of the crime.</li>
+        <li class="card"><span class="rn">2</span><b>Lines only.</b> They travel along drawn lines, using that line’s transport.</li>
+        <li class="card"><span class="rn">3</span><b>Exact times.</b> Every leg takes exactly the minutes printed on its tag.</li>
+        <li class="card"><span class="rn">4</span><b>Timetables.</b> Scheduled lines leave only at timetable times, from either end, and the killer catches the <em>next</em> one.</li>
+        <li class="card"><span class="rn">5</span><b>Never back.</b> The killer never visits the same place twice.</li>
+        <li class="card"><span class="rn">6</span><b>No lingering.</b> They leave a place as soon as they arrive, waiting only for a scheduled departure.</li>
+        <li class="card"><span class="rn">7</span><b>Last stop = hideout.</b> The route ends where the killer hides.</li>
+        <li class="card truth"><span class="rn">✓</span><b>Every clue is true.</b> Together they leave exactly one hideout. You never have to guess.</li>
+      </ol>
+
+      <figure class="card fig timeline-fig">
+        <figcaption><span class="micro">Example · Rule 4</span><b>Waiting for the ferry</b><span>Ferry M leaves every 20 minutes. The killer reaches the pier at 22:07, so the next boat is at 22:20: a 13-minute wait. The crossing takes 12′, landing at 22:32.</span></figcaption>
+        <svg class="timeline" viewBox="0 0 760 170" role="img" aria-label="Timeline from 22:00 to 22:40. Ferries leave at 22:00, 22:20 and 22:40. The killer arrives at 22:07, waits 13 minutes, leaves at 22:20 and arrives at 22:32.">
+          <g class="tl-axis">
+            <line x1="40" y1="110" x2="720" y2="110"/>
+            <g class="tl-ticks"></g>
+          </g>
+          <rect class="tl-wait" x="159" y="88" width="221" height="22" rx="4"/>
+          <text class="tl-wait-label" x="270" y="104">waits 13′</text>
+          <rect class="tl-ride" x="380" y="88" width="204" height="22" rx="4"/>
+          <text class="tl-ride-label" x="482" y="104">ferry 12′</text>
+          <g class="tl-boat" transform="translate(40 66)"><path d="M-14 0h28l-6 8h-16z"/><path class="sail" d="M-4 0v-12l10 10z"/><text y="-18">22:00</text></g>
+          <g class="tl-boat" transform="translate(380 66)"><path d="M-14 0h28l-6 8h-16z"/><path class="sail" d="M-4 0v-12l10 10z"/><text y="-18">22:20</text></g>
+          <g class="tl-boat" transform="translate(720 66)"><path d="M-14 0h28l-6 8h-16z"/><path class="sail" d="M-4 0v-12l10 10z"/><text y="-18">22:40</text></g>
+          <g class="tl-killer" transform="translate(159 110)"><circle r="9"/><text y="42">arrives 22:07</text></g>
+          <g class="tl-land" transform="translate(584 110)"><circle r="9"/><text y="42">lands 22:32</text></g>
+        </svg>
+      </figure>
+    </section>
+
+    <section id="clues" class="sec">
+      <p class="micro">03 · The evidence</p>
+      <h2>The clues</h2>
+      <p class="sec-lede">Clues come as cards. In the game, pointing at a card lights up the places and lines it mentions. Tap it to strike it off once you’ve used it.</p>
+      <ul class="clue-grid" id="clueGrid"></ul>
+    </section>
+
+    <section id="practice" class="sec practice-sec">
+      <p class="micro">04 · Try it</p>
+      <h2>A one-minute practice case</h2>
+      <p class="sec-lede"><b>The Last Tour.</b> A tour guide was found on the steps of the Sagrada Família at <b>22:00</b>. You know who did it: a pickpocket she caught that afternoon. Four clues, seven places, one hideout. Tap places to trace the killer, then raid. <span class="aside">(A tiny made-up map; it borrows Barcelona’s landmarks, not its streets.)</span></p>
+
+      <div class="practice">
+        <div class="pmap-wrap card">
+          <span class="pclock-mini" id="pClockMini" aria-hidden="true">22:00</span>
+          <div class="pmap-scroll"><svg id="pmap" class="pmap" aria-label="Practice map. Places and line tags are buttons."></svg></div>
+          <p class="pmap-hint" id="pHint" aria-live="polite">Tap a place next to the crime scene to start the trace.</p>
+        </div>
+        <aside class="ppanel">
+          <div class="card pclock">
+            <span class="micro">Killer’s clock</span>
+            <strong id="pClock">22:00</strong>
+            <span id="pClockSub">At the crime scene, <b>Sagrada Família</b></span>
+          </div>
+          <div class="pclues" id="pClues" role="list" aria-label="Practice clues"></div>
+          <div class="row pactions">
+            <button type="button" class="pill small" id="pUndo"><span data-icon="undo"></span>Undo leg</button>
+            <button type="button" class="pill small" id="pReset"><span data-icon="reset"></span>Start over</button>
+            <button type="button" class="pill small raid" id="pRaid"><span data-icon="raid"></span>Raid</button>
+          </div>
+          <div class="presult" id="pResult" role="status" aria-live="polite" hidden></div>
+          <button type="button" class="linkish" id="pReveal">Stuck? Show me the answer, step by step</button>
+          <ol class="psteps" id="pSteps" hidden></ol>
+          <button type="button" class="pill small primary" id="pNext" hidden>Next step</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="tools" class="sec">
+      <p class="micro">05 · Your pencil</p>
+      <h2>Tools on the case screen</h2>
+      <ul class="tool-grid">
+        <li class="card"><span class="tool-ico" data-icon="trace"></span><b>Trace</b><span>Tap places one by one from the crime scene. The <b>killer’s clock</b> adds the minutes and any timetable waits, and writes the time next to each place. Tap an earlier place to cut the trace back.</span></li>
+        <li class="card"><span class="tool-ico" data-icon="cross"></span><b>Cross out</b><span>Strike through places and lines you’ve ruled out. Wrongly raided places are crossed out for you.</span></li>
+        <li class="card"><span class="tool-ico" data-icon="mark"></span><b>Mark</b><span>Tap a place to cycle a note on it: <b>?</b> maybe, <b>✓</b> confirmed, <b>★</b> suspected hideout.</span></li>
+        <li class="card"><span class="tool-ico" data-icon="undo"></span><b>Undo / redo</b><span>Every pencil mark can be undone. Raids can’t.</span></li>
+      </ul>
+      <p class="note">The game refuses moves that break a house rule, and tells you why. It never tells you whether a move fits the clues; that part is your job.</p>
+    </section>
+
+    <section id="raids" class="sec">
+      <p class="micro">06 · Closing the case</p>
+      <h2>Raids and stars</h2>
+      <div class="raid-row">
+        <div class="card raid-card">
+          <div class="badges" aria-hidden="true"><span data-icon="badge"></span><span data-icon="badge"></span><span data-icon="badge"></span></div>
+          <p>You have <b>three raids</b> per case. Press <b>Raid</b>, pick a place, confirm. You don’t need to trace the route first. A trace is just your notebook.</p>
+        </div>
+        <ul class="stamps">
+          <li><span class="mini-stamp solved">Solved</span><span>The right door. Watch the killer’s real route play out, then read the step-by-step solution.</span></li>
+          <li><span class="mini-stamp empty">Empty room</span><span>Wrong place. It gets crossed out and you lose a raid.</span></li>
+          <li><span class="mini-stamp cold">Cold case</span><span>Three empty rooms. The solution is revealed, and you can reset the case to try again.</span></li>
+        </ul>
+        <div class="card stars-card">
+          <span class="micro">Stars</span>
+          <p><span class="st" data-n="3"></span> first raid</p>
+          <p><span class="st" data-n="2"></span> second raid</p>
+          <p><span class="st" data-n="1"></span> third raid</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="controls" class="sec">
+      <p class="micro">07 · Controls</p>
+      <h2>Keyboard and touch</h2>
+      <div class="controls">
+        <table class="card keys-table">
+          <caption class="micro">Keyboard</caption>
+          <tbody>
+            <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Trace · Cross out · Mark</td></tr>
+            <tr><td><kbd>Z</kbd> / <kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Undo / redo</td></tr>
+            <tr><td><kbd>⌫</kbd></td><td>Remove the last leg</td></tr>
+            <tr><td><kbd>Enter</kbd></td><td>Raid (or activate the focused place)</td></tr>
+            <tr><td><kbd>Tab</kbd></td><td>Move between places and line tags</td></tr>
+            <tr><td><kbd>F</kbd> · <kbd>+</kbd> <kbd>−</kbd></td><td>Fit the map · zoom</td></tr>
+            <tr><td><kbd>R</kbd></td><td>House rules</td></tr>
+            <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Previous / next case</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Cancel a raid, close sheets</td></tr>
+          </tbody>
+        </table>
+        <ul class="card touch-list">
+          <li><span class="micro">Mouse &amp; touch</span></li>
+          <li><b>Tap</b> a place or a line tag to use the current tool.</li>
+          <li><b>Drag</b> to pan the map; <b>scroll</b> or <b>pinch</b> to zoom.</li>
+          <li><b>Hover</b> a line for its timetable; <b>hover</b> a clue to light up what it mentions.</li>
+          <li>On a phone, swipe the clue cards sideways and open <b>Map key</b> for the timetables.</li>
+          <li>Your pencil marks and raids are saved in this browser, per case.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec cta">
+      <h2>Ready, detective?</h2>
+      <p class="sec-lede">Three cases in Barcelona, from a warm-up to a timetable nightmare.</p>
+      <ul class="case-cards" id="caseCards"></ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>FindTheCrime · original cases, maps and illustrations. Inspired by the CRIMEMAPS puzzle-book format. Maps are schematic, not to scale.</p>
+  </footer>
+</body>
+</html>

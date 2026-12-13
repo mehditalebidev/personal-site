@@ -1,0 +1,91 @@
+/* City map SVG: lines, tags, landmarks, pencil and playback. Used by the game and the guide. */
+.sea-label { font: 700 22px var(--font); letter-spacing: .5em; fill: #e7f3f8; text-anchor: middle; }
+.sea-waves { animation: waves 9s linear infinite; }
+@keyframes waves { to { transform: translateX(60px); } }
+
+/* lines */
+.line path { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: opacity .3s var(--ease); }
+.line .casing { stroke: var(--cream); stroke-width: 16; opacity: .9; }
+.line .stroke { stroke: var(--c); stroke-width: 9; }
+.line .hit { stroke: transparent; stroke-width: 34; cursor: pointer; }
+.mode-foot .stroke { stroke-width: 7; stroke-dasharray: 0 13; }
+.mode-foot .casing { stroke-width: 13; }
+.mode-bike .stroke { stroke-width: 6; stroke-dasharray: 16 9; }
+.mode-bus .stroke { stroke-width: 8; }
+.mode-taxi .stroke { stroke-width: 10; }
+.mode-taxi .overlay { stroke: #2d2a3e; stroke-width: 4; stroke-dasharray: 7 7; stroke-linecap: butt; }
+.mode-tram .stroke { stroke-width: 10; }
+.mode-tram .overlay { stroke: #f3fbf6; stroke-width: 2.5; }
+.mode-ferry .stroke { stroke-width: 6; }
+.mode-cable .stroke { stroke-width: 4; }
+.mode-cable .overlay { stroke: var(--c); stroke-width: 14; stroke-dasharray: 4 26; stroke-linecap: butt; }
+.line.crossed { opacity: .28; }
+
+/* tags */
+.tag { cursor: pointer; outline: none; }
+.tag-bg { fill: #fff; stroke: var(--c); stroke-width: 4; }
+.tag-letter { font: 800 21px var(--font); text-anchor: middle; fill: var(--ink); }
+.tag-min-bg { fill: var(--ink); }
+.tag-min { font: 600 15px var(--mono); fill: var(--cream); text-anchor: middle; }
+.tag .sched { fill: var(--c); stroke: #fff; stroke-width: 2; }
+.tag { transition: transform .25s var(--spring); }
+.tag:hover .tag-bg, .tag:focus-visible .tag-bg { stroke-width: 6; }
+.tag:focus-visible .tag-bg { stroke: var(--tape); }
+.tag.crossed { opacity: .45; }
+
+/* places */
+.place { cursor: pointer; outline: none; }
+.place .art { transition: opacity .3s var(--ease), filter .3s var(--ease); }
+.place .dot { fill: #fff; stroke: var(--ink); stroke-width: 4; transition: r .25s var(--spring); }
+.place:hover .dot, .place:focus-visible .dot { r: 14; }
+.place:focus-visible .plate-bg { stroke: var(--tape); stroke-width: 4; }
+.plate-bg { fill: #fff; stroke: rgba(31, 37, 71, .18); stroke-width: 1.5; filter: drop-shadow(0 3px 0 rgba(31, 37, 71, .12)); }
+.plate-text { font: 700 18px var(--font); letter-spacing: .12em; text-anchor: middle; fill: var(--ink); }
+.place.crossed .art { opacity: .38; filter: grayscale(.7); }
+.place.crossed .plate-text { fill: var(--ink-3); }
+.place.on-trace .dot { fill: var(--graphite); stroke: var(--graphite); }
+.place.raided .plate-bg { fill: #f3d4d4; }
+.crime-box { fill: rgba(215, 38, 61, .05); stroke: var(--blood); stroke-width: 3; stroke-dasharray: 12 9; }
+.tape rect { fill: var(--tape); }
+.tape text { font: 800 12px var(--font); letter-spacing: .3em; text-anchor: middle; fill: var(--ink); }
+.tape rect { stroke: var(--ink); stroke-width: 0; }
+.crime-plate rect { fill: var(--blood); }
+.crime-plate text { font: 800 14px var(--font); letter-spacing: .18em; text-anchor: middle; fill: #fff; }
+.cam .led, .clue-ico .led { animation: blink 1.6s steps(1) infinite; }
+@keyframes blink { 50% { opacity: .15; } }
+.raid-ring { fill: none; stroke: var(--blood); stroke-width: 4; opacity: 0; }
+.mark-bg { fill: #fffdf6; stroke: var(--graphite); stroke-width: 3; }
+.mark-text { font: 700 22px var(--hand); text-anchor: middle; fill: var(--graphite); }
+
+/* focus (clue hover) */
+.citymap.focusing .place:not(.hl) .art, .citymap.focusing .line:not(.hl), .citymap.focusing .tag:not(.hl) { opacity: .22; }
+.citymap.focusing .place:not(.hl) .plate { opacity: .45; }
+.citymap.focusing .line.hl .stroke { stroke-width: 12; }
+.citymap.focusing .place.hl .art { filter: drop-shadow(0 0 10px rgba(244, 196, 48, .95)); }
+.citymap.focusing .place.hl .plate-bg { fill: var(--tape); }
+.citymap.focusing .tag.hl .tag-bg { fill: var(--tape); }
+
+/* raid mode */
+.citymap.raiding .place .raid-ring { opacity: .6; animation: ring 1.4s var(--ease) infinite; }
+.citymap.raiding .place.raided .raid-ring, .citymap.raiding .place.crime .raid-ring { opacity: 0; animation: none; }
+.citymap.raiding .place:hover .raid-ring { opacity: 1; stroke-width: 6; }
+.citymap.raiding { cursor: crosshair; }
+@keyframes ring { 50% { stroke-width: 8; opacity: .25; } }
+
+/* pencil (decoration only: taps go through to the places and lines underneath) */
+.pencil, .stamps, .fx, .ambient, .scenery { pointer-events: none; }
+.pen-leg { fill: none; stroke: var(--graphite); stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.pen-arrow { fill: none; stroke: var(--graphite); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.pen-cross { fill: none; stroke: var(--graphite); stroke-width: 6; stroke-linecap: round; opacity: .85; }
+.stamp-time text {
+  font: 700 23px var(--hand); fill: var(--graphite);
+  paint-order: stroke; stroke: rgba(251, 246, 234, .92); stroke-width: 7px; stroke-linejoin: round;
+}
+.true-leg { fill: none; stroke: var(--blood); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .9; }
+.killer-halo { fill: rgba(215, 38, 61, .25); animation: halo 1.2s var(--ease) infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes halo { 50% { transform: scale(1.35); opacity: .4; } }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .sea-waves, .cam .led, .killer-halo, .citymap.raiding .place .raid-ring { animation: none; }
+}

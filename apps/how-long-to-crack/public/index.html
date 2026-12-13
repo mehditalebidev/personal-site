@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Long to Crack It?</title>
+  <meta name="description" content="Type a password and watch how long it would take to crack, and why. Runs 100% in your browser with zxcvbn.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="zxcvbn.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Runs 100% in your browser. Nothing is sent anywhere.</p>
+      <h1>How long to crack it?</h1>
+      <p class="lede">Type a password. See how long an attacker would need, and what gives it away.</p>
+    </header>
+
+    <section class="entry" aria-label="Password">
+      <div class="field">
+        <input id="pw" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+               maxlength="100" placeholder="Type a password…" aria-describedby="privacy">
+        <button id="toggle" class="ghost" type="button" aria-pressed="false" aria-label="Show password">Show</button>
+      </div>
+      <div class="examples" role="group" aria-label="Try an example">
+        <span>Try:</span>
+        <button type="button" data-try="password1">password1</button>
+        <button type="button" data-try="Summer2024!">Summer2024!</button>
+        <button type="button" data-try="Tr0ub4dor&amp;3">Tr0ub4dor&amp;3</button>
+        <button type="button" data-try="qwertyuiop">qwertyuiop</button>
+        <button type="button" data-try="correct horse battery staple">correct horse battery staple</button>
+      </div>
+      <p id="privacy" class="fine">Tip: don't type your real password into any website, even this one. Try something similar instead.</p>
+    </section>
+
+    <section class="result" id="result" data-state="empty" aria-live="polite">
+      <div class="vault" aria-hidden="true">
+        <div class="glyphs" id="glyphs"></div>
+        <div class="stamp" id="stamp"></div>
+      </div>
+
+      <div class="readout">
+        <p class="readout-label" id="readout-label">Time to crack</p>
+        <p class="readout-time" id="readout-time">—</p>
+        <p class="readout-sub" id="readout-sub">Start typing to see the estimate.</p>
+      </div>
+
+      <div class="timeline" aria-hidden="true">
+        <div class="track"><div class="fill" id="fill"></div><div class="marker" id="marker"></div></div>
+        <ol class="landmarks" id="landmarks"></ol>
+      </div>
+
+      <div class="scenarios" role="radiogroup" aria-label="Attack scenario" id="scenarios"></div>
+    </section>
+
+    <section class="why" id="why" hidden>
+      <h2>What gives it away</h2>
+      <div class="breakdown" id="breakdown"></div>
+      <ul class="advice" id="advice"></ul>
+    </section>
+
+    <section class="habits" aria-labelledby="habits-h">
+      <h2 id="habits-h">Good password habits, in 10 seconds</h2>
+      <ol>
+        <li>
+          <strong>Length beats tricks.</strong>
+          <span>Four or more random words beat <code>P@ssw0rd!</code>. Attackers already know to swap <code>a</code> for <code>@</code>.</span>
+        </li>
+        <li>
+          <strong>One password per site.</strong>
+          <span>When one site leaks, attackers try that password everywhere. A password manager keeps track so you don't have to.</span>
+        </li>
+        <li>
+          <strong>Turn on two-factor.</strong>
+          <span>Even if a password gets cracked, the attacker still needs your phone or key.</span>
+        </li>
+      </ol>
+    </section>
+
+    <footer>
+      <p>Estimates by <a href="https://github.com/dropbox/zxcvbn">zxcvbn</a>, which models how real attackers guess: common passwords, words, names, dates, keyboard patterns, and l33t swaps. They're rough, and they assume the attacker knows nothing about you.</p>
+    </footer>
+  </main>
+</body>
+</html>

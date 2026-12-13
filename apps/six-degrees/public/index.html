@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Six Degrees of Wikipedia</title>
+<meta name="description" content="Enter two Wikipedia articles and watch a bidirectional search grow from both ends, live, until it finds the shortest chain of links between them.">
+<meta name="theme-color" content="#0a0c10">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="graph" aria-label="Search graph"></canvas>
+
+<aside class="panel" id="panel">
+  <header>
+    <h1>Six Degrees <em>of Wikipedia</em></h1>
+    <p class="lede">Pick two articles. A search spreads out from both at once, following links forward from one and backward from the other, until the two sides meet.</p>
+  </header>
+
+  <form id="form" autocomplete="off">
+    <div class="field">
+      <label for="from"><span class="dot f"></span>From</label>
+      <input id="from" name="from" value="Kevin Bacon" spellcheck="false" required>
+      <ul class="suggest" hidden></ul>
+    </div>
+    <button type="button" class="swap" id="swap" title="Swap articles" aria-label="Swap articles">⇅</button>
+    <div class="field">
+      <label for="to"><span class="dot b"></span>To</label>
+      <input id="to" name="to" value="Pythagoras" spellcheck="false" required>
+      <ul class="suggest" hidden></ul>
+    </div>
+    <div class="actions">
+      <select id="lang" aria-label="Wikipedia language">
+        <option value="en">en</option>
+        <option value="simple">simple</option>
+        <option value="de">de</option>
+        <option value="fr">fr</option>
+        <option value="es">es</option>
+        <option value="it">it</option>
+        <option value="nl">nl</option>
+        <option value="pt">pt</option>
+        <option value="fa">fa</option>
+        <option value="ja">ja</option>
+      </select>
+      <button type="button" id="random">Random</button>
+      <button type="submit" id="go" class="primary">Find path</button>
+    </div>
+  </form>
+
+  <div class="examples" id="examples">
+    <button type="button" data-from="Banana" data-to="Black hole">Banana → Black hole</button>
+    <button type="button" data-from="Taylor Swift" data-to="Byzantine Empire">Taylor Swift → Byzantine Empire</button>
+    <button type="button" data-from="Sourdough" data-to="Quantum entanglement">Sourdough → Quantum entanglement</button>
+  </div>
+
+  <section class="status" id="status" hidden>
+    <div class="status-text" id="statusText" aria-live="polite"></div>
+    <div class="progress"><i id="progress"></i></div>
+    <dl class="stats">
+      <div><dt>Requests</dt><dd id="sReq">0</dd></div>
+      <div><dt>Elapsed</dt><dd id="sTime">0.0s</dd></div>
+      <div><dt><span class="dot f"></span>Reached</dt><dd id="sF">0</dd></div>
+      <div><dt><span class="dot b"></span>Reached</dt><dd id="sB">0</dd></div>
+      <div><dt>Depth</dt><dd id="sDepth">0 · 0</dd></div>
+      <div><dt>API budget</dt><dd id="sRate">—</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="legend" id="legend">
+  <div class="tools">
+    <button type="button" id="sound" class="icon" aria-pressed="true" aria-label="Sound">
+      <svg class="on" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l4-3.5v11L6 12H3z"/><path d="M13.5 7.2a4 4 0 0 1 0 5.6M15.8 5a7 7 0 0 1 0 10"/></svg>
+      <svg class="off" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l4-3.5v11L6 12H3z"/><path d="M13.5 8l4 4M17.5 8l-4 4"/></svg>
+    </button>
+    <button type="button" id="recenter" class="icon" aria-label="Recenter view" title="Recenter (F)">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="3"/><path d="M10 2v3M10 15v3M2 10h3M15 10h3"/></svg>
+    </button>
+  </div>
+  <div><span class="dot f"></span>links out of start</div>
+  <div><span class="dot b"></span>links into target</div>
+  <div><span class="dot p"></span>shortest chain</div>
+  <div class="hint" id="shown"></div>
+  <div class="hint">live from the Wikipedia API · pictures are each article's lead image</div>
+</div>
+
+<p class="keys"><kbd>R</kbd> random · <kbd>/</kbd> edit · <kbd>Esc</kbd> stop · <kbd>M</kbd> sound · <kbd>F</kbd> recenter · <kbd>A</kbd> all chains · scroll to zoom, drag to pan</p>
+
+<section class="result" id="result" hidden>
+  <div class="card">
+    <div class="result-head">
+      <h2 id="resultTitle" aria-live="polite"></h2>
+      <div class="result-actions">
+        <button type="button" id="allChains" class="gold" hidden title="A">Find every chain</button>
+        <button type="button" id="runLive" hidden title="Run this search live instead of from the cache">Watch it live</button>
+        <button type="button" id="share">Copy link</button>
+      </div>
+    </div>
+    <div class="chain" id="chain"></div>
+    <p class="note" id="resultNote" aria-live="polite"></p>
+    <p class="note hint" id="resultHint"></p>
+  </div>
+</section>
+
+<div class="tooltip" id="tooltip" hidden></div>
+
+<script src="d3.min.js"></script>
+<script src="why.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

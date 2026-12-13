@@ -1,0 +1,16 @@
+{
+  "name": "portfolio-sorting",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    {
+      "pattern": "sorting.mehditalebi.dev",
+      "custom_domain": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101916">
+  <meta name="description" content="A small escape on the last train home. Watch the rain, trace the glass, and discover the stories of the people travelling beside you.">
+  <title>The Last Train Home — A quiet journey</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='20' fill='%23101916'/%3E%3Ctext x='40' y='57' text-anchor='middle' font-size='50'%3E☾%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14M12 3v8M8 18l-2 3m10-3 2 3M8 15h1m6 0h1"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="rain-icon" viewBox="0 0 24 24"><path d="M7 14a5 5 0 1 1 1-10 6 6 0 0 1 11 4 3 3 0 0 1 0 6M7 17l-1 3m6-3-1 3m6-3-1 3"/></symbol>
+    <symbol id="seat" viewBox="0 0 24 24"><path d="M6 3v12a3 3 0 0 0 3 3h10M10 4v8h8v6M6 18v3m11-3v3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></symbol>
+    <symbol id="draw" viewBox="0 0 24 24"><path d="m4 17 12-12 3 3L7 20H4zm10-10 3 3M3 5c4-4 8 0 4 3s-6 7-2 6"/></symbol>
+  </defs></svg>
+  <div class="site-wrap">
+    <header class="topbar">
+      <a class="wordmark" href="./" aria-label="The Last Train Home"><svg><use href="#train"/></svg><span>THE NIGHT LINE</span></a>
+      <div class="top-note">A little further from the noise.</div>
+      <button id="sound-toggle" class="sound-toggle" aria-pressed="false"><svg><use href="#sound"/></svg><span>Sound off</span><span class="toggle-track" aria-hidden="true"></span></button>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <div><p class="eyebrow"><span class="tiny-star">✳︎</span> AN INTERACTIVE MOMENT OF STILLNESS</p><h1 id="title">The Last Train <em>Home.</em></h1><p class="subtitle">Nowhere to be. Nothing to do. Just watch the world go by.</p></div>
+        <div class="ticket"><span class="eyebrow">ONE WAY · NO RUSH</span><div>23:48 <span>→</span> Home</div><span class="ticket-bottom">NIGHT SERVICE <span>№ 008</span></span></div>
+      </section>
+
+      <section class="experience" aria-label="Your train window">
+        <div class="carriage-top"><span><i class="status-dot"></i> <span id="travel-status">BETWEEN STATIONS</span></span><span>COACH 03 <span class="divider">/</span> <span id="seat-label">SEAT 08 · WINDOW</span></span><span class="carriage-time" id="clock">23:48</span></div>
+        <div class="window-frame">
+          <div id="window" class="train-window">
+            <div class="city-photo" id="city-photo"></div>
+            <canvas id="landscape" aria-hidden="true"></canvas>
+            <canvas id="rain-canvas" aria-hidden="true"></canvas>
+            <canvas id="condensation" aria-label="Window condensation. Drag your finger or mouse to draw. You can also use the Draw a heart button." role="img"></canvas>
+            <div class="window-vignette"></div><div class="window-reflection"></div>
+            <div class="window-top"><span class="live-label"><i></i> THE WORLD CAN WAIT</span><span id="weather-label">12° <svg><use href="#rain-icon"/></svg></span></div>
+            <div class="window-caption"><span class="window-kicker" id="landscape-label">THE CITY, SLOWLY LETTING GO</span><p id="window-poem">Somewhere, a light is still on for you.</p></div>
+            <div class="draw-hint" id="draw-hint"><svg><use href="#draw"/></svg> Leave a little something on the glass.</div>
+          </div>
+          <div class="window-sill"><span>LET YOUR THOUGHTS WANDER.</span><div></div><span>YOU'RE ON YOUR WAY.</span></div>
+        </div>
+
+        <div class="controls">
+          <div class="control-group seat-control"><svg><use href="#seat"/></svg><span class="control-name">Your seat</span><div class="seat-options" role="group" aria-label="Choose a passenger seat"><button class="seat-button selected" data-seat="0" aria-pressed="true">08</button><button class="seat-button" data-seat="1" aria-pressed="false">12</button><button class="seat-button" data-seat="2" aria-pressed="false">21</button></div></div>
+          <div class="control-group rain-control"><svg><use href="#rain-icon"/></svg><label class="control-name" for="rain">A little rain</label><input id="rain" type="range" min="0" max="100" value="55" aria-label="Rain intensity"><span id="rain-description">Steady</span></div>
+          <div class="control-group glass-control"><button id="heart-button" title="Draw a heart in the condensation"><svg><use href="#draw"/></svg><span>Draw a heart</span></button><button id="clear-glass" title="Restore the condensation">Clear glass <span aria-hidden="true">↺</span></button></div>
+        </div>
+      </section>
+
+      <section class="below-window">
+        <div class="journey-panel">
+          <div class="section-heading"><h2>THE JOURNEY</h2><span id="stop-counter">01 <span>/ 06 STOPS</span></span></div>
+          <div class="route" id="route" aria-label="Journey stations"></div>
+          <div class="announcement"><div class="announcement-icon"><svg><use href="#sound"/></svg></div><div><span class="eyebrow">OVER THE SPEAKERS</span><p id="announcement" aria-live="polite">“Next stop, Marlow. Take your time. We'll get you there.”</p></div></div>
+          <div class="journey-actions"><button id="pause" aria-pressed="false"><span id="pause-icon" aria-hidden="true">Ⅱ</span> <span id="pause-label">Pause a moment</span></button><span id="arrival">Next stop in 0:50</span><button id="next-stop">Next stop <svg><use href="#arrow"/></svg></button></div>
+        </div>
+        <article class="story-card" aria-labelledby="story-title">
+          <div class="story-top"><span class="eyebrow"><span class="story-dot"></span> A FELLOW TRAVELLER</span><span id="fragment-count">FRAGMENT 01 / 06</span></div>
+          <div class="story-person"><div class="avatar" id="avatar" aria-hidden="true">E</div><div><h2 id="story-title">The woman with the blue suitcase</h2><p id="passenger-detail">Seat 08 · Eleanor's story</p></div><span class="quote-mark" aria-hidden="true">“</span></div>
+          <p class="story-text" id="story-text" aria-live="polite">She checks the time, then the small envelope in her coat pocket. She's been carrying it for eleven years. Tonight, she's finally bringing it home.</p>
+          <div class="story-bottom"><span id="story-note">Every stop, a little more of the story.</span><span aria-hidden="true">✧</span></div>
+        </article>
+      </section>
+    </main>
+    <footer><span><svg><use href="#moon"/></svg> A small escape, for wherever you are.</span><span>Stay a while. <i>The world will keep.</i></span><button id="about-button">About this journey <span aria-hidden="true">↗</span></button></footer>
+  </div>
+  <dialog id="about-dialog"><button id="close-about" class="close-dialog" aria-label="Close about">×</button><p class="eyebrow">WELCOME TO THE NIGHT LINE</p><h2>A little space to just be.</h2><p>This is a quiet, fictional journey. Six stations, three fellow travellers, and a window to let your thoughts wander.</p><p>Switch seats to follow another story. A new fragment arrives every 50 seconds, or whenever you choose the next stop. Trace the misted glass, change the rain, and turn on sound for a little company.</p><p>Your journey stays on this device. There are no accounts, scores, or things to get right.</p><small>City photograph via Unsplash. Sound created in your browser.</small></dialog>
+</body>
+</html>
