@@ -25,9 +25,9 @@ public class BenchmarkExecuter
     {
         _user = new User()
         {
-            FirstName = "Mehdi",
-            LastName = "Talebi",
-            Email = "mehdi@gmail.com"
+            FirstName = "Alex",
+            LastName = "Morgan",
+            Email = "alex.morgan@example.com"
         };
     }
     
